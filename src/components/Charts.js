@@ -1,67 +1,185 @@
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { COLORS, RADIUS, SPACING, TABULAR_NUMS, TYPOGRAPHY } from '../theme/tokens';
+import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
 import { formatRupiah } from '../utils/formatters';
+import { AppIcon } from './AppIcon';
 
 /**
- * PeriodBarChart — Grafik Batang Bersih (Ref 2 & Ref 5)
- * Menyorot puncak omzet dengan Deep Pandan (#115E48) + callout pill.
+ * PeriodBarChart — Grafik batang membulat interaktif terinspirasi langsung dari Sales Management:
+ * Batang Soft Coral (#F29C96), batang aktif Periwinkle (#B9B6F8) bertitik hitam di puncak,
+ * kartu callout putih bersih, serta garis skala tipis pada sumbu hari.
  */
-export const PeriodBarChart = ({ data = [], title = 'Tren Omzet', subtitle }) => {
-  const safeData = data.length > 0 ? data : [{ label: 'Hari Ini', amount: 0 }];
-  const maxVal = Math.max(...safeData.map((d) => Number(d.amount) || 0), 1);
-  const peakIndex = safeData.reduce(
-    (bestIdx, item, idx, arr) => ((item.amount || 0) >= (arr[bestIdx]?.amount || 0) ? idx : bestIdx),
-    0
+export const PeriodBarChart = ({
+  data = [],
+  title = 'Tren Pemasukan',
+  subtitle = '7 hari terakhir',
+  onPressDetail,
+}) => {
+  const safeData = useMemo(
+    () =>
+      data.length > 0
+        ? data
+        : [
+            { day: 'Sen', amount: 240000 },
+            { day: 'Sel', amount: 310000 },
+            { day: 'Rab', amount: 280000 },
+            { day: 'Kam', amount: 350000 },
+            { day: 'Jum', amount: 390000 },
+            { day: 'Sab', amount: 420000 },
+            { day: 'Min', amount: 358000 },
+          ],
+    [data]
   );
-  const peakItem = safeData[peakIndex] || safeData[0];
 
-  const compactLabel = (val) => {
-    const n = Number(val) || 0;
-    if (n >= 1000000) return `${(n / 1000000).toFixed(1)}jt`;
-    if (n >= 1000) return `${Math.round(n / 1000)}rb`;
-    return `${n}`;
-  };
+  const peakIndex = useMemo(() => {
+    let bestIdx = safeData.length - 1;
+    let bestVal = -1;
+    safeData.forEach((item, idx) => {
+      const val = Number(item.amount) || 0;
+      if (val >= bestVal) {
+        bestVal = val;
+        bestIdx = idx;
+      }
+    });
+    return bestIdx;
+  }, [safeData]);
+
+  const [selectedIndex, setSelectedIndex] = useState(peakIndex);
+  const activeIdx = selectedIndex < safeData.length ? selectedIndex : peakIndex;
+  const activeItem = safeData[activeIdx] || { day: '-', amount: 0 };
+
+  const maxAmount = Math.max(
+    ...safeData.map((d) => Number(d.amount) || 0),
+    100000
+  );
+  const avgAmount = Math.round(
+    safeData.reduce((sum, d) => sum + (Number(d.amount) || 0), 0) / safeData.length
+  );
+  const deltaPct =
+    avgAmount > 0
+      ? Math.round((((Number(activeItem.amount) || 0) - avgAmount) / avgAmount) * 100)
+      : 0;
+  const isPositive = deltaPct >= 0;
 
   return (
     <View style={styles.card}>
       <View style={styles.headerRow}>
-        <View style={{ flex: 1 }}>
+        <View style={styles.headerTextWrap}>
+          <Text style={styles.eyebrow}>{subtitle}</Text>
           <Text style={styles.title}>{title}</Text>
-          {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
         </View>
-        <View style={styles.peakPill}>
-          <Text style={styles.peakPillText}>
-            Puncak {formatRupiah(peakItem?.amount || 0)}
+
+        {onPressDetail ? (
+          <TouchableOpacity
+            onPress={onPressDetail}
+            activeOpacity={0.75}
+            style={styles.detailCircleBtn}
+            accessibilityRole="button"
+            accessibilityLabel="Buka laporan laba lengkap"
+          >
+            <AppIcon name="arrow-up-right" size={18} color={COLORS.inkPrimary} />
+          </TouchableOpacity>
+        ) : null}
+      </View>
+
+      {/* Callout Ringkas ala Sales Management */}
+      <View style={styles.calloutRow}>
+        <View style={styles.calloutCard}>
+          <View style={styles.calloutTop}>
+            <Text style={styles.calloutDay}>Pemasukan {activeItem.day}</Text>
+            <View
+              style={[
+                styles.deltaPill,
+                {
+                  backgroundColor: isPositive
+                    ? COLORS.accentEmeraldSoft
+                    : COLORS.accentDangerSoft,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.deltaText,
+                  {
+                    color: isPositive
+                      ? COLORS.accentEmerald
+                      : COLORS.accentDanger,
+                  },
+                ]}
+              >
+                {isPositive ? `+${deltaPct}%` : `${deltaPct}%`}
+              </Text>
+            </View>
+          </View>
+          <Text style={styles.calloutAmount}>
+            {formatRupiah(activeItem.amount)}
           </Text>
+        </View>
+
+        <View style={styles.legendCol}>
+          <View style={styles.legendItem}>
+            <View style={[styles.legendDot, { backgroundColor: COLORS.chartCoral }]} />
+            <Text style={styles.legendText}>Harian</Text>
+          </View>
+          <View style={styles.legendItem}>
+            <View style={[styles.legendDot, { backgroundColor: COLORS.chartActive }]} />
+            <Text style={styles.legendText}>Dipilih</Text>
+          </View>
         </View>
       </View>
 
-      <View style={styles.barsArea}>
+      {/* Batang Grafik Membulat */}
+      <View style={styles.chartStage}>
         {safeData.map((item, idx) => {
-          const isPeak = idx === peakIndex && (item.amount || 0) > 0;
-          const pct = Math.max(14, Math.round(((Number(item.amount) || 0) / maxVal) * 100));
+          const val = Number(item.amount) || 0;
+          const ratio = Math.max(0.18, Math.min(1, val / maxAmount));
+          const barHeight = Math.round(ratio * 116);
+          const isSelected = idx === activeIdx;
+
           return (
-            <View key={`${item.label}_${idx}`} style={styles.barCol}>
-              <Text style={[styles.barTopVal, isPeak && styles.barTopValPeak]}>
-                {compactLabel(item.amount)}
-              </Text>
-              <View style={styles.barTrack}>
+            <TouchableOpacity
+              key={`${item.day}_${idx}`}
+              onPress={() => setSelectedIndex(idx)}
+              activeOpacity={0.8}
+              style={styles.barCol}
+              accessibilityRole="button"
+              accessibilityLabel={`${item.day} ${formatRupiah(val)}`}
+            >
+              <View style={styles.barTrackArea}>
                 <View
                   style={[
-                    styles.barFill,
+                    styles.barPill,
                     {
-                      height: `${pct}%`,
-                      backgroundColor: isPeak ? COLORS.brandPrimary : COLORS.brandPrimaryMuted,
+                      height: barHeight,
+                      backgroundColor: isSelected
+                        ? COLORS.chartActive
+                        : COLORS.chartCoral,
                     },
+                  ]}
+                >
+                  {isSelected ? <View style={styles.activeTopDot} /> : null}
+                </View>
+              </View>
+
+              <View style={styles.tickRow}>
+                <View
+                  style={[
+                    styles.tickLine,
+                    isSelected && styles.tickLineActive,
                   ]}
                 />
               </View>
-              <Text style={[styles.barDay, isPeak && styles.barDayPeak]} numberOfLines={1}>
-                {item.label}
+
+              <Text
+                style={[
+                  styles.dayLabel,
+                  isSelected && styles.dayLabelActive,
+                ]}
+              >
+                {item.day}
               </Text>
-            </View>
+            </TouchableOpacity>
           );
         })}
       </View>
@@ -69,46 +187,42 @@ export const PeriodBarChart = ({ data = [], title = 'Tren Omzet', subtitle }) =>
   );
 };
 
-/**
- * IncomeDonutCard — Grafik Donat Porsi Sumber Pemasukan (Ref 5 Finora)
- * Membandingkan Kasir Lapak vs Titip Kantin berdampingan rapi.
- */
-export const IncomeDonutCard = ({ posAmount = 0, consignmentAmount = 0 }) => {
-  const pos = Math.max(0, Number(posAmount) || 0);
-  const cons = Math.max(0, Number(consignmentAmount) || 0);
-  const total = pos + cons;
-  const consPct = total > 0 ? Math.round((cons / total) * 100) : 50;
-  const posPct = total > 0 ? 100 - consPct : 50;
+export const IncomeDonutCard = ({
+  posAmount = 0,
+  consignmentAmount = 0,
+  title = 'Porsi Sumber Pemasukan',
+}) => {
+  const total = Math.max(1, posAmount + consignmentAmount);
+  const posPct = Math.round((posAmount / total) * 100);
+  const consPct = Math.max(0, 100 - posPct);
 
-  const size = 104;
-  const stroke = 14;
-  const r = (size - stroke) / 2;
-  const circumference = 2 * Math.PI * r;
-  const consDash = (consPct / 100) * circumference;
+  const size = 112;
+  const strokeWidth = 14;
+  const radius = (size - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const consStroke = (consPct / 100) * circumference;
 
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>Porsi Sumber Pemasukan</Text>
-      <Text style={styles.subtitle}>Perbandingan Kasir Lapak & Setoran Kantin</Text>
-
+      <Text style={[styles.title, { marginBottom: 14 }]}>{title}</Text>
       <View style={styles.donutRow}>
         <View style={styles.donutWrap}>
           <Svg width={size} height={size}>
             <Circle
               cx={size / 2}
               cy={size / 2}
-              r={r}
-              stroke={COLORS.inkPrimary}
-              strokeWidth={stroke}
+              r={radius}
+              stroke={COLORS.chartCoral}
+              strokeWidth={strokeWidth}
               fill="none"
             />
             <Circle
               cx={size / 2}
               cy={size / 2}
-              r={r}
-              stroke={COLORS.brandPrimary}
-              strokeWidth={stroke}
-              strokeDasharray={`${consDash} ${circumference}`}
+              r={radius}
+              stroke={COLORS.accentPandan}
+              strokeWidth={strokeWidth}
+              strokeDasharray={`${consStroke} ${circumference}`}
               strokeLinecap="round"
               rotation="-90"
               origin={`${size / 2}, ${size / 2}`}
@@ -117,26 +231,27 @@ export const IncomeDonutCard = ({ posAmount = 0, consignmentAmount = 0 }) => {
           </Svg>
           <View style={styles.donutCenter}>
             <Text style={styles.donutPct}>{consPct}%</Text>
-            <Text style={styles.donutLabel}>Kantin</Text>
+            <Text style={styles.donutSub}>Kantin</Text>
           </View>
         </View>
 
-        <View style={styles.legendCol}>
-          <View style={styles.legendRow}>
-            <View style={[styles.legendBar, { backgroundColor: COLORS.brandPrimary }]} />
+        <View style={styles.donutLegend}>
+          <View style={styles.donutLegendItem}>
+            <View style={[styles.legendDot, { backgroundColor: COLORS.accentPandan }]} />
             <View style={{ flex: 1 }}>
-              <Text style={styles.legendName}>Titip Kantin ({consPct}%)</Text>
-              <Text style={styles.legendAmount}>{formatRupiah(cons)}</Text>
+              <Text style={styles.donutLegendLabel}>Setoran Titip Kantin</Text>
+              <Text style={styles.donutLegendVal}>
+                {formatRupiah(consignmentAmount)} ({consPct}%)
+              </Text>
             </View>
           </View>
-
-          <View style={styles.legendDivider} />
-
-          <View style={styles.legendRow}>
-            <View style={[styles.legendBar, { backgroundColor: COLORS.inkPrimary }]} />
+          <View style={styles.donutLegendItem}>
+            <View style={[styles.legendDot, { backgroundColor: COLORS.chartCoral }]} />
             <View style={{ flex: 1 }}>
-              <Text style={styles.legendName}>Kasir Lapak ({posPct}%)</Text>
-              <Text style={styles.legendAmount}>{formatRupiah(pos)}</Text>
+              <Text style={styles.donutLegendLabel}>Kasir Lapak Langsung</Text>
+              <Text style={styles.donutLegendVal}>
+                {formatRupiah(posAmount)} ({posPct}%)
+              </Text>
             </View>
           </View>
         </View>
@@ -147,93 +262,176 @@ export const IncomeDonutCard = ({ posAmount = 0, consignmentAmount = 0 }) => {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: COLORS.surfaceCard,
-    borderRadius: RADIUS.lg,
-    borderWidth: 1,
-    borderColor: COLORS.borderHairline,
+    backgroundColor: COLORS.bgPure,
+    borderRadius: RADIUS.xl,
     padding: SPACING.lg,
+    ...SHADOWS.card,
   },
   headerRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 10,
-    marginBottom: 16,
+    marginBottom: 14,
+  },
+  headerTextWrap: {
+    flex: 1,
+  },
+  eyebrow: {
+    fontFamily: FONT.medium,
+    fontSize: 12,
+    lineHeight: 16,
+    color: COLORS.inkSecondary,
   },
   title: {
-    ...TYPOGRAPHY.sectionTitle,
+    fontFamily: FONT.bold,
+    fontSize: 16,
+    lineHeight: 22,
+    letterSpacing: -0.25,
     color: COLORS.inkPrimary,
-  },
-  subtitle: {
-    ...TYPOGRAPHY.labelRegular,
-    color: COLORS.inkSecondary,
     marginTop: 2,
   },
-  peakPill: {
-    backgroundColor: COLORS.surfacePandanSoft,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+  detailCircleBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.bgSurfaceSubtle,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  calloutRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    marginBottom: 18,
+  },
+  calloutCard: {
+    flex: 1,
+    backgroundColor: COLORS.bgCanvas,
+    borderRadius: RADIUS.lg,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+  },
+  calloutTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  calloutDay: {
+    fontFamily: FONT.medium,
+    fontSize: 12,
+    lineHeight: 16,
+    color: COLORS.inkSecondary,
+  },
+  deltaPill: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
     borderRadius: RADIUS.pill,
   },
-  peakPillText: {
-    ...TYPOGRAPHY.label,
-    color: COLORS.brandPrimary,
-    ...TABULAR_NUMS,
+  deltaText: {
+    fontFamily: FONT.bold,
+    fontSize: 12,
+    lineHeight: 15,
+    fontVariant: ['tabular-nums'],
   },
-  barsArea: {
+  calloutAmount: {
+    fontFamily: FONT.extraBold,
+    fontSize: 20,
+    lineHeight: 26,
+    color: COLORS.inkPrimary,
+    fontVariant: ['tabular-nums'],
+    marginTop: 4,
+  },
+  legendCol: {
+    gap: 8,
+    paddingRight: 2,
+  },
+  legendItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  legendDot: {
+    width: 9,
+    height: 9,
+    borderRadius: 5,
+  },
+  legendText: {
+    fontFamily: FONT.medium,
+    fontSize: 12,
+    lineHeight: 16,
+    color: COLORS.inkSecondary,
+  },
+  chartStage: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     justifyContent: 'space-between',
-    height: 152,
     gap: 8,
+    paddingTop: 6,
   },
   barCol: {
     flex: 1,
     alignItems: 'center',
-    height: '100%',
-    justifyContent: 'flex-end',
-    gap: 6,
   },
-  barTopVal: {
-    ...TYPOGRAPHY.labelRegular,
-    color: COLORS.inkSecondary,
-    ...TABULAR_NUMS,
-  },
-  barTopValPeak: {
-    color: COLORS.brandPrimary,
-    fontWeight: '700',
-  },
-  barTrack: {
-    width: '72%',
-    maxWidth: 28,
-    height: 102,
-    borderRadius: 10,
-    backgroundColor: COLORS.surfaceTonal,
-    justifyContent: 'flex-end',
-    overflow: 'hidden',
-  },
-  barFill: {
+  barTrackArea: {
     width: '100%',
-    borderRadius: 10,
+    height: 124,
+    justifyContent: 'flex-end',
+    alignItems: 'center',
   },
-  barDay: {
-    ...TYPOGRAPHY.label,
-    color: COLORS.inkSecondary,
-    fontWeight: '500',
+  barPill: {
+    width: '86%',
+    minWidth: 26,
+    maxWidth: 40,
+    borderRadius: 12,
+    alignItems: 'center',
   },
-  barDayPeak: {
+  activeTopDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: COLORS.inkPrimary,
+    borderWidth: 2,
+    borderColor: COLORS.bgPure,
+    marginTop: -5,
+  },
+  tickRow: {
+    height: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 6,
+  },
+  tickLine: {
+    width: 1.5,
+    height: 6,
+    borderRadius: 1,
+    backgroundColor: COLORS.borderStrong,
+  },
+  tickLineActive: {
+    height: 10,
+    width: 2,
+    backgroundColor: COLORS.inkPrimary,
+  },
+  dayLabel: {
+    fontFamily: FONT.medium,
+    fontSize: 12,
+    lineHeight: 16,
+    color: COLORS.inkMuted,
+    marginTop: 2,
+  },
+  dayLabelActive: {
+    fontFamily: FONT.bold,
     color: COLORS.inkPrimary,
-    fontWeight: '700',
   },
   donutRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 18,
-    marginTop: 14,
   },
   donutWrap: {
-    width: 104,
-    height: 104,
+    width: 112,
+    height: 112,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -243,42 +441,39 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   donutPct: {
+    fontFamily: FONT.extraBold,
     fontSize: 18,
-    fontWeight: '800',
+    lineHeight: 22,
     color: COLORS.inkPrimary,
-    ...TABULAR_NUMS,
+    fontVariant: ['tabular-nums'],
   },
-  donutLabel: {
-    ...TYPOGRAPHY.labelRegular,
+  donutSub: {
+    fontFamily: FONT.medium,
+    fontSize: 12,
+    lineHeight: 15,
     color: COLORS.inkSecondary,
   },
-  legendCol: {
+  donutLegend: {
     flex: 1,
-    gap: 10,
+    gap: 12,
   },
-  legendRow: {
+  donutLegendItem: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
+    alignItems: 'flex-start',
+    gap: 8,
   },
-  legendBar: {
-    width: 4,
-    height: 34,
-    borderRadius: 4,
-  },
-  legendName: {
-    ...TYPOGRAPHY.label,
+  donutLegendLabel: {
+    fontFamily: FONT.medium,
+    fontSize: 12,
+    lineHeight: 16,
     color: COLORS.inkSecondary,
   },
-  legendAmount: {
-    ...TYPOGRAPHY.cardTitle,
+  donutLegendVal: {
+    fontFamily: FONT.bold,
+    fontSize: 14,
+    lineHeight: 19,
     color: COLORS.inkPrimary,
-    fontWeight: '700',
-    marginTop: 2,
-    ...TABULAR_NUMS,
-  },
-  legendDivider: {
-    height: 1,
-    backgroundColor: COLORS.dividerLight,
+    fontVariant: ['tabular-nums'],
+    marginTop: 1,
   },
 });

@@ -1,14 +1,14 @@
 import React from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { COLORS, RADIUS, SHADOWS, SPACING, TABULAR_NUMS, TYPOGRAPHY } from '../theme/tokens';
+import { View, Text, TouchableOpacity, Image, StyleSheet } from 'react-native';
+import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
 import { AppIcon } from './AppIcon';
 
-export const SurfaceCard = ({ children, style, tonal = false, noPadding = false }) => (
+export const Card = ({ children, style, padded = true, flat = false }) => (
   <View
     style={[
       styles.card,
-      tonal && styles.cardTonal,
-      noPadding && styles.cardNoPadding,
+      !flat && SHADOWS.card,
+      padded && styles.cardPadded,
       style,
     ]}
   >
@@ -16,100 +16,105 @@ export const SurfaceCard = ({ children, style, tonal = false, noPadding = false 
   </View>
 );
 
+export const SectionHeader = ({ title, subtitle, actionLabel, onAction, style }) => (
+  <View style={[styles.sectionRow, style]}>
+    <View style={styles.sectionTextWrap}>
+      <Text style={styles.sectionTitle}>{title}</Text>
+      {subtitle ? <Text style={styles.sectionSub}>{subtitle}</Text> : null}
+    </View>
+    {actionLabel && onAction ? (
+      <TouchableOpacity
+        onPress={onAction}
+        activeOpacity={0.7}
+        style={styles.sectionActionBtn}
+        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+      >
+        <Text style={styles.sectionActionText}>{actionLabel}</Text>
+        <AppIcon name="chevron-right" size={16} color={COLORS.inkPrimary} />
+      </TouchableOpacity>
+    ) : null}
+  </View>
+);
+
 export const PrimaryButton = ({
   label,
   onPress,
-  variant = 'primary', // 'primary' | 'charcoal' | 'outline' | 'danger' | 'ghost'
   icon,
+  iconPosition = 'right',
+  variant = 'charcoal',
   disabled = false,
   style,
-  textStyle,
 }) => {
-  const variantStyles = {
-    primary: { bg: COLORS.brandPrimary, text: COLORS.white, border: COLORS.brandPrimary },
-    charcoal: { bg: COLORS.inkPrimary, text: COLORS.white, border: COLORS.inkPrimary },
-    outline: { bg: COLORS.surfaceCard, text: COLORS.inkPrimary, border: COLORS.borderHairline },
-    danger: { bg: COLORS.semanticDanger, text: COLORS.white, border: COLORS.semanticDanger },
-    ghost: { bg: COLORS.surfacePandanSoft, text: COLORS.brandPrimary, border: 'transparent' },
-  };
-  const v = variantStyles[variant] || variantStyles.primary;
+  const isOutline = variant === 'outline';
+  const isSoft = variant === 'soft';
+  const isPandan = variant === 'pandan';
+  const isDanger = variant === 'danger';
+
+  const bgColor = isOutline
+    ? COLORS.bgPure
+    : isSoft
+    ? COLORS.bgSurfaceSubtle
+    : isPandan
+    ? COLORS.accentPandan
+    : isDanger
+    ? COLORS.accentDanger
+    : COLORS.charcoal;
+
+  const textColor = isOutline || isSoft ? COLORS.inkPrimary : COLORS.inkInverse;
 
   return (
     <TouchableOpacity
-      activeOpacity={0.82}
-      disabled={disabled}
       onPress={onPress}
+      disabled={disabled}
+      activeOpacity={0.84}
       style={[
         styles.button,
-        {
-          backgroundColor: disabled ? COLORS.surfaceTonal : v.bg,
-          borderColor: disabled ? COLORS.borderHairline : v.border,
-        },
+        { backgroundColor: bgColor },
+        isOutline && styles.buttonOutline,
+        disabled && styles.buttonDisabled,
         style,
       ]}
-      accessibilityRole="button"
-      accessibilityLabel={label}
     >
-      {icon ? (
-        <AppIcon
-          name={icon}
-          size={18}
-          color={disabled ? COLORS.inkMuted : v.text}
-        />
+      {icon && iconPosition === 'left' ? (
+        <AppIcon name={icon} size={18} color={textColor} />
       ) : null}
-      <Text
-        style={[
-          styles.buttonText,
-          { color: disabled ? COLORS.inkMuted : v.text },
-          textStyle,
-        ]}
-        numberOfLines={1}
-      >
-        {label}
-      </Text>
+      <Text style={[styles.buttonText, { color: textColor }]}>{label}</Text>
+      {icon && iconPosition === 'right' ? (
+        <AppIcon name={icon} size={18} color={textColor} />
+      ) : null}
     </TouchableOpacity>
   );
 };
 
-export const StatusBadge = ({
-  label,
-  tone = 'success', // 'success' | 'danger' | 'warning' | 'neutral' | 'softSuccess' | 'softDanger' | 'softWarning'
-  style,
-}) => {
-  const map = {
-    success: { bg: COLORS.semanticSuccess, text: COLORS.white },
-    danger: { bg: COLORS.semanticDanger, text: COLORS.white },
-    warning: { bg: COLORS.semanticWarning, text: COLORS.white },
-    neutral: { bg: COLORS.surfaceTonal, text: COLORS.inkSecondary },
-    softSuccess: { bg: COLORS.surfacePandanSoft, text: COLORS.brandPrimary },
-    softDanger: { bg: COLORS.semanticDangerSoft, text: COLORS.semanticDangerInk },
-    softWarning: { bg: COLORS.semanticWarningSoft, text: COLORS.semanticWarningInk },
-  };
-  const palette = map[tone] || map.neutral;
+export const StatusBadge = ({ label, tone = 'neutral', style }) => {
+  const palette = {
+    success: { bg: COLORS.accentEmeraldSoft, text: COLORS.accentEmerald },
+    pandan: { bg: COLORS.accentPandanSoft, text: COLORS.accentPandan },
+    danger: { bg: COLORS.accentDangerSoft, text: COLORS.accentDanger },
+    amber: { bg: COLORS.accentAmberSoft, text: COLORS.accentAmber },
+    dark: { bg: COLORS.charcoal, text: COLORS.inkInverse },
+    neutral: { bg: COLORS.bgSurfaceSubtle, text: COLORS.inkSecondary },
+  }[tone] || { bg: COLORS.bgSurfaceSubtle, text: COLORS.inkSecondary };
 
   return (
     <View style={[styles.badge, { backgroundColor: palette.bg }, style]}>
-      <Text style={[styles.badgeText, { color: palette.text }]} numberOfLines={1}>
-        {label}
-      </Text>
+      <Text style={[styles.badgeText, { color: palette.text }]}>{label}</Text>
     </View>
   );
 };
 
-export const SegmentedTabs = ({ options = [], value, onChange, style }) => (
-  <View style={[styles.segTrack, style]}>
+export const SegmentedTabs = ({ options, value, onChange, style }) => (
+  <View style={[styles.segWrap, style]}>
     {options.map((opt) => {
       const active = opt.value === value;
       return (
         <TouchableOpacity
           key={opt.value}
-          activeOpacity={0.8}
           onPress={() => onChange(opt.value)}
-          style={[styles.segItem, active && styles.segItemActive]}
-          accessibilityRole="tab"
-          accessibilityState={{ selected: active }}
+          activeOpacity={0.8}
+          style={[styles.segBtn, active && styles.segBtnActive]}
         >
-          <Text style={[styles.segLabel, active && styles.segLabelActive]} numberOfLines={1}>
+          <Text style={[styles.segText, active && styles.segTextActive]}>
             {opt.label}
           </Text>
         </TouchableOpacity>
@@ -118,71 +123,35 @@ export const SegmentedTabs = ({ options = [], value, onChange, style }) => (
   </View>
 );
 
-export const StepperControl = ({
-  value = 0,
-  onDecrement,
-  onIncrement,
-  min = 0,
-  max = 9999,
-  stepLabel,
-  compact = false,
-}) => {
-  const canDec = value > min;
-  const canInc = value < max;
-  const btnSize = compact ? 34 : 40;
-
-  return (
-    <View style={styles.stepperRow}>
-      <TouchableOpacity
-        activeOpacity={0.75}
-        disabled={!canDec}
-        onPress={onDecrement}
-        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-        style={[
-          styles.stepBtn,
-          { width: btnSize, height: btnSize },
-          styles.stepBtnMinus,
-          !canDec && styles.stepBtnDisabled,
-        ]}
-        accessibilityRole="button"
-        accessibilityLabel="Kurangi"
-      >
-        {stepLabel ? (
-          <Text style={[styles.stepBtnText, { color: canDec ? COLORS.inkPrimary : COLORS.inkMuted }]}>
-            -{stepLabel}
-          </Text>
-        ) : (
-          <AppIcon name="minus" size={16} color={canDec ? COLORS.inkPrimary : COLORS.inkMuted} />
-        )}
-      </TouchableOpacity>
-
-      <Text style={[styles.stepValue, compact && styles.stepValueCompact]}>{value}</Text>
-
-      <TouchableOpacity
-        activeOpacity={0.8}
-        disabled={!canInc}
-        onPress={onIncrement}
-        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-        style={[
-          styles.stepBtn,
-          { width: btnSize, height: btnSize },
-          styles.stepBtnPlus,
-          !canInc && styles.stepBtnDisabled,
-        ]}
-        accessibilityRole="button"
-        accessibilityLabel="Tambah"
-      >
-        {stepLabel ? (
-          <Text style={[styles.stepBtnText, { color: canInc ? COLORS.white : COLORS.inkMuted }]}>
-            +{stepLabel}
-          </Text>
-        ) : (
-          <AppIcon name="plus" size={16} color={canInc ? COLORS.white : COLORS.inkMuted} />
-        )}
-      </TouchableOpacity>
+export const StepperControl = ({ value, onDecrement, onIncrement, stepLabel, min = 0 }) => (
+  <View style={styles.stepperWrap}>
+    <TouchableOpacity
+      onPress={onDecrement}
+      disabled={value <= min}
+      activeOpacity={0.75}
+      style={[styles.stepBtn, value <= min && styles.stepBtnDisabled]}
+      accessibilityLabel="Kurangi"
+    >
+      <AppIcon
+        name="minus"
+        size={16}
+        color={value <= min ? COLORS.inkMuted : COLORS.inkPrimary}
+      />
+    </TouchableOpacity>
+    <View style={styles.stepValWrap}>
+      <Text style={styles.stepVal}>{value}</Text>
+      {stepLabel ? <Text style={styles.stepUnit}>{stepLabel}</Text> : null}
     </View>
-  );
-};
+    <TouchableOpacity
+      onPress={onIncrement}
+      activeOpacity={0.75}
+      style={[styles.stepBtn, styles.stepBtnPlus]}
+      accessibilityLabel="Tambah"
+    >
+      <AppIcon name="plus" size={16} color={COLORS.inkInverse} />
+    </TouchableOpacity>
+  </View>
+);
 
 export const EmptyStateView = ({
   imageSource,
@@ -190,11 +159,23 @@ export const EmptyStateView = ({
   description,
   actionLabel,
   onAction,
+  surface = 'pure',
   style,
 }) => (
-  <View style={[styles.emptyWrap, style]}>
+  <View
+    style={[
+      styles.emptyWrap,
+      surface === 'pure' && styles.emptyPureCard,
+      style,
+    ]}
+  >
     {imageSource ? (
-      <Image source={imageSource} style={styles.emptyImage} resizeMode="contain" />
+      <Image
+        source={imageSource}
+        style={styles.emptyImage}
+        resizeMode="contain"
+        accessibilityLabel={title}
+      />
     ) : null}
     <Text style={styles.emptyTitle}>{title}</Text>
     {description ? <Text style={styles.emptyDesc}>{description}</Text> : null}
@@ -202,8 +183,8 @@ export const EmptyStateView = ({
       <PrimaryButton
         label={actionLabel}
         onPress={onAction}
-        variant="primary"
-        style={styles.emptyAction}
+        icon="arrow-right"
+        style={styles.emptyBtn}
       />
     ) : null}
   </View>
@@ -211,139 +192,184 @@ export const EmptyStateView = ({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: COLORS.surfaceCard,
-    borderRadius: RADIUS.lg,
-    borderWidth: 1,
-    borderColor: COLORS.borderHairline,
-    padding: SPACING.lg,
-    ...SHADOWS.subtle,
+    backgroundColor: COLORS.bgPure,
+    borderRadius: RADIUS.xl,
   },
-  cardTonal: {
-    backgroundColor: COLORS.surfaceTonal,
-    borderColor: 'transparent',
-    shadowOpacity: 0,
-    elevation: 0,
+  cardPadded: {
+    padding: SPACING.base,
   },
-  cardNoPadding: {
-    padding: 0,
+  sectionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: SPACING.md,
+  },
+  sectionTextWrap: {
+    flex: 1,
+    paddingRight: 8,
+  },
+  sectionTitle: {
+    fontFamily: FONT.bold,
+    fontSize: 16,
+    lineHeight: 22,
+    letterSpacing: -0.25,
+    color: COLORS.inkPrimary,
+  },
+  sectionSub: {
+    fontFamily: FONT.regular,
+    fontSize: 12,
+    lineHeight: 17,
+    color: COLORS.inkSecondary,
+    marginTop: 2,
+  },
+  sectionActionBtn: {
+    minHeight: 36,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.bgPure,
+    gap: 2,
+  },
+  sectionActionText: {
+    fontFamily: FONT.semiBold,
+    fontSize: 12,
+    lineHeight: 16,
+    color: COLORS.inkPrimary,
   },
   button: {
-    minHeight: 48,
-    borderRadius: RADIUS.md,
-    borderWidth: 1,
-    paddingHorizontal: 18,
+    minHeight: 54,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 22,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
   },
+  buttonOutline: {
+    borderWidth: 1,
+    borderColor: COLORS.borderStrong,
+  },
+  buttonDisabled: {
+    opacity: 0.45,
+  },
   buttonText: {
-    ...TYPOGRAPHY.cardTitle,
-    fontWeight: '700',
+    fontFamily: FONT.bold,
+    fontSize: 15,
+    lineHeight: 20,
   },
   badge: {
-    height: 24,
     paddingHorizontal: 10,
+    paddingVertical: 4,
     borderRadius: RADIUS.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
     alignSelf: 'flex-start',
   },
   badgeText: {
-    ...TYPOGRAPHY.label,
-    fontWeight: '700',
-    ...TABULAR_NUMS,
+    fontFamily: FONT.semiBold,
+    fontSize: 12,
+    lineHeight: 16,
+    fontVariant: ['tabular-nums'],
   },
-  segTrack: {
+  segWrap: {
     flexDirection: 'row',
-    backgroundColor: COLORS.surfaceTonal,
-    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.bgSurfaceSubtle,
+    borderRadius: RADIUS.pill,
     padding: 4,
     gap: 4,
   },
-  segItem: {
+  segBtn: {
     flex: 1,
-    minHeight: 40,
-    borderRadius: RADIUS.sm,
+    minHeight: 42,
+    borderRadius: RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
   },
-  segItemActive: {
-    backgroundColor: COLORS.surfaceCard,
+  segBtnActive: {
+    backgroundColor: COLORS.bgPure,
     ...SHADOWS.subtle,
   },
-  segLabel: {
-    ...TYPOGRAPHY.bodyMedium,
+  segText: {
+    fontFamily: FONT.medium,
+    fontSize: 13,
+    lineHeight: 18,
     color: COLORS.inkSecondary,
-    fontWeight: '600',
   },
-  segLabelActive: {
-    color: COLORS.brandPrimary,
-    fontWeight: '700',
+  segTextActive: {
+    fontFamily: FONT.bold,
+    color: COLORS.inkPrimary,
   },
-  stepperRow: {
+  stepperWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
   },
   stepBtn: {
-    borderRadius: RADIUS.sm,
+    width: 36,
+    height: 36,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.bgSurfaceSubtle,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  stepBtnMinus: {
-    backgroundColor: COLORS.surfaceTonal,
-  },
   stepBtnPlus: {
-    backgroundColor: COLORS.brandPrimary,
+    backgroundColor: COLORS.charcoal,
   },
   stepBtnDisabled: {
-    backgroundColor: COLORS.surfaceTonal,
+    opacity: 0.4,
   },
-  stepBtnText: {
-    ...TYPOGRAPHY.label,
-    fontWeight: '700',
-    ...TABULAR_NUMS,
+  stepValWrap: {
+    minWidth: 34,
+    alignItems: 'center',
   },
-  stepValue: {
-    minWidth: 28,
-    textAlign: 'center',
-    fontSize: 17,
-    fontWeight: '700',
-    color: COLORS.inkPrimary,
-    ...TABULAR_NUMS,
-  },
-  stepValueCompact: {
-    minWidth: 22,
+  stepVal: {
+    fontFamily: FONT.bold,
     fontSize: 15,
+    lineHeight: 20,
+    color: COLORS.inkPrimary,
+    fontVariant: ['tabular-nums'],
+  },
+  stepUnit: {
+    fontFamily: FONT.regular,
+    fontSize: 12,
+    lineHeight: 15,
+    color: COLORS.inkSecondary,
   },
   emptyWrap: {
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 28,
-    paddingHorizontal: 20,
+    paddingHorizontal: 24,
+  },
+  emptyPureCard: {
+    backgroundColor: COLORS.bgPure,
+    borderRadius: RADIUS.xl,
+    ...SHADOWS.card,
   },
   emptyImage: {
-    width: 196,
-    height: 148,
-    borderRadius: RADIUS.lg,
+    width: 220,
+    height: 165,
     marginBottom: 14,
   },
   emptyTitle: {
-    ...TYPOGRAPHY.sectionTitle,
+    fontFamily: FONT.bold,
+    fontSize: 17,
+    lineHeight: 23,
     color: COLORS.inkPrimary,
     textAlign: 'center',
-    marginBottom: 6,
   },
   emptyDesc: {
-    ...TYPOGRAPHY.body,
+    fontFamily: FONT.regular,
+    fontSize: 13,
+    lineHeight: 20,
     color: COLORS.inkSecondary,
     textAlign: 'center',
+    marginTop: 6,
     maxWidth: 280,
   },
-  emptyAction: {
-    marginTop: 16,
-    paddingHorizontal: 22,
+  emptyBtn: {
+    marginTop: 18,
+    minWidth: 200,
   },
 });

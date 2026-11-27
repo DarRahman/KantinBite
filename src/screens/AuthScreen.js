@@ -1,28 +1,36 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  Image,
-  ScrollView,
-  StyleSheet,
+  View,
   Text,
   TouchableOpacity,
-  View,
+  StyleSheet,
+  Animated,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-
-import { EDITORIAL_ASSETS } from '../assets';
 import { AppIcon } from '../components/AppIcon';
 import { getProfile } from '../db/storage';
-import { COLORS, RADIUS, SHADOWS, SPACING, TABULAR_NUMS, TYPOGRAPHY } from '../theme/tokens';
+import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 
 const KEYPAD_ROWS = [
   ['1', '2', '3'],
   ['4', '5', '6'],
   ['7', '8', '9'],
-  ['clear', '0', 'back'],
+  ['clear', '0', 'delete'],
 ];
 
+const getInitials = (name = 'Dapur Bunda') => {
+  const parts = String(name).trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'KB';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
+};
+
+/**
+ * AuthScreen — Layar kunci PIN 6 digit modern putih murni tanpa 12 kotak keypad ber-border kaku.
+ */
 export const AuthScreen = ({ navigation }) => {
+  const insets = useSafeAreaInsets();
   const [profile, setProfile] = useState({
     businessName: 'Dapur Berkah Bunda',
     ownerName: 'Bunda Sumiati',
@@ -30,104 +38,143 @@ export const AuthScreen = ({ navigation }) => {
   });
   const [pinInput, setPinInput] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const shakeAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    let mounted = true;
+    let active = true;
     getProfile().then((p) => {
-      if (mounted && p) setProfile(p);
+      if (active && p) setProfile(p);
     });
     return () => {
-      mounted = false;
+      active = false;
     };
   }, []);
 
-  const handleDigit = (digit) => {
+  const triggerShake = () => {
+    Animated.sequence([
+      Animated.timing(shakeAnim, { toValue: 10, duration: 55, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: -10, duration: 55, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: 7, duration: 55, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: -7, duration: 55, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: 0, duration: 55, useNativeDriver: true }),
+    ]).start();
+  };
+
+  const handlePressKey = (key) => {
+    if (key === 'clear') {
+      setPinInput('');
+      setErrorMsg('');
+      return;
+    }
+    if (key === 'delete') {
+      setPinInput((prev) => prev.slice(0, -1));
+      setErrorMsg('');
+      return;
+    }
     if (pinInput.length >= 6) return;
-    setErrorMsg('');
-    const next = pinInput + digit;
+
+    const next = pinInput + key;
     setPinInput(next);
+    setErrorMsg('');
 
     if (next.length === 6) {
-      const targetPin = profile?.pin || '123456';
-      if (next === targetPin) {
+      const expectedPin = String(profile.pin || '123456');
+      if (next === expectedPin) {
         setTimeout(() => {
-          setPinInput('');
           navigation.replace('Dashboard');
         }, 120);
       } else {
-        setErrorMsg('PIN belum cocok. Coba periksa kembali.');
+        triggerShake();
+        setErrorMsg('PIN belum cocok, silakan coba lagi');
         setTimeout(() => {
           setPinInput('');
-        }, 380);
+        }, 360);
       }
     }
   };
 
-  const handleBackspace = () => {
-    if (pinInput.length === 0) return;
-    setErrorMsg('');
-    setPinInput((prev) => prev.slice(0, -1));
-  };
-
-  const handleClear = () => {
-    setErrorMsg('');
-    setPinInput('');
-  };
+  const canGoBack = navigation && navigation.canGoBack && navigation.canGoBack();
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
-      <StatusBar style="dark" backgroundColor={COLORS.bgCanvas} />
+    <View
+      style={[
+        styles.root,
+        {
+          paddingTop: Math.max(insets.top, 16) + 8,
+          paddingBottom: Math.max(insets.bottom, 20) + 12,
+        },
+      ]}
+    >
+      <StatusBar style="dark" backgroundColor={COLORS.bgPure} />
 
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-        bounces={false}
-      >
-        {/* Identitas Ringkas */}
-        <View style={styles.brandRow}>
-          <View style={styles.brandDot} />
-          <Text style={styles.brandName}>KantinBite</Text>
+      {/* Top Bar Minimalis */}
+      <View style={styles.topBar}>
+        {canGoBack ? (
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            activeOpacity={0.75}
+            style={styles.backBtn}
+            accessibilityRole="button"
+            accessibilityLabel="Kembali ke layar sambutan"
+          >
+            <AppIcon name="arrow-left" size={20} color={COLORS.inkPrimary} />
+          </TouchableOpacity>
+        ) : (
+          <TouchableOpacity
+            onPress={() => navigation.navigate('Welcome')}
+            activeOpacity={0.75}
+            style={styles.backBtn}
+            accessibilityRole="button"
+            accessibilityLabel="Ke layar sambutan"
+          >
+            <AppIcon name="arrow-left" size={20} color={COLORS.inkPrimary} />
+          </TouchableOpacity>
+        )}
+
+        <View style={styles.lockPill}>
+          <AppIcon name="lock" size={14} color={COLORS.inkSecondary} />
+          <Text style={styles.lockPillText}>Kunci Kas</Text>
         </View>
 
-        {/* Ilustrasi Modern Flat Editorial menyatu langsung ke kanvas #F7F6F2 */}
-        <View style={styles.heroWrap}>
-          <Image
-            source={EDITORIAL_ASSETS.authVendor}
-            style={styles.heroImage}
-            resizeMode="contain"
-            accessibilityLabel="Ilustrasi pedagang jajanan pasar membawa nampan kue"
-          />
-        </View>
+        <View style={styles.spacer} />
+      </View>
 
-        {/* Sapaan & Instruksi PIN */}
-        <View style={styles.headerBlock}>
-          <Text style={styles.shopName} numberOfLines={1}>
-            {profile.businessName}
+      {/* Identitas Dapur & Indikator Titik PIN */}
+      <View style={styles.centerHeader}>
+        <View style={styles.monogramCircle}>
+          <Text style={styles.monogramText}>
+            {getInitials(profile.businessName)}
           </Text>
-          <Text style={styles.subtitle}>
-            Masukkan 6 angka PIN untuk membuka catatan kas dapur
-          </Text>
         </View>
 
-        {/* Indikator 6 Titik PIN */}
-        <View style={styles.dotsRow}>
+        <Text style={styles.businessName} numberOfLines={1}>
+          {profile.businessName}
+        </Text>
+        <Text style={styles.helperText}>
+          Masukkan 6 digit PIN untuk membuka laci kas
+        </Text>
+
+        <Animated.View
+          style={[
+            styles.dotsRow,
+            { transform: [{ translateX: shakeAnim }] },
+          ]}
+        >
           {[0, 1, 2, 3, 4, 5].map((idx) => {
             const filled = idx < pinInput.length;
-            const hasError = Boolean(errorMsg);
+            const isError = Boolean(errorMsg);
             return (
               <View
                 key={idx}
                 style={[
-                  styles.dotBox,
-                  filled && styles.dotBoxFilled,
-                  hasError && styles.dotBoxError,
+                  styles.pinDot,
+                  filled && styles.pinDotFilled,
+                  isError && styles.pinDotError,
                 ]}
-              >
-                {filled ? <View style={styles.dotCore} /> : null}
-              </View>
+              />
             );
           })}
-        </View>
+        </Animated.View>
 
         <View style={styles.feedbackSlot}>
           {errorMsg ? (
@@ -136,200 +183,215 @@ export const AuthScreen = ({ navigation }) => {
             <Text style={styles.hintText}>PIN bawaan: 123456</Text>
           )}
         </View>
+      </View>
 
-        {/* Keypad Numerik Ergonomis (Minimal 56dp, nol efek 3D) */}
-        <View style={styles.keypad}>
-          {KEYPAD_ROWS.map((row, rowIdx) => (
-            <View key={rowIdx} style={styles.keypadRow}>
-              {row.map((key) => {
-                if (key === 'clear') {
-                  return (
-                    <TouchableOpacity
-                      key={key}
-                      activeOpacity={0.7}
-                      onPress={handleClear}
-                      style={[styles.keyBtn, styles.keyBtnMuted]}
-                      accessibilityRole="button"
-                      accessibilityLabel="Hapus semua"
-                    >
-                      <Text style={styles.keyActionText}>Ulang</Text>
-                    </TouchableOpacity>
-                  );
-                }
-                if (key === 'back') {
-                  return (
-                    <TouchableOpacity
-                      key={key}
-                      activeOpacity={0.7}
-                      onPress={handleBackspace}
-                      style={[styles.keyBtn, styles.keyBtnMuted]}
-                      accessibilityRole="button"
-                      accessibilityLabel="Hapus satu angka"
-                    >
-                      <AppIcon name="delete" size={22} color={COLORS.inkPrimary} />
-                    </TouchableOpacity>
-                  );
-                }
+      {/* Keypad Angka Modern Tanpa Kotak Border Kaku */}
+      <View style={styles.keypadWrap}>
+        {KEYPAD_ROWS.map((row, rIdx) => (
+          <View key={rIdx} style={styles.keypadRow}>
+            {row.map((key) => {
+              if (key === 'clear') {
                 return (
                   <TouchableOpacity
                     key={key}
-                    activeOpacity={0.72}
-                    onPress={() => handleDigit(key)}
-                    style={styles.keyBtn}
+                    onPress={() => handlePressKey(key)}
+                    disabled={pinInput.length === 0}
+                    activeOpacity={0.6}
+                    style={styles.keyCell}
                     accessibilityRole="button"
-                    accessibilityLabel={`Angka ${key}`}
+                    accessibilityLabel="Hapus semua PIN"
                   >
-                    <Text style={styles.keyDigit}>{key}</Text>
+                    <Text
+                      style={[
+                        styles.clearText,
+                        pinInput.length === 0 && styles.clearTextDisabled,
+                      ]}
+                    >
+                      Ulang
+                    </Text>
                   </TouchableOpacity>
                 );
-              })}
-            </View>
-          ))}
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+              }
+              if (key === 'delete') {
+                return (
+                  <TouchableOpacity
+                    key={key}
+                    onPress={() => handlePressKey(key)}
+                    activeOpacity={0.6}
+                    style={styles.keyCell}
+                    accessibilityRole="button"
+                    accessibilityLabel="Hapus satu angka"
+                  >
+                    <AppIcon name="delete" size={24} color={COLORS.inkPrimary} />
+                  </TouchableOpacity>
+                );
+              }
+              return (
+                <TouchableOpacity
+                  key={key}
+                  onPress={() => handlePressKey(key)}
+                  activeOpacity={0.55}
+                  style={styles.keyCell}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Angka ${key}`}
+                >
+                  <Text style={styles.keyDigit}>{key}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        ))}
+      </View>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  safeArea: {
+  root: {
     flex: 1,
-    backgroundColor: COLORS.bgCanvas,
-  },
-  scrollContent: {
-    flexGrow: 1,
+    backgroundColor: COLORS.bgPure,
     paddingHorizontal: SPACING.xl,
-    paddingTop: SPACING.md,
-    paddingBottom: SPACING.xxl,
     justifyContent: 'space-between',
   },
-  brandRow: {
+  topBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
+    justifyContent: 'space-between',
+    minHeight: 48,
   },
-  brandDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: COLORS.brandPrimary,
-  },
-  brandName: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: COLORS.inkPrimary,
-    letterSpacing: -0.3,
-  },
-  heroWrap: {
+  backBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.bgCanvas,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 8,
-    marginBottom: 4,
   },
-  heroImage: {
-    width: 224,
-    height: 164,
-    borderRadius: RADIUS.lg,
-  },
-  headerBlock: {
+  lockPill: {
+    flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 18,
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.bgCanvas,
   },
-  shopName: {
-    ...TYPOGRAPHY.screenTitle,
+  lockPillText: {
+    fontFamily: FONT.semiBold,
+    fontSize: 12,
+    lineHeight: 16,
+    color: COLORS.inkSecondary,
+  },
+  spacer: {
+    width: 44,
+    height: 44,
+  },
+  centerHeader: {
+    alignItems: 'center',
+    paddingVertical: 8,
+  },
+  monogramCircle: {
+    width: 58,
+    height: 58,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.charcoal,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16,
+  },
+  monogramText: {
+    fontFamily: FONT.extraBold,
+    fontSize: 20,
+    lineHeight: 24,
+    color: COLORS.inkInverse,
+    letterSpacing: -0.4,
+  },
+  businessName: {
+    fontFamily: FONT.bold,
     fontSize: 22,
+    lineHeight: 28,
+    letterSpacing: -0.4,
     color: COLORS.inkPrimary,
     textAlign: 'center',
   },
-  subtitle: {
-    ...TYPOGRAPHY.body,
+  helperText: {
+    fontFamily: FONT.regular,
+    fontSize: 13,
+    lineHeight: 19,
     color: COLORS.inkSecondary,
     textAlign: 'center',
-    marginTop: 4,
+    marginTop: 6,
   },
   dotsRow: {
     flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 12,
-  },
-  dotBox: {
-    width: 40,
-    height: 44,
-    borderRadius: RADIUS.md,
-    backgroundColor: COLORS.surfaceCard,
-    borderWidth: 1.5,
-    borderColor: COLORS.borderHairline,
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 16,
+    marginTop: 28,
   },
-  dotBoxFilled: {
-    borderColor: COLORS.brandPrimary,
-    backgroundColor: COLORS.surfacePandanSoft,
+  pinDot: {
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: COLORS.bgSurfaceMuted,
   },
-  dotBoxError: {
-    borderColor: COLORS.semanticDanger,
-    backgroundColor: COLORS.semanticDangerSoft,
+  pinDotFilled: {
+    backgroundColor: COLORS.charcoal,
+    transform: [{ scale: 1.1 }],
   },
-  dotCore: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: COLORS.brandPrimary,
+  pinDotError: {
+    backgroundColor: COLORS.accentDanger,
   },
   feedbackSlot: {
-    minHeight: 28,
+    minHeight: 24,
     justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 10,
-    marginBottom: 14,
-  },
-  errorText: {
-    ...TYPOGRAPHY.label,
-    color: COLORS.semanticDanger,
-    textAlign: 'center',
+    marginTop: 14,
   },
   hintText: {
-    ...TYPOGRAPHY.labelRegular,
+    fontFamily: FONT.medium,
+    fontSize: 12,
+    lineHeight: 16,
     color: COLORS.inkMuted,
-    textAlign: 'center',
   },
-  keypad: {
-    gap: 10,
-    maxWidth: 320,
+  errorText: {
+    fontFamily: FONT.semiBold,
+    fontSize: 13,
+    lineHeight: 18,
+    color: COLORS.accentDanger,
+  },
+  keypadWrap: {
     width: '100%',
+    maxWidth: 320,
     alignSelf: 'center',
+    gap: 8,
+    marginBottom: 8,
   },
   keypadRow: {
     flexDirection: 'row',
-    gap: 12,
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
-  keyBtn: {
-    flex: 1,
-    height: 58,
-    borderRadius: RADIUS.lg,
-    backgroundColor: COLORS.surfaceCard,
-    borderWidth: 1,
-    borderColor: COLORS.borderHairline,
+  keyCell: {
+    width: 82,
+    height: 66,
+    borderRadius: RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    ...SHADOWS.subtle,
-  },
-  keyBtnMuted: {
-    backgroundColor: COLORS.surfaceTonal,
-    borderColor: 'transparent',
-    shadowOpacity: 0,
-    elevation: 0,
   },
   keyDigit: {
-    fontSize: 22,
-    fontWeight: '700',
+    fontFamily: FONT.semiBold,
+    fontSize: 28,
+    lineHeight: 34,
     color: COLORS.inkPrimary,
-    ...TABULAR_NUMS,
+    fontVariant: ['tabular-nums'],
   },
-  keyActionText: {
-    ...TYPOGRAPHY.bodyMedium,
-    fontWeight: '600',
+  clearText: {
+    fontFamily: FONT.semiBold,
+    fontSize: 14,
+    lineHeight: 18,
     color: COLORS.inkSecondary,
+  },
+  clearTextDisabled: {
+    opacity: 0.3,
   },
 });

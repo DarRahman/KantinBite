@@ -1,155 +1,87 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { COLORS, RADIUS, SHADOWS, TYPOGRAPHY } from '../theme/tokens';
+import { COLORS, RADIUS, SHADOWS } from '../theme/tokens';
 import { AppIcon } from './AppIcon';
 
-const TABS = [
-  { key: 'Home', label: 'Beranda', icon: 'home', route: 'Dashboard' },
-  { key: 'Consignment', label: 'Titip', icon: 'store', route: 'Consignment' },
-  { key: 'Pos', label: 'Kasir', icon: 'cashier', route: 'Pos', isCenter: true },
-  { key: 'Hpp', label: 'Resep', icon: 'recipe', route: 'Hpp' },
-  { key: 'Settings', label: 'Toko', icon: 'shop', route: 'Settings' },
+const DOCK_TABS = [
+  { key: 'Home', route: 'Dashboard', icon: 'home', label: 'Beranda' },
+  { key: 'Consignment', route: 'Consignment', icon: 'store', label: 'Titip Kantin' },
+  { key: 'Pos', route: 'Pos', icon: 'cashier', label: 'Kasir Lapak' },
+  { key: 'Hpp', route: 'Hpp', icon: 'recipe', label: 'Resep dan HPP' },
+  { key: 'Settings', route: 'Settings', icon: 'shop', label: 'Pengaturan Toko' },
 ];
 
 /**
- * BottomDockNav — Dock Navigasi Bawah 5 Tab Solid Putih (#FFFFFF)
- * - Menempel penuh di dasar layar dengan useSafeAreaInsets().bottom
- * - Palet tunggal Deep Pandan Forest (#115E48) + Warm Stone (#625C54)
- * - Tombol Kasir tengah menonjol bersih tanpa efek 3D kartun
+ * BottomDockNav — Floating Pill Dock melayang khusus ikon (terinspirasi Sales Management)
+ * Ramping, proporsional, tanpa teks label dan tanpa tombol tengah lonjong gendut.
  */
 export const BottomDockNav = ({ activeTab = 'Home', navigation }) => {
   const insets = useSafeAreaInsets();
-
-  const handlePress = (tab) => {
-    if (!navigation || tab.key === activeTab) return;
-    navigation.navigate(tab.route);
-  };
+  const bottomOffset = Math.max(insets.bottom, 12) + 6;
 
   return (
-    <View
-      style={[
-        styles.dock,
-        { paddingBottom: Math.max(insets.bottom, 10) },
-      ]}
-    >
-      {TABS.map((tab) => {
-        const isActive = activeTab === tab.key;
-
-        if (tab.isCenter) {
+    <View style={[styles.outerWrap, { bottom: bottomOffset }]} pointerEvents="box-none">
+      <View style={styles.pillContainer}>
+        {DOCK_TABS.map((tab) => {
+          const isActive = activeTab === tab.key;
           return (
             <TouchableOpacity
               key={tab.key}
-              activeOpacity={0.85}
-              onPress={() => handlePress(tab)}
-              style={styles.centerSlot}
+              onPress={() => {
+                if (!isActive && navigation) {
+                  navigation.navigate(tab.route);
+                }
+              }}
+              activeOpacity={0.8}
+              style={[styles.iconButton, isActive && styles.iconButtonActive]}
               accessibilityRole="tab"
               accessibilityState={{ selected: isActive }}
               accessibilityLabel={tab.label}
             >
-              <View style={[styles.centerPill, isActive && styles.centerPillActive]}>
-                <AppIcon name={tab.icon} size={20} color={COLORS.white} strokeWidth={2} />
-                <Text style={styles.centerLabel}>{tab.label}</Text>
-              </View>
-            </TouchableOpacity>
-          );
-        }
-
-        return (
-          <TouchableOpacity
-            key={tab.key}
-            activeOpacity={0.75}
-            onPress={() => handlePress(tab)}
-            style={styles.tabItem}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: isActive }}
-            accessibilityLabel={tab.label}
-          >
-            <View style={[styles.iconPill, isActive && styles.iconPillActive]}>
               <AppIcon
                 name={tab.icon}
-                size={20}
-                color={isActive ? COLORS.brandPrimary : COLORS.inkSecondary}
+                size={21}
+                color={isActive ? COLORS.inkPrimary : COLORS.inkSecondary}
+                strokeWidth={isActive ? 2.15 : 1.85}
                 filled={isActive}
               />
-            </View>
-            <Text
-              style={[styles.tabLabel, isActive && styles.tabLabelActive]}
-              numberOfLines={1}
-            >
-              {tab.label}
-            </Text>
-          </TouchableOpacity>
-        );
-      })}
+            </TouchableOpacity>
+          );
+        })}
+      </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  dock: {
+  outerWrap: {
     position: 'absolute',
     left: 0,
     right: 0,
-    bottom: 0,
+    alignItems: 'center',
+    zIndex: 50,
+  },
+  pillContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-around',
-    backgroundColor: COLORS.surfaceCard,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.borderHairline,
-    paddingTop: 8,
+    justifyContent: 'space-between',
+    backgroundColor: COLORS.pillDockBg,
+    borderRadius: RADIUS.pill,
     paddingHorizontal: 8,
-    ...SHADOWS.dock,
+    paddingVertical: 7,
+    gap: 8,
+    ...SHADOWS.floating,
   },
-  tabItem: {
-    flex: 1,
-    minHeight: 50,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 3,
-  },
-  iconPill: {
-    width: 44,
-    height: 28,
+  iconButton: {
+    width: 50,
+    height: 50,
     borderRadius: RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  iconPillActive: {
-    backgroundColor: COLORS.surfacePandanSoft,
-  },
-  tabLabel: {
-    ...TYPOGRAPHY.label,
-    fontWeight: '500',
-    color: COLORS.inkSecondary,
-  },
-  tabLabelActive: {
-    color: COLORS.brandPrimary,
-    fontWeight: '700',
-  },
-  centerSlot: {
-    flex: 1.15,
-    minHeight: 50,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  centerPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    height: 44,
-    paddingHorizontal: 14,
-    borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.brandPrimary,
-  },
-  centerPillActive: {
-    backgroundColor: COLORS.inkPrimary,
-  },
-  centerLabel: {
-    ...TYPOGRAPHY.label,
-    color: COLORS.white,
-    fontWeight: '700',
+  iconButtonActive: {
+    backgroundColor: COLORS.pillActiveBg,
+    ...SHADOWS.pillActive,
   },
 });

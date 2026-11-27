@@ -1,115 +1,99 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { COLORS, SPACING, TYPOGRAPHY } from '../theme/tokens';
+import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
 import { AppIcon } from './AppIcon';
 
-/**
- * AppHeader — Header Native Ramping (56px + SafeAreaTop)
- * Bersih, tanpa spanduk ilustrasi 220px, target sentuh minimal 48×48dp.
- */
 export const AppHeader = ({
   title,
   subtitle,
   onBack,
-  leftSlot,
-  rightSlot,
+  rightAction,
   backgroundColor = COLORS.bgCanvas,
-  showDivider = false,
 }) => {
   const insets = useSafeAreaInsets();
 
   return (
-    <View
-      style={[
-        styles.outer,
-        { paddingTop: Math.max(insets.top, 12), backgroundColor },
-        showDivider && styles.divider,
-      ]}
-    >
+    <View style={[styles.wrap, { paddingTop: Math.max(insets.top, 12) + 6, backgroundColor }]}>
       <View style={styles.row}>
-        <View style={styles.leftGroup}>
-          {onBack ? (
-            <TouchableOpacity
-              onPress={onBack}
-              activeOpacity={0.7}
-              style={styles.backBtn}
-              accessibilityRole="button"
-              accessibilityLabel="Kembali"
-            >
-              <AppIcon name="chevron-left" size={22} color={COLORS.inkPrimary} />
-            </TouchableOpacity>
-          ) : leftSlot ? (
-            <View style={styles.leftSlotWrap}>{leftSlot}</View>
-          ) : null}
+        {onBack ? (
+          <TouchableOpacity
+            onPress={onBack}
+            activeOpacity={0.75}
+            style={styles.backBtn}
+            accessibilityRole="button"
+            accessibilityLabel="Kembali"
+          >
+            <AppIcon name="arrow-left" size={20} color={COLORS.inkPrimary} />
+          </TouchableOpacity>
+        ) : (
+          <View style={styles.spacer} />
+        )}
 
-          <View style={styles.titleWrap}>
-            <Text style={styles.title} numberOfLines={1}>
-              {title}
+        <View style={styles.center}>
+          <Text style={styles.title} numberOfLines={1}>
+            {title}
+          </Text>
+          {subtitle ? (
+            <Text style={styles.subtitle} numberOfLines={1}>
+              {subtitle}
             </Text>
-            {subtitle ? (
-              <Text style={styles.subtitle} numberOfLines={1}>
-                {subtitle}
-              </Text>
-            ) : null}
-          </View>
+          ) : null}
         </View>
 
-        {rightSlot ? <View style={styles.rightSlot}>{rightSlot}</View> : null}
+        <View style={styles.right}>{rightAction || <View style={styles.spacer} />}</View>
       </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  outer: {
-    paddingHorizontal: SPACING.lg,
-    paddingBottom: 10,
-  },
-  divider: {
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.borderHairline,
+  wrap: {
+    paddingHorizontal: SPACING.base,
+    paddingBottom: 12,
   },
   row: {
     minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 12,
-  },
-  leftGroup: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
     gap: 10,
   },
   backBtn: {
     width: 44,
     height: 44,
-    marginLeft: -8,
-    borderRadius: 22,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.bgPure,
     alignItems: 'center',
     justifyContent: 'center',
+    ...SHADOWS.subtle,
   },
-  leftSlotWrap: {
-    alignItems: 'center',
-    justifyContent: 'center',
+  spacer: {
+    width: 44,
+    height: 44,
   },
-  titleWrap: {
+  center: {
     flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   title: {
-    ...TYPOGRAPHY.screenTitle,
+    fontFamily: FONT.bold,
+    fontSize: 17,
+    lineHeight: 22,
+    letterSpacing: -0.25,
     color: COLORS.inkPrimary,
   },
   subtitle: {
-    ...TYPOGRAPHY.labelRegular,
+    fontFamily: FONT.regular,
+    fontSize: 12,
+    lineHeight: 16,
     color: COLORS.inkSecondary,
-    marginTop: 1,
+    marginTop: 2,
   },
-  rightSlot: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  right: {
+    minWidth: 44,
+    alignItems: 'flex-end',
+    justifyContent: 'center',
   },
 });

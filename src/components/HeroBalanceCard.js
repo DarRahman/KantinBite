@@ -1,42 +1,36 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { COLORS, RADIUS, SHADOWS, SPACING, TABULAR_NUMS, TYPOGRAPHY } from '../theme/tokens';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
 import { formatRupiah } from '../utils/formatters';
 import { AppIcon } from './AppIcon';
 
 /**
- * HeroBalanceCard — Kartu Saldo Utama Deep Pandan Forest (#115E48)
- * Terinspirasi Finora (Ref 5) + GoFood Merchant (Ref 4):
- * 3-second glanceability, angka tabular tajam, nol kotak bersarang tebal.
+ * HeroBalanceCard — Kartu Saldo Uang Kas di Laci putih murni bersih di bagian atas Beranda.
+ * Menggantikan hero gelap lama agar serasi dengan kompas Sales Management & Sogee POS.
  */
 export const HeroBalanceCard = ({
-  walletBalance = 0,
-  incomeToday = 0,
-  expenseToday = 0,
+  balance = 0,
   hideBalance = false,
   onToggleHide,
   drawerCheck,
   onOpenDrawerCheck,
 }) => {
-  const drawerStatusLabel = (() => {
-    if (!drawerCheck) return 'Belum dicek hari ini';
-    if (drawerCheck.diff === 0) return `Cocok • ${drawerCheck.checkedAt || 'Hari ini'}`;
-    if (drawerCheck.diff > 0) return `Lebih ${formatRupiah(drawerCheck.diff)}`;
-    return `Kurang ${formatRupiah(Math.abs(drawerCheck.diff))}`;
-  })();
+  const isMatched = !drawerCheck || drawerCheck.status === 'matched';
+  const diffVal = Math.abs(Number(drawerCheck?.diff) || 0);
+  const statusText = isMatched
+    ? `Laci cocok • ${drawerCheck?.checkedAt || 'Belum dicek'}`
+    : drawerCheck.diff > 0
+    ? `Lebih ${formatRupiah(diffVal)}`
+    : `Selisih kurang ${formatRupiah(diffVal)}`;
 
   return (
     <View style={styles.card}>
-      {/* Aksen organik halus di pojok kanan atas, tetap tenang & tidak mengganggu teks */}
-      <View style={styles.decorCircleLarge} pointerEvents="none" />
-      <View style={styles.decorCircleSmall} pointerEvents="none" />
-
       <View style={styles.topRow}>
         <View style={styles.labelRow}>
           <View style={styles.walletBadge}>
-            <AppIcon name="wallet" size={16} color={COLORS.brandPrimaryTint} />
+            <AppIcon name="wallet" size={16} color={COLORS.inkPrimary} />
           </View>
-          <Text style={styles.balanceCaption}>Uang Kas di Laci</Text>
+          <Text style={styles.labelText}>Uang Kas di Laci</Text>
         </View>
 
         <TouchableOpacity
@@ -44,106 +38,66 @@ export const HeroBalanceCard = ({
           activeOpacity={0.75}
           style={styles.eyeBtn}
           accessibilityRole="button"
-          accessibilityLabel={hideBalance ? 'Tampilkan saldo' : 'Sembunyikan saldo'}
+          accessibilityLabel={hideBalance ? 'Tampilkan saldo kas' : 'Sembunyikan saldo kas'}
         >
           <AppIcon
             name={hideBalance ? 'eye-off' : 'eye'}
-            size={19}
-            color={COLORS.brandPrimaryTint}
+            size={18}
+            color={COLORS.inkSecondary}
           />
         </TouchableOpacity>
       </View>
 
-      <Text
-        style={styles.balanceAmount}
-        numberOfLines={1}
-        adjustsFontSizeToFit
-      >
-        {hideBalance ? 'Rp ••••••' : formatRupiah(walletBalance)}
+      <Text style={styles.balanceValue} numberOfLines={1} adjustsFontSizeToFit>
+        {hideBalance ? 'Rp •••••••' : formatRupiah(balance)}
       </Text>
 
-      <View style={styles.metricsRow}>
-        <View style={styles.metricCol}>
-          <View style={styles.metricLabelRow}>
-            <AppIcon name="arrow-down-left" size={14} color={COLORS.brandPrimaryMuted} />
-            <Text style={styles.metricLabel}>Masuk Hari Ini</Text>
-          </View>
-          <Text style={styles.metricValue} numberOfLines={1} adjustsFontSizeToFit>
-            {hideBalance ? '••••••' : `+${formatRupiah(incomeToday)}`}
-          </Text>
-        </View>
+      <View style={styles.divider} />
 
-        <View style={styles.verticalDivider} />
-
-        <View style={styles.metricCol}>
-          <View style={styles.metricLabelRow}>
-            <AppIcon name="arrow-up-right" size={14} color="#F5C2C2" />
-            <Text style={styles.metricLabel}>Belanja Subuh</Text>
-          </View>
-          <Text style={styles.metricValue} numberOfLines={1} adjustsFontSizeToFit>
-            {hideBalance ? '••••••' : `-${formatRupiah(expenseToday)}`}
-          </Text>
-        </View>
-      </View>
-
-      <TouchableOpacity
-        onPress={onOpenDrawerCheck}
-        activeOpacity={0.82}
-        style={styles.drawerStrip}
-        accessibilityRole="button"
-        accessibilityLabel="Buka cek laci sore"
-      >
-        <View style={styles.drawerLeft}>
-          <AppIcon
-            name={drawerCheck?.diff === 0 ? 'check-circle' : 'alert-circle'}
-            size={16}
-            color={drawerCheck?.diff === 0 ? '#7EE2B8' : '#FCD34D'}
+      <View style={styles.bottomRow}>
+        <View style={styles.statusWrap}>
+          <View
+            style={[
+              styles.statusDot,
+              {
+                backgroundColor: isMatched
+                  ? COLORS.accentEmerald
+                  : COLORS.accentAmber,
+              },
+            ]}
           />
-          <Text style={styles.drawerText} numberOfLines={1}>
-            Cek Laci Sore: {drawerStatusLabel}
+          <Text style={styles.statusText} numberOfLines={1}>
+            {statusText}
           </Text>
         </View>
-        <View style={styles.drawerAction}>
-          <Text style={styles.drawerActionText}>Cek</Text>
-          <AppIcon name="chevron-right" size={15} color={COLORS.white} />
-        </View>
-      </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={onOpenDrawerCheck}
+          activeOpacity={0.8}
+          style={styles.checkPill}
+          accessibilityRole="button"
+          accessibilityLabel="Cek Laci Sore"
+        >
+          <Text style={styles.checkPillText}>Cek Laci Sore</Text>
+          <AppIcon name="chevron-right" size={15} color={COLORS.inkPrimary} />
+        </TouchableOpacity>
+      </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: COLORS.brandPrimary,
+    backgroundColor: COLORS.bgPure,
     borderRadius: RADIUS.xl,
-    padding: SPACING.xl,
-    overflow: 'hidden',
-    ...SHADOWS.hero,
-  },
-  decorCircleLarge: {
-    position: 'absolute',
-    width: 170,
-    height: 170,
-    borderRadius: 85,
-    backgroundColor: '#166F56',
-    top: -64,
-    right: -42,
-    opacity: 0.55,
-  },
-  decorCircleSmall: {
-    position: 'absolute',
-    width: 84,
-    height: 84,
-    borderRadius: 42,
-    backgroundColor: '#0E4F3C',
-    bottom: -24,
-    left: -18,
-    opacity: 0.45,
+    padding: SPACING.lg,
+    ...SHADOWS.card,
   },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    marginBottom: 8,
   },
   labelRow: {
     flexDirection: 'row',
@@ -151,97 +105,79 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   walletBadge: {
-    width: 28,
-    height: 28,
-    borderRadius: 9,
-    backgroundColor: 'rgba(255,255,255,0.12)',
+    width: 30,
+    height: 30,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.bgSurfaceSubtle,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  balanceCaption: {
-    ...TYPOGRAPHY.bodyMedium,
-    color: COLORS.brandPrimaryTint,
+  labelText: {
+    fontFamily: FONT.medium,
+    fontSize: 13,
+    lineHeight: 18,
+    color: COLORS.inkSecondary,
   },
   eyeBtn: {
-    width: 44,
-    height: 44,
-    marginRight: -10,
-    borderRadius: 22,
+    width: 40,
+    height: 40,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.bgSurfaceSubtle,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  balanceAmount: {
-    ...TYPOGRAPHY.displayHero,
-    color: COLORS.white,
-    marginTop: 6,
-    marginBottom: 16,
+  balanceValue: {
+    fontFamily: FONT.extraBold,
+    fontSize: 32,
+    lineHeight: 40,
+    letterSpacing: -0.9,
+    color: COLORS.inkPrimary,
+    fontVariant: ['tabular-nums'],
+    marginBottom: 14,
   },
-  metricsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingTop: 14,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.14)',
-    gap: 14,
+  divider: {
+    height: 1,
+    backgroundColor: COLORS.borderSubtle,
+    marginBottom: 12,
   },
-  metricCol: {
-    flex: 1,
-  },
-  metricLabelRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    marginBottom: 4,
-  },
-  metricLabel: {
-    ...TYPOGRAPHY.labelRegular,
-    color: COLORS.brandPrimaryTint,
-  },
-  metricValue: {
-    fontSize: 16,
-    lineHeight: 22,
-    fontWeight: '700',
-    color: COLORS.white,
-    ...TABULAR_NUMS,
-  },
-  verticalDivider: {
-    width: 1,
-    height: 36,
-    backgroundColor: 'rgba(255,255,255,0.16)',
-  },
-  drawerStrip: {
-    marginTop: 16,
-    minHeight: 44,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: RADIUS.md,
-    backgroundColor: COLORS.brandPrimaryDark,
+  bottomRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 8,
+    gap: 10,
   },
-  drawerLeft: {
+  statusWrap: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 7,
   },
-  drawerText: {
+  statusDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+  statusText: {
     flex: 1,
-    ...TYPOGRAPHY.label,
-    color: COLORS.white,
-    fontWeight: '600',
-    ...TABULAR_NUMS,
+    fontFamily: FONT.medium,
+    fontSize: 12,
+    lineHeight: 17,
+    color: COLORS.inkSecondary,
   },
-  drawerAction: {
+  checkPill: {
+    minHeight: 36,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 2,
+    gap: 4,
+    paddingHorizontal: 13,
+    paddingVertical: 7,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.bgSurfaceSubtle,
   },
-  drawerActionText: {
-    ...TYPOGRAPHY.label,
-    color: COLORS.brandPrimaryTint,
-    fontWeight: '700',
+  checkPillText: {
+    fontFamily: FONT.semiBold,
+    fontSize: 12,
+    lineHeight: 16,
+    color: COLORS.inkPrimary,
   },
 });

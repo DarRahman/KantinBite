@@ -1,130 +1,190 @@
-/**
- * KantinBite 2.0 — Design Tokens (Warm Commercial Fintech-POS)
- * Sumber kebenaran: docs/DESIGN.md & AGENTS.md
- * Palet 60-30-10 tunggal: Deep Pandan Forest (#115E48) + Charcoal (#181512) di atas Warm Porcelain (#F7F6F2)
- */
+export const FONT = {
+  regular: 'PlusJakartaSans_400Regular',
+  medium: 'PlusJakartaSans_500Medium',
+  semiBold: 'PlusJakartaSans_600SemiBold',
+  bold: 'PlusJakartaSans_700Bold',
+  extraBold: 'PlusJakartaSans_800ExtraBold',
+};
 
 export const COLORS = {
-  // 60% Kanvas Dasar (Ruang Istirahat Mata)
-  bgCanvas: '#F7F6F2',
+  // Permukaan & Kanvas (Sogee POS + Sales Management)
+  bgPure: '#FFFFFF',
+  bgCanvas: '#F5F5F7',
+  bgSurface: '#FFFFFF',
+  bgSurfaceSubtle: '#EFEFF3',
+  bgSurfaceMuted: '#E9E9EE',
+  bgTonalPandan: '#E8F4EE',
 
-  // 30% Permukaan Konten & Tonal
-  surfaceCard: '#FFFFFF',
-  surfaceTonal: '#F1EFE9',
-  surfacePandanSoft: '#E8F3EE',
-  surfaceWarmSand: '#F4EFE6',
-  borderHairline: '#E8E4DC',
-  dividerLight: '#EFECE6',
+  // Tipografi & Tinta Utama (Charcoal Hitam Tajam)
+  inkPrimary: '#121212',
+  inkSecondary: '#5F6368',
+  inkMuted: '#8E929B',
+  inkInverse: '#FFFFFF',
 
-  // 10% Warna Jagoan Tunggal & Teks
-  brandPrimary: '#115E48',
-  brandPrimaryDark: '#0B4333',
-  brandPrimaryTint: '#D1EAE0',
-  brandPrimaryMuted: '#A7D7C5',
-  inkPrimary: '#181512',
-  inkSecondary: '#625C54',
-  inkMuted: '#8C857B',
-  white: '#FFFFFF',
+  // Aksen Primer & Semantik Terukur
+  charcoal: '#121212',
+  charcoalSoft: '#262629',
+  accentPandan: '#115E48',
+  accentPandanLight: '#187B5E',
+  accentPandanSoft: '#E6F4EE',
+  accentEmerald: '#15803D',
+  accentEmeraldSoft: '#DCFCE7',
+  accentDanger: '#DC2626',
+  accentDangerSoft: '#FEE2E2',
+  accentAmber: '#B45309',
+  accentAmberSoft: '#FEF3C7',
 
-  // Warna Semantik Terbatas (Hanya untuk Status Bermakna)
-  semanticSuccess: '#0F7657',
-  semanticSuccessSoft: '#E6F4EF',
-  semanticDanger: '#C62828',
-  semanticDangerSoft: '#FDECEC',
-  semanticDangerInk: '#991B1B',
-  semanticWarning: '#B45309',
-  semanticWarningSoft: '#FEF3C7',
-  semanticWarningInk: '#92400E',
+  // Kartu Metrik Tonal Hidup (2x2 KPI Grid ala Sales Management)
+  tileSage: '#ECF5EC',
+  tileRose: '#FBECEB',
+  tileSand: '#F7F1E8',
+  tileLilac: '#EFEDF8',
+
+  // Grafik Tren (Sales Management)
+  chartCoral: '#F29C96',
+  chartActive: '#B9B6F8',
+  chartTrack: '#F2F2F5',
+
+  // Floating Pill Dock
+  pillDockBg: '#EBEAE6',
+  pillActiveBg: '#FFFFFF',
+
+  // Garis Halus
+  borderSubtle: '#EAEAEF',
+  borderStrong: '#DCDCE2',
 };
 
 export const SPACING = {
   xs: 4,
   sm: 8,
   md: 12,
-  lg: 16,
-  xl: 20,
-  xxl: 24,
+  base: 16,
+  lg: 20,
+  xl: 24,
+  xxl: 32,
 };
 
 export const RADIUS = {
   sm: 10,
-  md: 12,
-  lg: 16,
-  xl: 22,
+  md: 14,
+  lg: 18,
+  xl: 24,
+  xxl: 28,
   pill: 999,
+};
+
+export const SHADOWS = {
+  card: {
+    shadowColor: '#121212',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.045,
+    shadowRadius: 16,
+    elevation: 2,
+  },
+  subtle: {
+    shadowColor: '#121212',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 1,
+  },
+  floating: {
+    shadowColor: '#121212',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.12,
+    shadowRadius: 22,
+    elevation: 8,
+  },
+  pillActive: {
+    shadowColor: '#121212',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    elevation: 4,
+  },
 };
 
 export const TABULAR_NUMS = {
   fontVariant: ['tabular-nums'],
 };
 
+/**
+ * Catatan Android: Jangan menggabungkan `fontWeight` dengan nama font Google berbobot
+ * seperti `PlusJakartaSans_700Bold` agar Android tidak kembali ke font sistem HP.
+ */
 export const TYPOGRAPHY = {
   displayHero: {
-    fontSize: 30,
-    lineHeight: 36,
-    fontWeight: '800',
-    letterSpacing: -0.5,
+    fontFamily: FONT.extraBold,
+    fontSize: 32,
+    lineHeight: 38,
+    letterSpacing: -0.9,
+    color: COLORS.inkPrimary,
+  },
+  heroBalance: {
+    fontFamily: FONT.extraBold,
+    fontSize: 32,
+    lineHeight: 38,
+    letterSpacing: -0.9,
+    color: COLORS.inkPrimary,
     fontVariant: ['tabular-nums'],
   },
+  greetingDisplay: {
+    fontFamily: FONT.bold,
+    fontSize: 24,
+    lineHeight: 31,
+    letterSpacing: -0.6,
+    color: COLORS.inkPrimary,
+  },
   screenTitle: {
-    fontSize: 20,
-    lineHeight: 26,
-    fontWeight: '700',
+    fontFamily: FONT.bold,
+    fontSize: 18,
+    lineHeight: 24,
     letterSpacing: -0.3,
+    color: COLORS.inkPrimary,
   },
   sectionTitle: {
+    fontFamily: FONT.bold,
     fontSize: 16,
     lineHeight: 22,
-    fontWeight: '700',
-    letterSpacing: -0.2,
+    letterSpacing: -0.25,
+    color: COLORS.inkPrimary,
   },
   cardTitle: {
+    fontFamily: FONT.semiBold,
     fontSize: 15,
     lineHeight: 20,
-    fontWeight: '600',
+    color: COLORS.inkPrimary,
+  },
+  kpiNumber: {
+    fontFamily: FONT.bold,
+    fontSize: 19,
+    lineHeight: 25,
+    letterSpacing: -0.4,
+    color: COLORS.inkPrimary,
+    fontVariant: ['tabular-nums'],
   },
   body: {
+    fontFamily: FONT.regular,
     fontSize: 14,
-    lineHeight: 20,
-    fontWeight: '400',
+    lineHeight: 21,
+    color: COLORS.inkPrimary,
   },
-  bodyMedium: {
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: '500',
+  bodyMuted: {
+    fontFamily: FONT.regular,
+    fontSize: 13,
+    lineHeight: 19,
+    color: COLORS.inkSecondary,
   },
-  label: {
+  caption: {
+    fontFamily: FONT.medium,
     fontSize: 12,
-    lineHeight: 16,
-    fontWeight: '600',
+    lineHeight: 17,
+    color: COLORS.inkSecondary,
   },
-  labelRegular: {
-    fontSize: 12,
-    lineHeight: 16,
-    fontWeight: '400',
-  },
-};
-
-export const SHADOWS = {
-  subtle: {
-    shadowColor: '#181512',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 4,
-    elevation: 1,
-  },
-  hero: {
-    shadowColor: '#0B4333',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.14,
-    shadowRadius: 14,
-    elevation: 4,
-  },
-  dock: {
-    shadowColor: '#181512',
-    shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 6,
+  button: {
+    fontFamily: FONT.bold,
+    fontSize: 15,
+    lineHeight: 20,
+    color: COLORS.inkInverse,
   },
 };

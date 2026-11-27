@@ -1,92 +1,83 @@
-# Design System — KantinBite 2.0
+# Sistem Desain — KantinBite 2.0 (*Clean Commercial POS & Modern Sales Dashboard*)
 
-**Arah Estetika:** *Warm Commercial Fintech-POS* (Material Design 3 Tonal Surface + Anti-Borderitis)  
-**Prinsip Utama:** Tenang dan berwibawa seperti aplikasi keuangan modern, hangat seperti dapur jajanan Indonesia, dan secepat kasir profesional di bawah cahaya terang.
-
----
-
-## 1. Sintesis 5 Referensi Visual & Resolusi Kritik Warna
-
-| Referensi | Elemen yang Diadopsi | Penerapan di KantinBite 2.0 |
-|---|---|---|
-| `ref_01_onigakari_pos.png` | Minimalisme ultra-bersih, stepper `- qty +`, *floating dark checkout bar*, KPI 2×2 tonal | Layar `PosScreen` & kartu KPI 2×2 di `FinanceReportScreen` |
-| `ref_02_sales_tracking.png` | Header profil ringkas + tombol bundar tipis, *callout pill* grafik, *progress tracker*, baris invoice bersih | Header Beranda, *tracker* siklus Titip Kantin, baris status Piutang |
-| `ref_03_culinary_pos.png` | Kartu katalog 2 kolom rapi, garis pemisah halus (*hairline*), formulir konfirmasi terstruktur | Grid katalog POS, daftar stok/belanja, form `RecipeEditorScreen` |
-| `ref_04_gofood_merchant.png` | Struktur Beranda UMKM Indonesia (*3-second glanceability*), strip skor performa, grid fitur 2×4 tanpa kotak tebal, ilustrasi hanya di momen kunci | Tata letak `DashboardScreen`, strip *Serapan Kue Hari Ini*, grid 8 pintasan |
-| `ref_05_finora_fintech.png` | Proporsi **60–30–10**, **Hero Card gelap-kaya**, grafik batang & donat berdampingan, daftar pengaturan bersih, navigasi bawah 5 tab tenang | Sistem warna utama, Hero Card Kas di Laci, `FinanceReportScreen`, `SettingsScreen` |
-| `critique_01_color_harmony.png` | **1 Warna Jagoan Tunggal + Charcoal** (menghindari bentrok komplementer Hijau Tua vs Oranye Bata) | Mengunci **Deep Pandan Forest (`#115E48`) + Charcoal (`#181512`)** sebagai palet tunggal |
+Sistem desain ini terinspirasi langsung dari dua kompas visual utama di `docs/references/`:
+1. **`ref_01_onigakari_pos.png` (*Sogee POS*)** — Layar sambutan editorial putih murni, daftar produk vertikal lega berpemisah garis putus/halus, dan tombol kapsul Charcoal hitam pekat.
+2. **`ref_02_sales_tracking.png` (*Sales Management*)** — Kanvas off-white terang (`#F5F5F7`), kartu putih murni tanpa border berat, kartu metrik tonal lembut, grafik batang membulat *soft coral* + *highlight periwinkle* dengan kartu *callout*, dan **Floating Pill Dock** melayang khusus ikon.
 
 ---
 
-## 2. Sistem Warna 60–30–10 & Verifikasi WCAG 2.1
+## 1. Palet Warna & Permukaan
 
-### A. Permukaan & Latar (90% Area Layar — Ruang Istirahat Mata)
+### Permukaan & Kanvas
 | Token | Hex | Peran |
 |---|---|---|
-| `bgCanvas` | `#F7F6F2` | **60% Kanvas Layar** (*Warm Porcelain Linen* — hangat lembut, tidak menyilaukan) |
-| `surfaceCard` | `#FFFFFF` | **30% Kartu Utama & Daftar** (*Pure White* — terangkat alami dari kanvas `#F7F6F2`) |
-| `surfaceTonal` | `#F1EFE9` | Permukaan sekunder (kolom cari, segmented track, kotak ikon netral) |
-| `surfacePandanSoft` | `#E8F3EE` | Tonal hijau tipis khusus KPI pemasukan, ikon pintasan aktif, atau highlight halus |
-| `surfaceWarmSand` | `#F4EFE6` | Tonal krem hangat tipis khusus bingkai thumbnail jajanan & KPI sekunder |
-| `borderHairline` | `#E8E4DC` | Garis tepi ultra-halus (`1px`) & pemisah antar-baris (*anti-borderitis*) |
+| `bgPure` | `#FFFFFF` | Latar penuh `WelcomeScreen`, `AuthScreen`, dan seluruh kartu utama |
+| `bgCanvas` | `#F5F5F7` | Latar bersih `DashboardScreen` dan layar operasional |
+| `bgSurfaceSubtle` | `#F1F1F4` | Kolom pencarian tanpa border, track chip non-aktif, bingkai thumbnail |
+| `borderSubtle` | `#EAEAEF` | Garis pemisah super halus (hairline / dashed) |
 
-### B. Warna Jagoan Tunggal & Teks (10% Fokus Utama)
-| Token | Hex | Peran | Rasio Kontras WCAG |
-|---|---|---|---|
-| `brandPrimary` | `#115E48` | **Deep Pandan Forest** — Hero Card Saldo, tombol CTA utama, tab aktif, status Lunas/Lancar | `7,94:1` dgn `#FFFFFF` (**AAA**) |
-| `brandPrimaryDark` | `#0B4333` | Kondisi tekan (*pressed*) & lapisan gradien halus Hero Card | `11,2:1` dgn `#FFFFFF` (**AAA**) |
-| `brandPrimaryTint` | `#D1EAE0` | Teks aksen sekunder di atas Hero Card gelap | `9,1:1` dgn `#115E48` (**AAA**) |
-| `inkPrimary` | `#181512` | **Charcoal** — Teks judul, angka utama, *floating checkout bar* Kasir | `16,5:1` dgn `#F7F6F2` (**AAA**) |
-| `inkSecondary` | `#625C54` | Subjudul, metadata, label kolom, ikon tidak aktif | `6,0:1` dgn `#F7F6F2` (**AA+**) |
-| `inkMuted` | `#8C857B` | Placeholder input & label pendamping (tidak untuk informasi kritis) | — |
+### Tinta & Aksi Primer
+| Token | Hex | Peran |
+|---|---|---|
+| `inkPrimary` | `#121212` | Tipografi utama, tombol CTA kapsul hitam pekat, ikon aktif |
+| `inkSecondary` | `#5F6368` | Subjudul, metadata, label sekunder |
+| `inkMuted` | `#8E929B` | Placeholder pencarian, label sumbu grafik, waktu |
+| `accentPandan` | `#115E48` | Aksen segar dapur/kuliner yang terukur |
+| `accentEmerald` | `#15803D` | Nominal pemasukan, status Lunas, chip pertumbuhan positif |
+| `accentDanger` | `#DC2626` | Pengeluaran, piutang tertunda, stok menipis |
+| `accentAmber` | `#B45309` | Peringatan ringan & status menunggu |
 
-### C. Warna Semantik Terbatas (Hanya untuk Status Bermakna)
-| Token | Hex | Teks di Atasnya | Peran | Rasio Kontras |
+### Kartu Metrik Tonal Hidup & Grafik (*Sales Management*)
+| Token | Hex | Peran |
+|---|---|---|
+| `tileSage` | `#ECF5EC` | Kartu metrik **Masuk Hari Ini** |
+| `tileRose` | `#FBECEB` | Kartu metrik **Belanja Subuh** |
+| `tileSand` | `#F7F1E8` | Kartu metrik **Kue Laku Hari Ini** |
+| `tileLilac` | `#EFEDF8` | Kartu metrik **Piutang Kantin** |
+| `chartCoral` | `#F29C96` | Batang grafik tren harian standar |
+| `chartActive` | `#B9B6F8` | Batang grafik hari aktif / puncak terpilih |
+| `pillDockBg` | `#ECECE9` | Wadah kapsul melayang *Floating Pill Dock* |
+
+---
+
+## 2. Tipografi Terkunci (*Plus Jakarta Sans*)
+
+Seluruh teks di aplikasi **dikunci** memakai `@expo-google-fonts/plus-jakarta-sans` yang dimuat melalui `useFonts` di `App.js`:
+
+| Token | Font Family | Ukuran | Line Height | Pemakaian |
 |---|---|---|---|---|
-| `semanticSuccess` | `#0F7657` | `#FFFFFF` | Badge *Lancar*, *Lunas*, *Aman*, tombol WhatsApp | `5,6:1` (**AA+**) |
-| `semanticDanger` | `#C62828` | `#FFFFFF` | Badge *Piutang*, *Terlambat*, *Stok Habis*, angka pengeluaran | `5,6:1` (**AA+**) |
-| `semanticDangerSoft` | `#FDECEC` | `#991B1B` | Latar strip peringatan lembut (teks merah gelap `6,7:1`) | `6,7:1` (**AA+**) |
-| `semanticWarning` | `#B45309` | `#FFFFFF` | Badge *Menipis*, *Hari Ini*, status menunggu | `5,0:1` (**AA**) |
-| `semanticWarningSoft` | `#FEF3C7` | `#92400E` | Latar strip pengingat stok/tagihan (teks amber gelap `6,6:1`) | `6,6:1` (**AA+**) |
+| `FONT.regular` | `PlusJakartaSans_400Regular` | 13–15px | 20–22px | Paragraf tenang, subteks, keterangan |
+| `FONT.medium` | `PlusJakartaSans_500Medium` | 12–14px | 18–20px | Label kolom, chip, input teks |
+| `FONT.semiBold` | `PlusJakartaSans_600SemiBold` | 14–16px | 20–22px | Nama kue, nama kantin, tombol sekunder |
+| `FONT.bold` | `PlusJakartaSans_700Bold` | 16–24px | 22–30px | Judul seksi, tombol primer, nominal KPI |
+| `FONT.extraBold` | `PlusJakartaSans_800ExtraBold` | 28–34px | 34–40px | Headline editorial `WelcomeScreen`, saldo utama |
 
-> **Aturan Keras Warna:** Dilarang menambahkan warna aksen dominan kedua (seperti oranye/kuning/ungu mencolok) sebagai warna tombol utama atau border kartu.
-
----
-
-## 3. Tipografi Finansial
-- **Keluarga Font:** Sans-serif modern bersih (prioritas *Plus Jakarta Sans* jika dimuat via `expo-font`, atau sistem sans-serif bersih dengan kontrol bobot tegas agar konsisten di Android).
-- **Angka Tabular Wajib:** Setiap nominal uang (`Rp ...`), jumlah potong (`pcs`), persentase, dan jam **wajib** memakai `fontVariant: ['tabular-nums']`.
-- **Skala Tipografi (Minimum Mutlak `12px`):**
-  - `displayHero`: `30px` / `lineHeight: 36` / `fontWeight: '800'` — Nominal Uang Kas di Laci & Total Laporan.
-  - `screenTitle`: `20px` / `lineHeight: 26` / `fontWeight: '700'` — Judul halaman di Header Ramping.
-  - `sectionTitle`: `16px` / `lineHeight: 22` / `fontWeight: '700'` — Judul bagian (*Pintasan Fitur*, *Catatan Kas*).
-  - `cardTitle`: `15px` / `lineHeight: 20` / `fontWeight: '600'` — Nama kue, nama kantin, nama transaksi.
-  - `body`: `14px` / `lineHeight: 20` / `fontWeight: '400'` — Teks isi, deskripsi, input form.
-  - `label`: `12px` / `lineHeight: 16` / `fontWeight: '600'` — Label kecil, badge status, tab navigasi (**tidak boleh <12px**).
+**Aturan Wajib:**
+- Ukuran minimum seluruh teks adalah **`12px`**.
+- Semua angka Rupiah, qty, dan persentase memakai `fontVariant: ['tabular-nums']`.
+- Jangan mencampur `fontWeight` dengan nama font `PlusJakartaSans_*` di Android agar tidak jatuh ke font sistem HP.
 
 ---
 
-## 4. Spasi, Radius & Anti-Borderitis
-- **Grid Spasi 4pt:** Padding tepi layar horizontal **`16px`**, jarak antar-seksi **`20px`**, padding dalam kartu **`16px`**, jarak antar-kartu daftar **`10–12px`**.
-- **Sudut Membulat (*Border Radius*):**
-  - Hero Card & Bottom Sheet: `22px`
-  - Kartu Konten & Modal: `16px`
-  - Tombol CTA, Input & Segmented Control: `12–14px`
-  - Thumbnail Jajanan & Kotak Ikon: `12px`
-  - Pill Filter & Badge Status: `999px`
-- **Aturan Anti-Borderitis & Anti-3D:**
-  - Kartu putih di atas `#F7F6F2` cukup memakai `borderWidth: 1, borderColor: '#E8E4DC'` dengan bayangan sangat halus (`elevation: 1`, `shadowOpacity: 0.04`).
-  - Daftar item di dalam satu kartu (seperti Catatan Kas, Stok Bahan, Pengaturan) dipisahkan dengan **garis tipis `1px` `#EFECE6`** — **dilarang** menaruh kartu berbingkai di dalam kartu berbingkai.
-  - **Nol `borderBottomWidth: 3/4`** bergaya 3D tombol game.
+## 3. Komponen Baku Utama
 
----
-
-## 5. Spesifikasi Komponen Baku (`src/components/`)
-1. **`AppHeader`:** Tinggi ramping `56px` + `safeAreaTop`, judul rata kiri/tengah bersih, tombol kembali `48×48dp` jika sub-layar, dan maksimal 1 aksi kanan yang jelas (mis. `+ Mitra`, `+ Resep`, atau ikon Profil).
-2. **`HeroBalanceCard`:** Kartu berlatar `#115E48` (Deep Pandan) dengan sudut `22px`, saldo putih `30px`, ikon mata `48×48dp`, pembagi tipis semi-transparan, 2 angka sejajar (*Masuk Hari Ini* & *Belanja Subuh*), dan strip interaktif *Cek Laci Sore*.
-3. **`BottomDockNav`:** Dock penuh menempel bawah berlatar `#FFFFFF` solid + `borderTopWidth: 1` `#E8E4DC` + `useSafeAreaInsets().bottom`. Berisi 5 tab sejajar (*Beranda, Titip, Kasir, Resep, Toko*); tab aktif disorot dengan ikon terisi + kapsul tonal `#E8F3EE` + teks `#115E48` (tombol **Kasir** di tengah memakai aksen lingkaran/pil solid `#115E48` elegan agar tetap menonjol secara ergonomis tanpa efek 3D kartun).
-4. **`SegmentedTabs`:** Wadah `#F1EFE9` radius `12px`, pil aktif putih `#FFFFFF` (atau `#115E48` teks putih) tinggi `44px` — dipakai di *Titip Kantin (Pagi/Sore)* dan *Laporan Laba (Hari Ini/7 Hari/Bulan)*.
-5. **`StatusBadge`:** Pill tegas kontras tinggi (teks putih tebal `12px` di atas `#0F7657`, `#C62828`, atau `#B45309`), padding horizontal `10px`, tinggi `24px`.
-6. **`StepperControl`:** Kontrol `- qty +` bersih (ala Ref 1 & Ref 3) dengan tombol minimal `40–44px` (plus `hitSlop` hingga `48dp`), tombol `+` solid `#115E48`, tombol `-` tonal `#F1EFE9` dengan ikon `#181512`.
-7. **`FloatingCheckoutBar`:** Bar melayang berlatar **Charcoal (`#181512`)** radius `16px` di atas dock bawah pada `PosScreen` (`3 Kue • Rp 18.000  |  Bayar →`).
-8. **`EmptyStateView`:** Menampilkan ilustrasi editorial bersih, 1 judul singkat, 1 kalimat penjelas ramah, dan 1 tombol aksi jika relevan.
+1. **`WelcomeScreen` (Onboarding Perdana — *Sogee POS Screen 1*):**
+   - Latar `#FFFFFF` murni.
+   - Judul editorial besar rata kiri (*"Kelola Kue & Setoran Kantin Jadi Rapi"*) + subjudul abu-abu tenang.
+   - Ilustrasi `welcomeEditorial` berukuran lega yang menyatu tanpa bingkai kotak ke `#FFFFFF`.
+   - Satu tombol kapsul `#121212` penuh di bawah: `Mulai Sekarang` + ikon panah kanan.
+2. **`AuthScreen` (Kunci PIN Modern Tanpa Kotak Border):**
+   - Latar `#FFFFFF` murni dengan tombol kembali lembut ke Layar Sambutan.
+   - 6 indikator lingkaran halus (terisi `#121212` saat diketik, bergetar/merah halus saat salah).
+   - Keypad angka besar `28px` (*Plus Jakarta Sans*) **tanpa 12 border kotak kaku**, dengan efek lingkaran sentuh lembut `#F3F3F5`.
+3. **`HeroBalanceCard` (Kartu Saldo Putih Bersih di Atas Beranda):**
+   - Kartu putih murni `#FFFFFF` ber-radius `24px`, bayangan sangat halus, menampilkan label `Uang Kas di Laci`, tombol mata (sembunyikan/tampilkan), nominal `32px` `#121212` `tabular-nums`, dan pil aksi `Cek Laci Sore` + status kecocokan uang fisik.
+4. **Grid Metrik 2×2 Tonal Hidup + Grafik *Sales Management*:**
+   - 4 kartu tonal lembut (`#ECF5EC`, `#FBECEB`, `#F7F1E8`, `#EFEDF8`) tanpa border kasar untuk *Masuk Hari Ini*, *Belanja Subuh*, *Kue Laku*, dan *Piutang Kantin*.
+   - Grafik batang membulat *Soft Coral* (`#F29C96`) + batang aktif *Periwinkle* (`#B9B6F8`) dengan kartu *callout* melayang interaktif (bisa diketuk tiap hari!).
+5. **Daftar Etalase Jajanan Vertikal (*Sogee POS*):**
+   - Kartu putih berisi baris-baris produk vertikal yang bersih berpemisah garis halus putus-putus, thumbnail jajanan besar (`56×56`) yang penuh & menggugah selera, nama kue + kategori, harga jual tegas, dan untung bersih dalam teks tenang tanpa badge pastel pudar.
+6. **`BottomDockNav` (*Floating Pill Dock* Melayang — Khusus Ikon):**
+   - Melayang di tengah bawah layar (`bottom: insets.bottom + 14`), bentuk kapsul penuh (`height: 64`, `borderRadius: 32`), wadah `#ECECE9` dengan bayangan halus.
+   - 5 tombol ikon bersih tanpa teks label: **Beranda**, **Titip Kantin**, **Kasir**, **Resep & HPP**, **Toko**.
+   - Tab aktif memakai lingkaran penuh `#FFFFFF` (`48×48`) dengan ikon `#121212` tegas dan elevasi halus.

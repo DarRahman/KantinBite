@@ -3,14 +3,14 @@ import Svg, { Path, Circle, Rect, Line, Polyline } from 'react-native-svg';
 import { COLORS } from '../theme/tokens';
 
 /**
- * AppIcon — Ikon Vektor Garis Minimalis Seragam (strokeWidth: 1.85, ujung membulat)
- * Tanpa ketergantungan font ikon eksternal, tajam di seluruh kepadatan layar Android.
+ * AppIcon — Ikon Vektor Garis Minimalis Seragam (strokeWidth: 1.9, ujung membulat)
+ * Tajam di seluruh kepadatan layar Android tanpa ketergantungan font ikon eksternal.
  */
 export const AppIcon = ({
   name = 'home',
   size = 20,
   color = COLORS.inkPrimary,
-  strokeWidth = 1.85,
+  strokeWidth = 1.9,
   filled = false,
 }) => {
   const common = {
@@ -27,12 +27,12 @@ export const AppIcon = ({
         return (
           <>
             <Path
-              d="M3 10.5L12 3l9 7.5V20a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 20v-9.5Z"
+              d="M3.5 10.5L12 3.5l8.5 7V19.5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5v-9Z"
               {...common}
               fill={filled ? color : 'none'}
               fillOpacity={filled ? 0.14 : 0}
             />
-            <Path d="M9.5 21.5v-6.5h5v6.5" {...common} />
+            <Path d="M9.5 21v-6h5v6" {...common} />
           </>
         );
       case 'store':
@@ -44,12 +44,12 @@ export const AppIcon = ({
               {...common}
             />
             <Path
-              d="M5 12v8a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 20v-8"
+              d="M5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12"
               {...common}
               fill={filled ? color : 'none'}
               fillOpacity={filled ? 0.12 : 0}
             />
-            <Path d="M9.5 21.5v-5.5h5v5.5" {...common} />
+            <Path d="M9.5 21v-5h5v5" {...common} />
           </>
         );
       case 'cashier':
@@ -57,24 +57,24 @@ export const AppIcon = ({
           <>
             <Rect
               x="3.5"
-              y="6"
+              y="6.5"
               width="17"
-              height="13.5"
+              height="13"
               rx="2.5"
               {...common}
               fill={filled ? color : 'none'}
               fillOpacity={filled ? 0.14 : 0}
             />
-            <Line x1="3.5" y1="11" x2="20.5" y2="11" {...common} />
-            <Line x1="7.5" y1="15.2" x2="10.5" y2="15.2" {...common} />
-            <Path d="M8 6V4.5A1.5 1.5 0 0 1 9.5 3h5A1.5 1.5 0 0 1 16 4.5V6" {...common} />
+            <Line x1="3.5" y1="11.2" x2="20.5" y2="11.2" {...common} />
+            <Line x1="7.5" y1="15.3" x2="10.8" y2="15.3" {...common} />
+            <Path d="M8 6.5V5A1.5 1.5 0 0 1 9.5 3.5h5A1.5 1.5 0 0 1 16 5v1.5" {...common} />
           </>
         );
       case 'recipe':
         return (
           <>
             <Path
-              d="M6 3.5h9.5L19.5 7.5V20a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 20V5A1.5 1.5 0 0 1 6 3.5Z"
+              d="M6 3.5h9.5L19.5 7.5V19.5a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19.5V5A1.5 1.5 0 0 1 6 3.5Z"
               {...common}
               fill={filled ? color : 'none'}
               fillOpacity={filled ? 0.12 : 0}
@@ -96,6 +96,30 @@ export const AppIcon = ({
               fillOpacity={filled ? 0.14 : 0}
             />
             <Path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" {...common} />
+          </>
+        );
+      case 'settings':
+        return (
+          <>
+            <Circle cx="12" cy="12" r="3" {...common} />
+            <Path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"
+              {...common}
+            />
+          </>
+        );
+      case 'arrow-right':
+        return (
+          <>
+            <Line x1="5" y1="12" x2="19" y2="12" {...common} />
+            <Polyline points="13 6 19 12 13 18" {...common} />
+          </>
+        );
+      case 'arrow-left':
+        return (
+          <>
+            <Line x1="19" y1="12" x2="5" y2="12" {...common} />
+            <Polyline points="11 6 5 12 11 18" {...common} />
           </>
         );
       case 'search':
@@ -280,6 +304,15 @@ export const AppIcon = ({
             <Line x1="4.5" y1="6.5" x2="19.5" y2="6.5" {...common} />
             <Path d="M9.5 6.5V4.8a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1.7" {...common} />
             <Path d="M6.5 6.5l1 12.5a1.5 1.5 0 0 0 1.5 1.5h6a1.5 1.5 0 0 0 1.5-1.5l1-12.5" {...common} />
+          </>
+        );
+      case 'calendar':
+        return (
+          <>
+            <Rect x="4" y="5.5" width="16" height="15" rx="2.5" {...common} />
+            <Line x1="4" y1="10" x2="20" y2="10" {...common} />
+            <Line x1="8.5" y1="3.5" x2="8.5" y2="7" {...common} />
+            <Line x1="15.5" y1="3.5" x2="15.5" y2="7" {...common} />
           </>
         );
       default:
