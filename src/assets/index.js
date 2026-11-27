@@ -14,4 +14,8 @@ export const SNACK_ASSETS = {
   dadar: require('./images/img_snack_dadar.jpg'),
   lemper_ayam: require('./images/img_snack_lemper.jpg'),
   lemper: require('./images/img_snack_lemper.jpg'),
+  klepon_pandan: require('./images/img_snack_klepon.jpg'),
+  klepon: require('./images/img_snack_klepon.jpg'),
+  donat_kentang: require('./images/img_snack_donat.jpg'),
+  donat: require('./images/img_snack_donat.jpg'),
 };

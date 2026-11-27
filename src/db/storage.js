@@ -169,7 +169,7 @@ const DEFAULT_PRODUCTS = [
   },
   {
     id: 'p5',
-    name: 'Klepon Gula Aren',
+    name: 'Klepon Pandan',
     price: 1000,
     retailPrice: 1000,
     cost: 450,
@@ -191,7 +191,7 @@ const DEFAULT_PRODUCTS = [
   },
   {
     id: 'p6',
-    name: 'Donat Kentang Gula',
+    name: 'Donat Kentang',
     price: 2000,
     retailPrice: 2000,
     cost: 950,
@@ -719,6 +719,8 @@ const LEGACY_SNACK_NAMES = {
   'Pastel Sayur Telur': 'Pastel Sayur',
   'Dadar Gulung Pandan': 'Dadar Gulung',
   'Lemper Ayam Ketan': 'Lemper Ayam',
+  'Klepon Gula Aren': 'Klepon Pandan',
+  'Donat Kentang Gula': 'Donat Kentang',
 };
 
 export const getProducts = async () => {

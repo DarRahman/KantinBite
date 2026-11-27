@@ -22,15 +22,17 @@ import { BottomDockNav, TAB_ROUTE_TO_KEY } from './src/components/BottomDockNav'
 import { EmptyStateView } from './src/components/UiPrimitives';
 import { initStorage } from './src/db/storage';
 import { AuthScreen } from './src/screens/AuthScreen';
+import { ConsignmentScreen } from './src/screens/ConsignmentScreen';
 import { DashboardScreen } from './src/screens/DashboardScreen';
+import { PosScreen } from './src/screens/PosScreen';
+import { ReceiptScreen } from './src/screens/ReceiptScreen';
 import { WelcomeScreen } from './src/screens/WelcomeScreen';
 import { COLORS } from './src/theme/tokens';
 
 const Stack = createNativeStackNavigator();
 
 /**
- * Layar transisi bersih untuk rute Fase 3 & 4 agar pengujian 3 layar awal
- * (WelcomeScreen, AuthScreen, DashboardScreen) & animasi perpindahan 5 tab berjalan mulus.
+ * Layar transisi bersih untuk rute Tahap 3B–4B yang belum dibangun.
  */
 const createPhasePreviewScreen = (title, isMainTab = false) => {
   return function PhasePreviewScreen({ navigation }) {
@@ -50,7 +52,7 @@ const createPhasePreviewScreen = (title, isMainTab = false) => {
           <EmptyStateView
             imageSource={EDITORIAL_ASSETS.emptyLedger}
             title={`Halaman ${title}`}
-            description="Halaman ini segera hadir setelah tampilan 3 layar awal disetujui."
+            description="Halaman ini akan dibangun pada tahap berikutnya setelah pengujian selesai."
             actionLabel="Kembali ke Beranda"
             onAction={() =>
               navigation.navigate(
@@ -65,13 +67,10 @@ const createPhasePreviewScreen = (title, isMainTab = false) => {
   };
 };
 
-const ConsignmentPlaceholder = createPhasePreviewScreen('Titip Jual Kantin', true);
-const PosPlaceholder = createPhasePreviewScreen('Kasir Lapak', true);
 const HppPlaceholder = createPhasePreviewScreen('Katalog Resep & HPP', true);
 const SettingsPlaceholder = createPhasePreviewScreen('Akun & Pengaturan Toko', true);
 
 const RecipeEditorPlaceholder = createPhasePreviewScreen('Racik & Edit Resep', false);
-const ReceiptPlaceholder = createPhasePreviewScreen('Nota Digital', false);
 const StockPlaceholder = createPhasePreviewScreen('Gudang Stok Bahan', false);
 const MarketShoppingPlaceholder = createPhasePreviewScreen('Belanja Subuh', false);
 const PartnerDirectoryPlaceholder = createPhasePreviewScreen('Direktori Mitra Kantin', false);
@@ -173,12 +172,12 @@ export default function App() {
             />
             <Stack.Screen
               name="Consignment"
-              component={ConsignmentPlaceholder}
+              component={ConsignmentScreen}
               options={tabTransitionOptions}
             />
             <Stack.Screen
               name="Pos"
-              component={PosPlaceholder}
+              component={PosScreen}
               options={tabTransitionOptions}
             />
             <Stack.Screen
@@ -200,7 +199,7 @@ export default function App() {
             />
             <Stack.Screen
               name="Receipt"
-              component={ReceiptPlaceholder}
+              component={ReceiptScreen}
               options={detailSlideUpOptions}
             />
             <Stack.Screen

@@ -1,0 +1,475 @@
+import React, { useCallback, useMemo, useState } from 'react';
+import { View, Text, ScrollView, Linking, Alert, StyleSheet } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
+import { AppIcon } from '../components/AppIcon';
+import { ConsignmentAddSnackModal } from '../components/ConsignmentAddSnackModal';
+import { ConsignmentItemCard } from '../components/ConsignmentItemCard';
+import { ConsignmentPartnerBar } from '../components/ConsignmentPartnerBar';
+import {
+  ConsignmentCycleBar,
+  ConsignmentSummaryCard,
+} from '../components/ConsignmentSummaryCard';
+import { ScalePressable, SegmentedTabs } from '../components/UiPrimitives';
+import {
+  addDebtRecord,
+  addIncomeTransaction,
+  getCanteens,
+  getConsignment,
+  getProducts,
+  saveConsignment,
+} from '../db/storage';
+import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
+import {
+  calculateConsignmentBatchTotals,
+  normalizeConsignmentItems,
+} from '../utils/calculations';
+
+const MODE_OPTIONS = [
+  { value: 'morning', label: '06.00 Antar Pagi' },
+  { value: 'afternoon', label: '15.30 Rekap Sore' },
+];
+
+const formatWaNumber = (raw = '') => {
+  const digits = String(raw).replace(/[^0-9]/g, '');
+  if (!digits) return '';
+  return digits.startsWith('0') ? '62' + digits.slice(1) : digits;
+};
+
+/**
+ * ConsignmentScreen — Titip Jual Kantin (Multi-Kue v2.0).
+ * Mendukung titip beberapa jenis kue sekaligus per kantin, rekap retur sore,
+ * dan penyelesaian Lunas Tunai (masuk kas) atau Catat Piutang otomatis ke Nota WA.
+ */
+export const ConsignmentScreen = ({ navigation, route }) => {
+  const insets = useSafeAreaInsets();
+  const [canteens, setCanteens] = useState([]);
+  const [products, setProducts] = useState([]);
+  const [sessionMap, setSessionMap] = useState({});
+  const [selectedPartnerId, setSelectedPartnerId] = useState('');
+  const [mode, setMode] = useState('afternoon');
+  const [settlementChoice, setSettlementChoice] = useState('paid');
+  const [addSnackVisible, setAddSnackVisible] = useState(false);
+  const [savedBanner, setSavedBanner] = useState('');
+
+  const loadData = useCallback(async () => {
+    const [cants, prods, cons] = await Promise.all([
+      getCanteens(),
+      getProducts(),
+      getConsignment(),
+    ]);
+    setCanteens(cants || []);
+    setProducts(prods || []);
+    setSessionMap(cons || {});
+
+    const paramPartner = route?.params?.canteenId;
+    if (paramPartner && cants.some((c) => c.id === paramPartner)) {
+      setSelectedPartnerId(paramPartner);
+    } else if (!selectedPartnerId && cants.length > 0) {
+      setSelectedPartnerId(cants[0].id);
+    }
+  }, [route?.params?.canteenId, selectedPartnerId]);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadData();
+    }, [loadData])
+  );
+
+  const activeCanteen = useMemo(
+    () =>
+      canteens.find((c) => c.id === selectedPartnerId) || canteens[0] || null,
+    [canteens, selectedPartnerId]
+  );
+
+  const currentSession = useMemo(() => {
+    if (!activeCanteen) return null;
+    const existing = sessionMap[activeCanteen.id];
+    if (existing && Array.isArray(existing.items) && existing.items.length > 0) {
+      return existing;
+    }
+    const defaultProd = products[0];
+    const unitNet = defaultProd
+      ? Math.max(
+          100,
+          (Number(defaultProd.price) || 1200) -
+            (Number(defaultProd.canteenCut) || 200)
+        )
+      : 1000;
+    return {
+      partnerId: activeCanteen.id,
+      partnerName: activeCanteen.name,
+      picName: activeCanteen.pic,
+      mode,
+      status: 'active',
+      isPaid: false,
+      noteCode: '#KB-' + String(Date.now()).slice(-6),
+      dateISO: new Date().toISOString(),
+      items: defaultProd
+        ? [
+            {
+              productId: defaultProd.id,
+              name: defaultProd.name,
+              icon: defaultProd.icon || defaultProd.type,
+              customImageUri: defaultProd.customImageUri,
+              unitNetPrice: unitNet,
+              initialQty: 25,
+              returnQty: 0,
+              soldQty: 25,
+              subtotal: 25 * unitNet,
+            },
+          ]
+        : [],
+    };
+  }, [activeCanteen, sessionMap, products, mode]);
+
+  const updateCurrentItems = (updater) => {
+    if (!activeCanteen || !currentSession) return;
+    const nextItems = normalizeConsignmentItems(
+      updater(currentSession.items || [])
+    );
+    setSessionMap((prev) => ({
+      ...prev,
+      [activeCanteen.id]: {
+        ...currentSession,
+        partnerId: activeCanteen.id,
+        partnerName: activeCanteen.name,
+        picName: activeCanteen.pic,
+        items: nextItems,
+      },
+    }));
+    setSavedBanner('');
+  };
+
+  const handleAddSnack = (prod) => {
+    const unitNet = Math.max(
+      100,
+      (Number(prod.price) || 1000) - (Number(prod.canteenCut) || 0)
+    );
+    updateCurrentItems((items) => [
+      ...items,
+      {
+        productId: prod.id,
+        name: prod.name,
+        icon: prod.icon || prod.type,
+        customImageUri: prod.customImageUri,
+        unitNetPrice: unitNet,
+        initialQty: 20,
+        returnQty: 0,
+      },
+    ]);
+  };
+
+  const totals = useMemo(
+    () => calculateConsignmentBatchTotals(currentSession?.items || []),
+    [currentSession]
+  );
+
+  const handleSaveMorning = async () => {
+    if (!activeCanteen || !currentSession) return;
+    const updatedMap = {
+      ...sessionMap,
+      [activeCanteen.id]: {
+        ...currentSession,
+        mode: 'morning',
+        status: 'active',
+        dateISO: new Date().toISOString(),
+      },
+    };
+    const saved = await saveConsignment(updatedMap);
+    setSessionMap(saved);
+    setSavedBanner(`Titipan pagi untuk ${activeCanteen.name} tersimpan.`);
+  };
+
+  const handleSettleAfternoon = async () => {
+    if (!activeCanteen || !currentSession) return;
+    const isPaid = settlementChoice === 'paid';
+    const noteCode = '#KB-' + String(Date.now()).slice(-6);
+    const itemsSummary = (currentSession.items || [])
+      .filter((it) => (Number(it.soldQty) || 0) > 0)
+      .map((it) => `${it.soldQty} ${it.name}`)
+      .join(', ');
+
+    const updatedMap = {
+      ...sessionMap,
+      [activeCanteen.id]: {
+        ...currentSession,
+        mode: 'afternoon',
+        status: 'settled',
+        isPaid,
+        noteCode,
+        dateISO: new Date().toISOString(),
+      },
+    };
+    const saved = await saveConsignment(updatedMap);
+    setSessionMap(saved);
+
+    if (totals.totalDue > 0) {
+      if (isPaid) {
+        await addIncomeTransaction(
+          activeCanteen.name,
+          `Setoran ${itemsSummary || `${totals.totalSold} kue`}`,
+          totals.totalDue,
+          'Setoran Kantin',
+          'consignment'
+        );
+      } else {
+        await addDebtRecord({
+          canteenId: activeCanteen.id,
+          canteenName: activeCanteen.name,
+          pic: activeCanteen.pic,
+          phone: activeCanteen.phone,
+          amount: totals.totalDue,
+          items: itemsSummary || `${totals.totalSold} kue titipan`,
+        });
+      }
+    }
+
+    navigation.navigate('Receipt', {
+      type: 'consignment',
+      noteCode,
+      isPaid,
+      partnerName: activeCanteen.name,
+      picName: activeCanteen.pic,
+      partnerPhone: activeCanteen.phone,
+      items: currentSession.items || [],
+      totalInit: totals.totalInit,
+      totalRet: totals.totalRet,
+      totalSold: totals.totalSold,
+      totalAmount: totals.totalDue,
+      createdAt: new Date().toISOString(),
+    });
+  };
+
+  const handleContactWa = (canteen) => {
+    const phone = formatWaNumber(canteen?.phone);
+    if (!phone) return;
+    const text = encodeURIComponent(
+      `Halo ${canteen.pic}, konfirmasi titipan kue hari ini untuk ${canteen.name}. Terima kasih.`
+    );
+    Linking.openURL(`https://wa.me/${phone}?text=${text}`).catch(() => {
+      Alert.alert(
+        'WhatsApp tidak terbuka',
+        'Pastikan aplikasi WhatsApp terpasang di HP Anda.'
+      );
+    });
+  };
+
+  const activeCycleIdx =
+    currentSession?.status === 'settled' ? 3 : mode === 'afternoon' ? 2 : 1;
+
+  return (
+    <View style={styles.root}>
+      <StatusBar style="dark" backgroundColor={COLORS.bgCanvas} />
+
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[
+          styles.scrollContent,
+          {
+            paddingTop: Math.max(insets.top, 14) + 8,
+            paddingBottom: Math.max(insets.bottom, 16) + 124,
+          },
+        ]}
+      >
+        {/* Header */}
+        <View style={styles.headerRow}>
+          <View>
+            <Text style={styles.title}>Titip Kantin</Text>
+            <Text style={styles.subtitle}>Antar pagi & rekap setoran sore</Text>
+          </View>
+          <ScalePressable
+            scaleTo={0.94}
+            onPress={() => navigation.navigate('DebtLedger')}
+            accessibilityLabel="Buka buku piutang"
+          >
+            <View style={styles.debtPill}>
+              <AppIcon name="file-text" size={15} color={COLORS.inkPrimary} />
+              <Text style={styles.debtPillText}>Piutang</Text>
+            </View>
+          </ScalePressable>
+        </View>
+
+        {/* Mode Switch */}
+        <SegmentedTabs
+          options={MODE_OPTIONS}
+          value={mode}
+          onChange={(val) => {
+            setMode(val);
+            setSavedBanner('');
+          }}
+        />
+
+        {/* Siklus Harian Minimalis */}
+        <ConsignmentCycleBar activeIndex={activeCycleIdx} />
+
+        {/* Pilih Mitra Kantin */}
+        <ConsignmentPartnerBar
+          canteens={canteens}
+          selectedId={activeCanteen?.id}
+          onSelect={(id) => {
+            setSelectedPartnerId(id);
+            setSavedBanner('');
+          }}
+          onOpenDirectory={() => navigation.navigate('PartnerDirectory')}
+          onContactWa={handleContactWa}
+        />
+
+        {/* Daftar Multi-Kue Titipan */}
+        <View style={styles.itemsHeader}>
+          <View>
+            <Text style={styles.sectionTitle}>Daftar Kue Titipan</Text>
+            <Text style={styles.sectionSub}>
+              {(currentSession?.items || []).length} jenis kue untuk kantin ini
+            </Text>
+          </View>
+          <ScalePressable
+            scaleTo={0.94}
+            onPress={() => setAddSnackVisible(true)}
+            accessibilityLabel="Tambah jenis kue titipan"
+          >
+            <View style={styles.addSnackBtn}>
+              <AppIcon name="plus" size={15} color={COLORS.inkInverse} />
+              <Text style={styles.addSnackText}>Tambah Kue</Text>
+            </View>
+          </ScalePressable>
+        </View>
+
+        <View style={styles.itemsList}>
+          {(currentSession?.items || []).map((item, idx) => (
+            <ConsignmentItemCard
+              key={`${item.productId}_${idx}`}
+              item={item}
+              mode={mode}
+              canRemove={(currentSession?.items || []).length > 1}
+              onChangeInitial={(nextInit) =>
+                updateCurrentItems((arr) =>
+                  arr.map((x, i) =>
+                    i === idx ? { ...x, initialQty: nextInit } : x
+                  )
+                )
+              }
+              onChangeReturn={(nextRet) =>
+                updateCurrentItems((arr) =>
+                  arr.map((x, i) =>
+                    i === idx ? { ...x, returnQty: nextRet } : x
+                  )
+                )
+              }
+              onRemove={() =>
+                updateCurrentItems((arr) => arr.filter((_, i) => i !== idx))
+              }
+            />
+          ))}
+        </View>
+
+        {/* Ringkasan Setoran */}
+        <ConsignmentSummaryCard
+          mode={mode}
+          totals={totals}
+          settlementChoice={settlementChoice}
+          savedBanner={savedBanner}
+          onChangeSettlement={setSettlementChoice}
+          onPressAction={
+            mode === 'morning' ? handleSaveMorning : handleSettleAfternoon
+          }
+        />
+      </ScrollView>
+
+      <ConsignmentAddSnackModal
+        visible={addSnackVisible}
+        products={products}
+        existingProductIds={(currentSession?.items || []).map(
+          (it) => it.productId
+        )}
+        onClose={() => setAddSnackVisible(false)}
+        onPickProduct={handleAddSnack}
+      />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: COLORS.bgCanvas,
+  },
+  scrollContent: {
+    paddingHorizontal: SPACING.base,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 14,
+  },
+  title: {
+    fontFamily: FONT.extraBold,
+    fontSize: 22,
+    lineHeight: 28,
+    letterSpacing: -0.5,
+    color: COLORS.inkPrimary,
+  },
+  subtitle: {
+    fontFamily: FONT.regular,
+    fontSize: 13,
+    lineHeight: 18,
+    color: COLORS.inkSecondary,
+    marginTop: 2,
+  },
+  debtPill: {
+    minHeight: 40,
+    paddingHorizontal: 13,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.bgPure,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    ...SHADOWS.subtle,
+  },
+  debtPillText: {
+    fontFamily: FONT.semiBold,
+    fontSize: 12,
+    lineHeight: 16,
+    color: COLORS.inkPrimary,
+  },
+  itemsHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 18,
+    marginBottom: 10,
+  },
+  sectionTitle: {
+    fontFamily: FONT.bold,
+    fontSize: 15,
+    lineHeight: 20,
+    color: COLORS.inkPrimary,
+  },
+  sectionSub: {
+    fontFamily: FONT.regular,
+    fontSize: 12,
+    lineHeight: 16,
+    color: COLORS.inkSecondary,
+    marginTop: 2,
+  },
+  addSnackBtn: {
+    minHeight: 40,
+    paddingHorizontal: 13,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.charcoal,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  addSnackText: {
+    fontFamily: FONT.semiBold,
+    fontSize: 12,
+    lineHeight: 16,
+    color: COLORS.inkInverse,
+  },
+  itemsList: {
+    gap: 10,
+  },
+});

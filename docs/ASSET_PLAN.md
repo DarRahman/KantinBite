@@ -23,11 +23,19 @@ Seluruh aset ilustrasi **KantinBite 2.0** dirancang seragam dengan kompas visual
 
 ---
 
-## 3. Visual Katalog Jajanan (`src/components/SnackThumbnail.js`)
-- Mendukung **foto asli kue** dari galeri HP (`customImageUri`) maupun **ilustrasi vektor kuliner penuh & menggugah selera** yang mengisi proporsional kotak `56×56` / `64×64` (bukan ikon kecil di pojok dengan ruang kosong besar).
-- Mencakup: *Risoles Rogout*, *Pastel Sayur Telur*, *Dadar Gulung Pandan*, *Lemper Ayam Ketan*, *Klepon Gula Aren*, *Donat Kentang Gula*, serta bahan dapur utama.
+## 3. Paket 6 Foto Studio Kuliner (`src/assets/images/` & `src/components/SnackThumbnail.js`)
+- Mendukung **foto asli kue** dari galeri HP (`customImageUri`) maupun **6 foto studio kuliner bersih** di atas permukaan netral seragam `#F5F4F1` agar etalase Beranda, Kasir Lapak, dan Titip Jual Kantin tampil tajam dan menggugah selera ala *Sogee POS*.
+
+| Kunci (`SNACK_ASSETS`) | Nama Pasar | File Lokal |
+|---|---|---|
+| `risoles_rogout` | Risol Ayam | `img_snack_risoles.jpg` |
+| `pastel_sayur` | Pastel Sayur | `img_snack_pastel.jpg` |
+| `dadar_gulung` | Dadar Gulung | `img_snack_dadar.jpg` |
+| `lemper_ayam` | Lemper Ayam | `img_snack_lemper.jpg` |
+| `klepon_pandan` | Klepon Pandan | `img_snack_klepon.jpg` |
+| `donat_kentang` | Donat Kentang | `img_snack_donat.jpg` |
 
 ---
 
 ## 4. Ikon Antarmuka (`src/components/AppIcon.js`)
-- Seluruh ikon tombol, tab **Floating Pill Dock**, dan indikator memakai vektor SVG garis bersih (`strokeWidth: 1.85–2.0`, `strokeLinecap="round"`), seragam dan tajam di semua kepadatan layar Android.
+- Seluruh ikon tombol, Grid Menu 4×2, lembar *Semua Menu*, dan tab **Floating Pill Dock** memakai vektor SVG garis monokrom **Charcoal `#121212`** (`strokeWidth: 1.85–2.0`, `strokeLinecap="round"`), seragam dan tajam di semua kepadatan layar Android.

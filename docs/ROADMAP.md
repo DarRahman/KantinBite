@@ -10,38 +10,38 @@ Peta jalan pengerjaan bertahap **KantinBite 2.0** di atas Expo SDK 58 (*Clean Co
 
 ---
 
-## Fase 1 — Fondasi Data v2.0, Kunci Font *Plus Jakarta Sans* & UI Kit *(Sedang Berjalan)*
+## Fase 1 — Fondasi Data v2.0, Kunci Font *Plus Jakarta Sans* & UI Kit *(Selesai)*
 - [x] `src/db/storage.js` v2.0 (konsinyasi multi-kue, arus kas bertanggal `dateISO` + `source`, log `Cek Laci Sore`).
 - [x] Kunci font **`Plus Jakarta Sans`** via `expo-font` + `@expo-google-fonts/plus-jakarta-sans` di `package.json` & `App.js`.
-- [x] Token desain baru (`src/theme/tokens.js`) + komponen inti: `BottomDockNav` (**Floating Pill Dock** khusus ikon), `HeroBalanceCard` (kartu saldo putih bersih), `Charts` (grafik batang membulat *Sales Management*), `SnackThumbnail` (visual jajanan penuh), `UiPrimitives`, `AppHeader`, `AppIcon`.
+- [x] Token desain baru (`src/theme/tokens.js`) + komponen inti: `BottomDockNav` (**Floating Pill Dock** khusus ikon + *spring sliding indicator* 60fps), `HeroBalanceCard` (kartu saldo putih bersih), `Charts` (grafik batang membulat *Sales Management*), `SnackThumbnail` (6 foto studio kuliner `#F5F4F1`), `HomeMenuGrid` (grid 4×2 ikon garis Charcoal monokrom) + `AllMenuSheet`, `UiPrimitives` (`ScalePressable`), `AppHeader`, `AppIcon`.
 
 ---
 
-## Fase 2 — Paket 4 Ilustrasi Editorial Tinta Hitam di Putih Murni `#FFFFFF` *(Selesai)*
-- [x] Generate 4 ilustrasi editorial seragam (`img_welcome_editorial.jpg`, `img_empty_ledger.jpg`, `img_empty_search.jpg`, `img_partner_handshake.jpg`) & daftarkan ke `src/assets/index.js`.
+## Fase 2 — Paket 4 Ilustrasi Editorial + 6 Foto Studio Kuliner *(Selesai)*
+- [x] Generate 4 ilustrasi editorial tinta hitam di putih murni `#FFFFFF` (`img_welcome_editorial.jpg`, `img_empty_ledger.jpg`, `img_empty_search.jpg`, `img_partner_handshake.jpg`) & daftarkan ke `src/assets/index.js`.
+- [x] Generate 6 foto studio kuliner seragam di latar `#F5F4F1` (`img_snack_risoles.jpg`, `img_snack_pastel.jpg`, `img_snack_dadar.jpg`, `img_snack_lemper.jpg`, `img_snack_klepon.jpg`, `img_snack_donat.jpg`).
 
 ---
 
-## Fase 2.5 — Uji Coba 3 Layar Awal di Expo Go Android *(Checkpoint Review Pengguna)*
+## Fase 2.5 — 3 Layar Awal & Polish Presisi *(Selesai & Disetujui)*
 - [x] `WelcomeScreen.js` — Layar sambutan editorial putih murni ala *Sogee POS*.
 - [x] `AuthScreen.js` — Layar kunci PIN modern tanpa 12 kotak border kaku.
-- [x] `DashboardScreen.js` — Header kompak, Pencarian Global, pil aksi cepat horizontal, Kartu Saldo Putih Bersih + Cek Laci Sore, Grid KPI 2×2 tonal hidup, Grafik 7 Hari interaktif, Etalase Jajanan vertikal ala *Sogee POS*, Catatan Kas, & *Floating Pill Dock*.
-- [ ] **Verifikasi langsung oleh pengguna di HP Android via Expo Go** sebelum melangkah ke Fase 3 & 4.
+- [x] `DashboardScreen.js` — Header kompak, Pencarian Global, Grid Menu 4×2 monokrom + *Semua Menu*, Kartu Saldo Putih Bersih + Cek Laci Sore, Grid KPI 2×2 tonal hidup, Grafik 7 Hari interaktif, Etalase Jajanan vertikal ala *Sogee POS*, Catatan Kas (hijau masuk / merah keluar), & *Floating Pill Dock*.
 
 ---
 
-## Fase 3 — Layar Transaksi Utama (3 Layar)
-- [ ] `ConsignmentScreen.js` — Titip Multi-Kue Pagi/Sore + setoran tunai/piutang otomatis.
-- [ ] `PosScreen.js` — Kasir Lapak cepat + Floating Dark Checkout Bar `#121212` + pembayaran cepat.
-- [ ] `ReceiptScreen.js` — Struk resi digital modern + Kirim WhatsApp & Salin Teks.
+## Fase 3A — Layar Transaksi Utama (3 Layar) *(Checkpoint Review Pengguna)*
+- [x] `PosScreen.js` — Kasir Lapak cepat + Floating Dark Checkout Bar `#121212` + `PosCheckoutModal` pembayaran tunai cepat.
+- [x] `ConsignmentScreen.js` — Titip Multi-Kue Pagi/Sore + `ConsignmentPartnerBar`, `ConsignmentItemCard`, `ConsignmentAddSnackModal` + setoran tunai/piutang otomatis.
+- [x] `ReceiptScreen.js` — Nota Digital WA (mendukung Kasir & Titip Multi-Kue) + Kirim WhatsApp & Salin Teks.
+- [ ] **Verifikasi langsung oleh pengguna di HP Android via Expo Go** sebelum melangkah ke Tahap 3B & 4.
 
 ---
 
-## Fase 4 — Layar Dapur, Mitra & Analitik (8 Layar)
-- [ ] `HppScreen.js` & `RecipeEditorScreen.js` (termasuk Simulator Margin 30% / 40% / 50%).
-- [ ] `StockScreen.js` & `MarketShoppingScreen.js`.
-- [ ] `PartnerDirectoryScreen.js` & `DebtLedgerScreen.js`.
-- [ ] `FinanceReportScreen.js` (Filter Hari Ini / 7 Hari / Bulan) & `SettingsScreen.js`.
+## Fase 3B & 4 — Layar Dapur, Mitra & Analitik (8 Layar)
+- [ ] **Tahap 3B (Dapur & Modal):** `HppScreen.js` & `RecipeEditorScreen.js` (termasuk Simulator Margin 30% / 40% / 50%).
+- [ ] **Tahap 4A (Pasar & Stok):** `StockScreen.js` & `MarketShoppingScreen.js`.
+- [ ] **Tahap 4B (Mitra, Piutang, Laporan & Toko):** `PartnerDirectoryScreen.js`, `DebtLedgerScreen.js`, `FinanceReportScreen.js`, & `SettingsScreen.js`.
 
 ---
 

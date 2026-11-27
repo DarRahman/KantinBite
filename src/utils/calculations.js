@@ -21,6 +21,38 @@ export const calculateConsignmentSettlement = (initialQty, returnQty, unitPrice)
   const totalDue = Math.round(sold * (Number(unitPrice) || 0));
   return {
     soldQty: sold,
-    totalDue: totalDue
+    totalDue: totalDue,
   };
+};
+
+export const normalizeConsignmentItems = (items = []) =>
+  items.map((it) => {
+    const init = Math.max(0, Number(it.initialQty) || 0);
+    const ret = Math.min(init, Math.max(0, Number(it.returnQty) || 0));
+    const sold = Math.max(0, init - ret);
+    const unitNet = Number(it.unitNetPrice) || 1000;
+    return {
+      ...it,
+      initialQty: init,
+      returnQty: ret,
+      soldQty: sold,
+      subtotal: Math.round(sold * unitNet),
+    };
+  });
+
+export const calculateConsignmentBatchTotals = (items = []) => {
+  let totalInit = 0;
+  let totalRet = 0;
+  let totalSold = 0;
+  let totalDue = 0;
+  for (const it of items) {
+    const init = Math.max(0, Number(it.initialQty) || 0);
+    const ret = Math.min(init, Math.max(0, Number(it.returnQty) || 0));
+    const sold = Math.max(0, init - ret);
+    totalInit += init;
+    totalRet += ret;
+    totalSold += sold;
+    totalDue += Math.round(sold * (Number(it.unitNetPrice) || 0));
+  }
+  return { totalInit, totalRet, totalSold, totalDue };
 };

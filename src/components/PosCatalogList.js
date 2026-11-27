@@ -1,0 +1,308 @@
+import React from 'react';
+import { View, Text, StyleSheet } from 'react-native';
+import { EDITORIAL_ASSETS } from '../assets';
+import { AppIcon } from './AppIcon';
+import { SnackThumbnail } from './SnackThumbnail';
+import { EmptyStateView, ScalePressable } from './UiPrimitives';
+import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
+import { formatRupiah } from '../utils/formatters';
+
+/**
+ * Daftar menu jajanan kasir gaya Sogee POS dengan stepper cepat 48dp-friendly.
+ */
+export const PosCatalogList = ({
+  products = [],
+  cart = {},
+  onUpdateQty,
+  onResetFilters,
+}) => {
+  if (products.length === 0) {
+    return (
+      <EmptyStateView
+        imageSource={EDITORIAL_ASSETS.emptySearch}
+        title="Jajanan tidak ditemukan"
+        description="Coba ganti kata pencarian atau pilih kategori Semua."
+        actionLabel="Tampilkan Semua"
+        onAction={onResetFilters}
+      />
+    );
+  }
+
+  return (
+    <View style={styles.listCard}>
+      {products.map((item, idx) => {
+        const qty = cart[item.id] || 0;
+        const stockLeft = Number(item.stock) || 0;
+        const outOfStock = stockLeft <= 0;
+
+        return (
+          <View
+            key={item.id}
+            style={[
+              styles.itemRow,
+              idx < products.length - 1 && styles.rowDivider,
+              outOfStock && styles.itemOutOfStock,
+            ]}
+          >
+            <SnackThumbnail
+              icon={item.icon || item.type}
+              customImageUri={item.customImageUri}
+              size={56}
+              borderRadius={15}
+            />
+
+            <View style={styles.itemBody}>
+              <Text style={styles.itemName}>{item.name}</Text>
+              <Text style={styles.itemPrice}>{formatRupiah(item.price)}</Text>
+              <Text style={styles.itemStock}>
+                {outOfStock ? 'Stok habis' : `Sisa ${stockLeft} pcs`}
+              </Text>
+            </View>
+
+            {qty === 0 ? (
+              <ScalePressable
+                disabled={outOfStock}
+                scaleTo={0.9}
+                onPress={() => onUpdateQty(item, 1)}
+                accessibilityLabel={`Tambah ${item.name}`}
+              >
+                <View
+                  style={[
+                    styles.quickAddBtn,
+                    outOfStock && styles.quickAddDisabled,
+                  ]}
+                >
+                  <AppIcon name="plus" size={18} color={COLORS.inkInverse} />
+                </View>
+              </ScalePressable>
+            ) : (
+              <View style={styles.stepperWrap}>
+                <ScalePressable
+                  scaleTo={0.9}
+                  onPress={() => onUpdateQty(item, -1)}
+                  accessibilityLabel={`Kurangi ${item.name}`}
+                >
+                  <View style={styles.stepBtn}>
+                    <AppIcon name="minus" size={15} color={COLORS.inkPrimary} />
+                  </View>
+                </ScalePressable>
+                <Text style={styles.stepQty}>{qty}</Text>
+                <ScalePressable
+                  disabled={qty >= stockLeft}
+                  scaleTo={0.9}
+                  onPress={() => onUpdateQty(item, 1)}
+                  accessibilityLabel={`Tambah ${item.name}`}
+                >
+                  <View
+                    style={[
+                      styles.stepBtn,
+                      styles.stepBtnPlus,
+                      qty >= stockLeft && { opacity: 0.4 },
+                    ]}
+                  >
+                    <AppIcon name="plus" size={15} color={COLORS.inkInverse} />
+                  </View>
+                </ScalePressable>
+              </View>
+            )}
+          </View>
+        );
+      })}
+    </View>
+  );
+};
+
+/**
+ * Floating Dark Checkout Bar (#121212) melayang presisi di atas Floating Pill Dock.
+ */
+export const PosFloatingCheckoutBar = ({
+  totalQty,
+  totalAmount,
+  bottomOffset,
+  onPressPay,
+}) => {
+  if (!totalQty || totalQty <= 0) return null;
+
+  return (
+    <View
+      style={[styles.checkoutBarWrap, { bottom: bottomOffset }]}
+      pointerEvents="box-none"
+    >
+      <ScalePressable
+        scaleTo={0.98}
+        onPress={onPressPay}
+        accessibilityLabel={`Bayar ${totalQty} kue sebesar ${formatRupiah(totalAmount)}`}
+      >
+        <View style={styles.checkoutBar}>
+          <View style={styles.checkoutLeft}>
+            <View style={styles.countBadge}>
+              <Text style={styles.countBadgeText}>{totalQty}</Text>
+            </View>
+            <View>
+              <Text style={styles.checkoutLabel}>Total Keranjang</Text>
+              <Text style={styles.checkoutTotal}>
+                {formatRupiah(totalAmount)}
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.payPill}>
+            <Text style={styles.payPillText}>Bayar</Text>
+            <AppIcon name="arrow-right" size={16} color={COLORS.inkPrimary} />
+          </View>
+        </View>
+      </ScalePressable>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  listCard: {
+    backgroundColor: COLORS.bgPure,
+    borderRadius: RADIUS.xl,
+    paddingHorizontal: 14,
+    paddingVertical: 4,
+    ...SHADOWS.card,
+  },
+  itemRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 13,
+    gap: 12,
+  },
+  rowDivider: {
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.borderSubtle,
+  },
+  itemOutOfStock: {
+    opacity: 0.5,
+  },
+  itemBody: {
+    flex: 1,
+  },
+  itemName: {
+    fontFamily: FONT.bold,
+    fontSize: 15,
+    lineHeight: 20,
+    color: COLORS.inkPrimary,
+  },
+  itemPrice: {
+    fontFamily: FONT.bold,
+    fontSize: 14,
+    lineHeight: 19,
+    color: COLORS.accentEmerald,
+    fontVariant: ['tabular-nums'],
+    marginTop: 2,
+  },
+  itemStock: {
+    fontFamily: FONT.regular,
+    fontSize: 12,
+    lineHeight: 16,
+    color: COLORS.inkMuted,
+    marginTop: 1,
+    fontVariant: ['tabular-nums'],
+  },
+  quickAddBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.charcoal,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  quickAddDisabled: {
+    backgroundColor: COLORS.borderStrong,
+  },
+  stepperWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  stepBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.bgCanvas,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepBtnPlus: {
+    backgroundColor: COLORS.charcoal,
+  },
+  stepQty: {
+    minWidth: 22,
+    textAlign: 'center',
+    fontFamily: FONT.extraBold,
+    fontSize: 15,
+    lineHeight: 20,
+    color: COLORS.inkPrimary,
+    fontVariant: ['tabular-nums'],
+  },
+  checkoutBarWrap: {
+    position: 'absolute',
+    left: SPACING.base,
+    right: SPACING.base,
+    zIndex: 40,
+  },
+  checkoutBar: {
+    minHeight: 62,
+    backgroundColor: COLORS.charcoal,
+    borderRadius: RADIUS.pill,
+    paddingLeft: 14,
+    paddingRight: 10,
+    paddingVertical: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    ...SHADOWS.floating,
+  },
+  checkoutLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 11,
+  },
+  countBadge: {
+    minWidth: 34,
+    height: 34,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.charcoalSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 8,
+  },
+  countBadgeText: {
+    fontFamily: FONT.extraBold,
+    fontSize: 14,
+    lineHeight: 18,
+    color: COLORS.inkInverse,
+    fontVariant: ['tabular-nums'],
+  },
+  checkoutLabel: {
+    fontFamily: FONT.regular,
+    fontSize: 12,
+    lineHeight: 15,
+    color: '#D1D5DB',
+  },
+  checkoutTotal: {
+    fontFamily: FONT.extraBold,
+    fontSize: 16,
+    lineHeight: 21,
+    color: COLORS.inkInverse,
+    fontVariant: ['tabular-nums'],
+  },
+  payPill: {
+    minHeight: 42,
+    paddingHorizontal: 16,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.bgPure,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  payPillText: {
+    fontFamily: FONT.bold,
+    fontSize: 14,
+    lineHeight: 18,
+    color: COLORS.inkPrimary,
+  },
+});
