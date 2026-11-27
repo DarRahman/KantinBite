@@ -45,28 +45,42 @@ export const HppRecipeCard = ({ item, onPress }) => {
 
         <View style={styles.metricsRow}>
           <View style={styles.metricCell}>
-            <Text style={styles.metricLabel}>Modal HPP</Text>
-            <Text style={styles.metricVal}>{formatRupiah(unitHpp)}</Text>
+            <Text style={styles.metricLabel} numberOfLines={1}>
+              Modal
+            </Text>
+            <Text style={styles.metricVal} numberOfLines={1}>
+              {formatRupiah(unitHpp)}
+            </Text>
           </View>
 
           <View style={styles.metricDivider} />
 
           <View style={styles.metricCell}>
-            <Text style={styles.metricLabel}>Pot. Kantin</Text>
-            <Text style={styles.metricVal}>{formatRupiah(canteenCut)}</Text>
+            <Text style={styles.metricLabel} numberOfLines={1}>
+              Potongan
+            </Text>
+            <Text style={styles.metricVal} numberOfLines={1}>
+              {formatRupiah(canteenCut)}
+            </Text>
           </View>
 
           <View style={styles.metricDivider} />
 
           <View style={styles.metricCell}>
-            <Text style={styles.metricLabel}>Harga Jual</Text>
-            <Text style={styles.metricVal}>{formatRupiah(sellPrice)}</Text>
+            <Text style={styles.metricLabel} numberOfLines={1}>
+              Jual
+            </Text>
+            <Text style={styles.metricVal} numberOfLines={1}>
+              {formatRupiah(sellPrice)}
+            </Text>
           </View>
 
           <View style={styles.metricDivider} />
 
           <View style={styles.metricCell}>
-            <Text style={styles.metricLabel}>Untung</Text>
+            <Text style={styles.metricLabel} numberOfLines={1}>
+              Untung
+            </Text>
             <Text
               style={[
                 styles.metricVal,
@@ -76,6 +90,7 @@ export const HppRecipeCard = ({ item, onPress }) => {
                     : COLORS.accentDanger,
                 },
               ]}
+              numberOfLines={1}
             >
               {isProfitable ? '+' : '-'}
               {formatRupiah(Math.abs(netProfit))}

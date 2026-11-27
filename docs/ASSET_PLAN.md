@@ -23,17 +23,21 @@ Seluruh aset ilustrasi **KantinBite 2.0** dirancang seragam dengan kompas visual
 
 ---
 
-## 3. Paket 6 Foto Studio Kuliner (`src/assets/images/` & `src/components/SnackThumbnail.js`)
-- Mendukung **foto asli kue** dari galeri HP (`customImageUri`) maupun **6 foto studio kuliner bersih** di atas permukaan netral seragam `#F5F4F1` agar etalase Beranda, Kasir Lapak, dan Titip Jual Kantin tampil tajam dan menggugah selera ala *Sogee POS*.
+## 3. Paket 10 Foto Studio Kuliner (`src/assets/images/` & `src/components/SnackThumbnail.js`)
+- Mendukung **foto asli kue** dari galeri HP (`customImageUri`) maupun **10 foto studio kuliner bersih** di atas permukaan netral seragam `#F5F4F1` agar etalase Beranda, Kasir Lapak, Titip Jual Kantin, dan galeri Racik Resep tampil tajam dan menggugah selera ala *Sogee POS*.
 
 | Kunci (`SNACK_ASSETS`) | Nama Pasar | File Lokal |
 |---|---|---|
 | `risoles_rogout` | Risol Ayam | `img_snack_risoles.jpg` |
-| `pastel_sayur` | Pastel Sayur | `img_snack_pastel.jpg` |
+| `pastel_sayur` / `pastel_telur` | Pastel Sayur | `img_snack_pastel.jpg` |
 | `dadar_gulung` | Dadar Gulung | `img_snack_dadar.jpg` |
 | `lemper_ayam` | Lemper Ayam | `img_snack_lemper.jpg` |
-| `klepon_pandan` | Klepon Pandan | `img_snack_klepon.jpg` |
+| `klepon_pandan` | Klepon | `img_snack_klepon.jpg` |
 | `donat_kentang` | Donat Kentang | `img_snack_donat.jpg` |
+| `tahu_isi` | Tahu Isi | `img_snack_tahu.jpg` |
+| `bolu_kukus` | Bolu Kukus | `img_snack_bolu.jpg` |
+| `aneka_gorengan` | Aneka Gorengan | `img_snack_gorengan.jpg` |
+| `aneka_kue` | Aneka Kue | `img_snack_kue.jpg` |
 
 ---
 

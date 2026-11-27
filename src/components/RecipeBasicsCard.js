@@ -64,7 +64,9 @@ export const RecipeBasicsCard = ({
 
       <View style={styles.gridRow}>
         <View style={styles.gridCol}>
-          <Text style={styles.fieldLabel}>Hasil 1 Adonan (pcs)</Text>
+          <Text style={styles.fieldLabel} numberOfLines={1}>
+            Hasil Adonan (pcs)
+          </Text>
           <TextInput
             value={batchPortions}
             onChangeText={digitsOnly(onChangeBatchPortions)}
@@ -75,7 +77,9 @@ export const RecipeBasicsCard = ({
           />
         </View>
         <View style={styles.gridCol}>
-          <Text style={styles.fieldLabel}>Stok Siap Jual (pcs)</Text>
+          <Text style={styles.fieldLabel} numberOfLines={1}>
+            Stok Siap (pcs)
+          </Text>
           <TextInput
             value={stock}
             onChangeText={digitsOnly(onChangeStock)}
@@ -89,7 +93,9 @@ export const RecipeBasicsCard = ({
 
       <View style={styles.gridRow}>
         <View style={styles.gridCol}>
-          <Text style={styles.fieldLabel}>Potongan Kantin (Rp)</Text>
+          <Text style={styles.fieldLabel} numberOfLines={1}>
+            Pot. Kantin (Rp)
+          </Text>
           <TextInput
             value={canteenCut}
             onChangeText={digitsOnly(onChangeCanteenCut)}
@@ -100,7 +106,9 @@ export const RecipeBasicsCard = ({
           />
         </View>
         <View style={styles.gridCol}>
-          <Text style={styles.fieldLabel}>Harga Jual (Rp/pcs)</Text>
+          <Text style={styles.fieldLabel} numberOfLines={1}>
+            Harga Jual (Rp)
+          </Text>
           <TextInput
             value={sellPrice}
             onChangeText={digitsOnly(onChangeSellPrice)}

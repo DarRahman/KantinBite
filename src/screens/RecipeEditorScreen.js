@@ -32,6 +32,10 @@ const ICON_TO_TYPE = {
   lemper_ayam: 'lemper',
   klepon_pandan: 'klepon',
   donat_kentang: 'donat',
+  tahu_isi: 'tahu',
+  bolu_kukus: 'bolu',
+  aneka_gorengan: 'gorengan',
+  aneka_kue: 'kue',
 };
 
 const createEmptyIngredient = () => ({
@@ -232,7 +236,7 @@ export const RecipeEditorScreen = ({ navigation, route }) => {
 
       <AppHeader
         title={isEditing ? 'Edit Resep Kue' : 'Racik Resep Baru'}
-        subtitle="Atur bahan, modal HPP & harga jual"
+        subtitle="Atur bahan & harga jual"
         onBack={() => navigation.goBack()}
         rightAction={
           isEditing ? (

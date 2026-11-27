@@ -102,8 +102,8 @@ Aplikasi POS umum hanya mencatat transaksi saat pembeli membayar di kasir. **Kan
 #### 6. Katalog Resep & HPP (`HppScreen`)
 - Daftar resep bersih menampilkan visual kue, **Modal HPP**, **Potongan Kantin**, **Harga Jual**, dan **Untung Bersih** sejajar (`tabular-nums`).
 
-#### 7. Racik & Edit Resep (`RecipeEditorScreen`) — *+ Peningkatan v2.0: Simulator Margin 30% / 40% / 50%*
-- Form nama kue, kategori, porsi, potongan kantin, rincian bahan adonan, pilih visual katalog atau foto asli (`expo-document-picker`), serta **Simulator Margin 30% / 40% / 50%** dengan tombol 1 ketuk **Terapkan Harga**.
+#### 7. Racik & Edit Resep (`RecipeEditorScreen`) — *+ Peningkatan v2.0: Simulator Margin 30% / 40% / 50% + Persen Bebas*
+- Form nama kue, kategori, porsi, potongan kantin, rincian bahan adonan, pilih dari 10 foto studio seragam (`#F5F4F1`) atau foto asli HP (`expo-document-picker`), serta **Simulator Margin 30% / 40% / 50% + input persen bebas** dengan tombol 1 ketuk **Terapkan Harga**.
 
 #### 9. Gudang Stok Bahan (`StockScreen`)
 - Filter *Semua / Menipis*, daftar stok bersih dengan progres kapasitas, update cepat `- / +`, tambah bahan baru, dan pintasan ke Belanja Subuh.
@@ -115,8 +115,9 @@ Aplikasi POS umum hanya mencatat transaksi saat pembeli membayar di kasir. **Kan
 
 ### Modul E — Laporan & Pengaturan Toko
 
-#### 13. Laporan Laba (`FinanceReportScreen`) — *+ Peningkatan v2.0: Filter Periode*
+#### 13. Laporan Laba (`FinanceReportScreen`) — *+ Peningkatan v2.0: Filter Periode & Kalender Harian Interaktif*
 - Filter periode **Hari Ini | 7 Hari | Bulan**, grid KPI 2×2 tonal hidup, grafik batang interaktif, grafik donat porsi **Kasir vs Titip Kantin**, dan riwayat transaksi lengkap.
+- **Kalender Harian Interaktif:** Kalender bulanan lengkap dengan penanda tanggal yang memiliki aktivitas transaksi; pengguna dapat mengetuk tanggal mana pun untuk langsung melihat total pemasukan, total pengeluaran, untung bersih, dan rincian transaksi khusus di hari tersebut.
 
 #### 14. Akun & Pengaturan Toko (`SettingsScreen`)
 - Profil dapur, ubah profil, kunci layar, ubah PIN 6 digit, simpan/pulihkan salinan data usaha lokal, dan reset data awal.

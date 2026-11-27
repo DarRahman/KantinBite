@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, TextInput, StyleSheet } from 'react-native';
 import { COLORS, FONT, RADIUS, SHADOWS } from '../theme/tokens';
 import { calculateMarginSuggestion } from '../utils/calculations';
 import { formatRupiah } from '../utils/formatters';
@@ -9,8 +9,8 @@ import { ScalePressable } from './UiPrimitives';
 const MARGIN_LEVELS = [30, 40, 50];
 
 /**
- * MarginSimulatorCard — Fitur unggulan v2.0: Kalkulasi HPP real-time & Simulator Margin 30% / 40% / 50%
- * dengan tombol 1 ketuk "Terapkan Harga".
+ * MarginSimulatorCard — Kalkulasi HPP real-time & Simulator Margin (30% / 40% / 50% + input bebas %)
+ * dengan 1 ketuk "Terapkan Harga" dan seluruh label ringkas 1 baris sejajar.
  */
 export const MarginSimulatorCard = ({
   unitHpp = 0,
@@ -20,23 +20,50 @@ export const MarginSimulatorCard = ({
   onSelectMargin,
   onApplyPrice,
 }) => {
+  const [customDraft, setCustomDraft] = useState(
+    MARGIN_LEVELS.includes(selectedMargin) ? '' : String(selectedMargin)
+  );
+
+  useEffect(() => {
+    if (MARGIN_LEVELS.includes(selectedMargin)) {
+      setCustomDraft('');
+    }
+  }, [selectedMargin]);
+
+  const isCustomActive =
+    !MARGIN_LEVELS.includes(selectedMargin) && selectedMargin > 0;
+
+  const handleCustomChange = (raw) => {
+    const cleaned = raw.replace(/[^0-9]/g, '').slice(0, 3);
+    setCustomDraft(cleaned);
+    const num = parseInt(cleaned, 10);
+    if (!isNaN(num) && num > 0 && onSelectMargin) {
+      onSelectMargin(num);
+    }
+  };
+
   const currentNetProfit = Math.round(currentPrice - unitHpp - canteenCut);
   const currentProfitPositive = currentNetProfit >= 0;
   const sim = calculateMarginSuggestion(unitHpp, canteenCut, selectedMargin);
-  const alreadyApplied = currentPrice === sim.suggestedPrice && sim.suggestedPrice > 0;
+  const alreadyApplied =
+    currentPrice === sim.suggestedPrice && sim.suggestedPrice > 0;
 
   return (
     <View style={styles.card}>
       <Text style={styles.heading}>Simulasi Modal & Untung</Text>
       <Text style={styles.subheading}>
-        Hitung otomatis modal per kue dan saran harga jual
+        Hitung otomatis modal & saran harga jual
       </Text>
 
-      {/* Ringkasan Modal vs Untung Saat Ini */}
+      {/* Ringkasan Modal vs Untung — Label 1 Baris Sejajar Sempurna */}
       <View style={styles.liveRow}>
         <View style={[styles.liveTile, { backgroundColor: COLORS.tileSand }]}>
-          <Text style={styles.tileLabel}>Modal per Kue (HPP)</Text>
-          <Text style={styles.tileVal}>{formatRupiah(unitHpp)}</Text>
+          <Text style={styles.tileLabel} numberOfLines={1}>
+            Modal / pcs
+          </Text>
+          <Text style={styles.tileVal} numberOfLines={1}>
+            {formatRupiah(unitHpp)}
+          </Text>
         </View>
 
         <View
@@ -49,7 +76,9 @@ export const MarginSimulatorCard = ({
             },
           ]}
         >
-          <Text style={styles.tileLabel}>Untung Bersih/pcs</Text>
+          <Text style={styles.tileLabel} numberOfLines={1}>
+            Untung / pcs
+          </Text>
           <Text
             style={[
               styles.tileVal,
@@ -59,6 +88,7 @@ export const MarginSimulatorCard = ({
                   : COLORS.accentDanger,
               },
             ]}
+            numberOfLines={1}
           >
             {currentProfitPositive ? '+' : '-'}
             {formatRupiah(Math.abs(currentNetProfit))}
@@ -66,38 +96,75 @@ export const MarginSimulatorCard = ({
         </View>
       </View>
 
-      {/* Pilihan Target Margin 30% / 40% / 50% */}
-      <Text style={styles.simLabel}>Pilih Target Untung</Text>
+      {/* Pilihan Target Margin: 30% / 40% / 50% + Input Bebas % */}
+      <Text style={styles.simLabel}>Target Untung (%)</Text>
       <View style={styles.pillRow}>
         {MARGIN_LEVELS.map((pct) => {
-          const active = selectedMargin === pct;
+          const active = selectedMargin === pct && customDraft === '';
           return (
             <ScalePressable
               key={pct}
               scaleTo={0.95}
-              onPress={() => onSelectMargin && onSelectMargin(pct)}
+              onPress={() => {
+                setCustomDraft('');
+                onSelectMargin && onSelectMargin(pct);
+              }}
               style={styles.pillWrap}
-              accessibilityLabel={`Simulasi margin ${pct} persen`}
+              accessibilityLabel={`Target untung ${pct} persen`}
             >
               <View style={[styles.pill, active && styles.pillActive]}>
                 <Text style={[styles.pillText, active && styles.pillTextActive]}>
-                  Margin {pct}%
+                  {pct}%
                 </Text>
               </View>
             </ScalePressable>
           );
         })}
+
+        <View
+          style={[
+            styles.customInputPill,
+            isCustomActive && styles.customInputPillActive,
+          ]}
+        >
+          <TextInput
+            value={customDraft}
+            onChangeText={handleCustomChange}
+            keyboardType="number-pad"
+            returnKeyType="done"
+            placeholder="Lain"
+            placeholderTextColor={
+              isCustomActive ? '#D1D5DB' : COLORS.inkMuted
+            }
+            maxLength={3}
+            accessibilityLabel="Ketik persen margin bebas"
+            style={[
+              styles.customInput,
+              isCustomActive && styles.customInputActive,
+            ]}
+          />
+          <Text
+            style={[
+              styles.percentSign,
+              isCustomActive && styles.percentSignActive,
+            ]}
+          >
+            %
+          </Text>
+        </View>
       </View>
 
       {/* Hasil Simulasi + 1 Ketuk Terapkan Harga */}
       <View style={styles.resultBox}>
         <View style={styles.resultInfo}>
-          <Text style={styles.resultCaption}>Saran Harga Jual</Text>
-          <Text style={styles.resultPrice}>
+          <Text style={styles.resultCaption} numberOfLines={1}>
+            Saran Harga ({selectedMargin}%)
+          </Text>
+          <Text style={styles.resultPrice} numberOfLines={1}>
             {formatRupiah(sim.suggestedPrice)}
           </Text>
-          <Text style={styles.resultProfit}>
-            Untung bersih +{formatRupiah(sim.netProfit)}/pcs
+          <Text style={styles.resultProfit} numberOfLines={1}>
+            +{formatRupiah(sim.netProfit)}/pcs
           </Text>
         </View>
 
@@ -200,20 +267,55 @@ const styles = StyleSheet.create({
     backgroundColor: '#F3F3F5',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 8,
+    paddingHorizontal: 6,
   },
   pillActive: {
     backgroundColor: COLORS.charcoal,
   },
   pillText: {
     fontFamily: FONT.semiBold,
-    fontSize: 12,
-    lineHeight: 16,
+    fontSize: 13,
+    lineHeight: 17,
     color: COLORS.inkSecondary,
     fontVariant: ['tabular-nums'],
   },
   pillTextActive: {
     fontFamily: FONT.bold,
+    color: COLORS.inkInverse,
+  },
+  customInputPill: {
+    flex: 1.25,
+    minHeight: 42,
+    borderRadius: RADIUS.pill,
+    backgroundColor: '#F3F3F5',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 10,
+  },
+  customInputPillActive: {
+    backgroundColor: COLORS.charcoal,
+  },
+  customInput: {
+    minWidth: 34,
+    textAlign: 'center',
+    fontFamily: FONT.bold,
+    fontSize: 13,
+    lineHeight: 17,
+    color: COLORS.inkPrimary,
+    paddingVertical: 4,
+    fontVariant: ['tabular-nums'],
+  },
+  customInputActive: {
+    color: COLORS.inkInverse,
+  },
+  percentSign: {
+    fontFamily: FONT.bold,
+    fontSize: 12,
+    lineHeight: 16,
+    color: COLORS.inkSecondary,
+  },
+  percentSignActive: {
     color: COLORS.inkInverse,
   },
   resultBox: {
@@ -231,7 +333,7 @@ const styles = StyleSheet.create({
   resultCaption: {
     fontFamily: FONT.medium,
     fontSize: 12,
-    lineHeight: 15,
+    lineHeight: 16,
     color: COLORS.inkSecondary,
   },
   resultPrice: {

@@ -17,9 +17,9 @@ Peta jalan pengerjaan bertahap **KantinBite 2.0** di atas Expo SDK 58 (*Clean Co
 
 ---
 
-## Fase 2 — Paket 4 Ilustrasi Editorial + 6 Foto Studio Kuliner *(Selesai)*
+## Fase 2 — Paket 4 Ilustrasi Editorial + 10 Foto Studio Kuliner *(Selesai)*
 - [x] Generate 4 ilustrasi editorial tinta hitam di putih murni `#FFFFFF` (`img_welcome_editorial.jpg`, `img_empty_ledger.jpg`, `img_empty_search.jpg`, `img_partner_handshake.jpg`) & daftarkan ke `src/assets/index.js`.
-- [x] Generate 6 foto studio kuliner seragam di latar `#F5F4F1` (`img_snack_risoles.jpg`, `img_snack_pastel.jpg`, `img_snack_dadar.jpg`, `img_snack_lemper.jpg`, `img_snack_klepon.jpg`, `img_snack_donat.jpg`).
+- [x] Generate 10 foto studio kuliner seragam di latar `#F5F4F1` (`risoles`, `pastel`, `dadar`, `lemper`, `klepon`, `donat`, `tahu`, `bolu`, `gorengan`, `kue`).
 
 ---
 
@@ -38,15 +38,15 @@ Peta jalan pengerjaan bertahap **KantinBite 2.0** di atas Expo SDK 58 (*Clean Co
 ---
 
 ## Fase 3B — Resep & Modal HPP (2 Layar) *(Checkpoint Review Pengguna)*
-- [x] `HppScreen.js` — Katalog Resep & HPP (Modal HPP, Potongan Kantin, Harga Jual, Untung Bersih, filter kategori & pencarian).
-- [x] `RecipeEditorScreen.js` — Racik & Edit Resep + unggah foto asli HP / 6 foto studio + rincian bahan live + **Simulator Margin 30% / 40% / 50%** dengan 1 ketuk *Terapkan Harga*.
+- [x] `HppScreen.js` — Katalog Resep & HPP (Modal, Potongan, Jual, Untung bersih 1 baris sejajar, filter kategori & pencarian).
+- [x] `RecipeEditorScreen.js` — Racik & Edit Resep + unggah foto asli HP / 10 foto studio seragam `#F5F4F1` + rincian bahan live + **Simulator Margin 30% / 40% / 50% + input persen bebas** dengan 1 ketuk *Terapkan Harga*.
 - [ ] **Verifikasi langsung oleh pengguna di HP Android via Expo Go** sebelum melangkah ke Tahap 4A.
 
 ---
 
 ## Fase 4 — Layar Dapur, Mitra & Analitik (6 Layar)
 - [ ] **Tahap 4A (Pasar & Stok):** `StockScreen.js` & `MarketShoppingScreen.js`.
-- [ ] **Tahap 4B (Mitra, Piutang, Laporan & Toko):** `PartnerDirectoryScreen.js`, `DebtLedgerScreen.js`, `FinanceReportScreen.js`, & `SettingsScreen.js`.
+- [ ] **Tahap 4B (Mitra, Piutang, Laporan & Toko):** `PartnerDirectoryScreen.js`, `DebtLedgerScreen.js`, `FinanceReportScreen.js` *(termasuk **Kalender Harian Interaktif**: kalender bulanan berpenanda tanggal transaksi + ketuk tanggal untuk melihat total pemasukan, pengeluaran, untung bersih, dan rincian transaksi hari tersebut)*, & `SettingsScreen.js`.
 
 ---
 

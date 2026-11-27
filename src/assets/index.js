@@ -8,6 +8,7 @@ export const EDITORIAL_ASSETS = {
 export const SNACK_ASSETS = {
   risoles_rogout: require('./images/img_snack_risoles.jpg'),
   risoles: require('./images/img_snack_risoles.jpg'),
+  pastel_sayur: require('./images/img_snack_pastel.jpg'),
   pastel_telur: require('./images/img_snack_pastel.jpg'),
   pastel: require('./images/img_snack_pastel.jpg'),
   dadar_gulung: require('./images/img_snack_dadar.jpg'),
@@ -18,4 +19,12 @@ export const SNACK_ASSETS = {
   klepon: require('./images/img_snack_klepon.jpg'),
   donat_kentang: require('./images/img_snack_donat.jpg'),
   donat: require('./images/img_snack_donat.jpg'),
+  tahu_isi: require('./images/img_snack_tahu.jpg'),
+  tahu: require('./images/img_snack_tahu.jpg'),
+  bolu_kukus: require('./images/img_snack_bolu.jpg'),
+  bolu: require('./images/img_snack_bolu.jpg'),
+  aneka_gorengan: require('./images/img_snack_gorengan.jpg'),
+  gorengan: require('./images/img_snack_gorengan.jpg'),
+  aneka_kue: require('./images/img_snack_kue.jpg'),
+  kue: require('./images/img_snack_kue.jpg'),
 };

@@ -12,10 +12,14 @@ const STUDIO_PRESETS = [
   { key: 'lemper_ayam', label: 'Lemper' },
   { key: 'klepon_pandan', label: 'Klepon' },
   { key: 'donat_kentang', label: 'Donat' },
+  { key: 'tahu_isi', label: 'Tahu Isi' },
+  { key: 'bolu_kukus', label: 'Bolu' },
+  { key: 'aneka_gorengan', label: 'Gorengan' },
+  { key: 'aneka_kue', label: 'Kue Basah' },
 ];
 
 /**
- * RecipeVisualPicker — Pemilihan foto asli dari HP atau 6 foto studio jajanan seragam (#F5F4F1).
+ * RecipeVisualPicker — Pemilihan foto asli dari HP atau 10 foto studio jajanan seragam (#F5F4F1).
  */
 export const RecipeVisualPicker = ({
   selectedIcon,
@@ -35,9 +39,9 @@ export const RecipeVisualPicker = ({
         />
 
         <View style={styles.previewActions}>
-          <Text style={styles.title}>Foto & Visual Kue</Text>
+          <Text style={styles.title}>Foto Kue</Text>
           <Text style={styles.subtitle}>
-            Gunakan foto asli dari HP atau pilih foto studio siap pakai
+            Pakai foto HP atau galeri studio
           </Text>
 
           <View style={styles.btnRow}>
@@ -70,7 +74,7 @@ export const RecipeVisualPicker = ({
         </View>
       </View>
 
-      <Text style={styles.presetHeading}>Atau pilih foto studio</Text>
+      <Text style={styles.presetHeading}>Galeri foto studio (10 pilihan)</Text>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -88,7 +92,7 @@ export const RecipeVisualPicker = ({
               <View style={[styles.presetItem, active && styles.presetItemActive]}>
                 <SnackThumbnail
                   icon={preset.key}
-                  size={46}
+                  size={48}
                   borderRadius={12}
                 />
                 <Text
@@ -96,6 +100,7 @@ export const RecipeVisualPicker = ({
                     styles.presetLabel,
                     active && styles.presetLabelActive,
                   ]}
+                  numberOfLines={1}
                 >
                   {preset.label}
                 </Text>
@@ -185,16 +190,13 @@ const styles = StyleSheet.create({
   },
   presetItem: {
     alignItems: 'center',
-    padding: 6,
+    padding: 7,
     borderRadius: RADIUS.lg,
     backgroundColor: COLORS.bgCanvas,
-    borderWidth: 1.5,
-    borderColor: 'transparent',
-    minWidth: 66,
+    minWidth: 74,
   },
   presetItemActive: {
     backgroundColor: COLORS.charcoal,
-    borderColor: COLORS.charcoal,
   },
   presetLabel: {
     fontFamily: FONT.semiBold,
