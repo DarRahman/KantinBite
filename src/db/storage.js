@@ -10,6 +10,14 @@ const KEYS = {
   STOCK_ITEMS: '@kantinbite_stock_items',
   MARKET_ITEMS: '@kantinbite_market_items',
   DEBTS: '@kantinbite_debts',
+  DRAWER_CHECK: '@kantinbite_drawer_check',
+};
+
+const daysAgoISO = (days, hour = 9, minute = 0) => {
+  const d = new Date();
+  d.setDate(d.getDate() - days);
+  d.setHours(hour, minute, 0, 0);
+  return d.toISOString();
 };
 
 const DEFAULT_PROFILE = {
@@ -18,7 +26,7 @@ const DEFAULT_PROFILE = {
   pin: '123456',
   phone: '081234567890',
   address: 'Jl. Kartini No. 18, Kejaksan',
-  isLoggedIn: true,
+  isLoggedIn: false,
 };
 
 const DEFAULT_CANTEENS = [
@@ -30,7 +38,7 @@ const DEFAULT_CANTEENS = [
     address: 'Lantai 1 Gedung Sayap Barat',
     dropSchedule: '06:30 Pagi',
     fee: 400,
-    avgSold: '30 pcs / hari',
+    avgSold: '42 pcs / hari',
     favoriteMenu: 'Risoles Rogout Ayam',
     absorption: 92,
     debt: 0,
@@ -44,7 +52,7 @@ const DEFAULT_CANTEENS = [
     address: 'Pujasera Utama Kampus',
     dropSchedule: '06:45 Pagi',
     fee: 500,
-    avgSold: '25 pcs / hari',
+    avgSold: '35 pcs / hari',
     favoriteMenu: 'Pastel Sayur Telur',
     absorption: 85,
     debt: 35000,
@@ -58,7 +66,7 @@ const DEFAULT_CANTEENS = [
     address: 'Area Parkir Timur',
     dropSchedule: '07:00 Pagi',
     fee: 300,
-    avgSold: '22 pcs / hari',
+    avgSold: '26 pcs / hari',
     favoriteMenu: 'Dadar Gulung Pandan',
     absorption: 88,
     debt: 15000,
@@ -78,8 +86,8 @@ const DEFAULT_PRODUCTS = [
     type: 'risoles',
     icon: 'risoles_rogout',
     batchPortions: 50,
-    canteenCut: 400,
-    netProfit: 200,
+    canteenCut: 200,
+    netProfit: 400,
     category: 'Gorengan Gurih',
     ingredientsSummary: 'Terigu Segitiga 500g, Ayam Suwir & Wortel, Telur & Panir, Minyak & Gas',
     ingredients: [
@@ -101,8 +109,8 @@ const DEFAULT_PRODUCTS = [
     type: 'pastel',
     icon: 'pastel_telur',
     batchPortions: 50,
-    canteenCut: 500,
-    netProfit: 250,
+    canteenCut: 300,
+    netProfit: 450,
     category: 'Gorengan Gurih',
     ingredientsSummary: 'Terigu Cakra 500g, Telur Rebus & Wortel, Ayam Cincang, Minyak & Gas',
     ingredients: [
@@ -124,9 +132,9 @@ const DEFAULT_PRODUCTS = [
     type: 'dadar',
     icon: 'dadar_gulung',
     batchPortions: 50,
-    canteenCut: 300,
-    netProfit: 200,
-    category: 'Kue Basah Manis',
+    canteenCut: 200,
+    netProfit: 300,
+    category: 'Kue Basah',
     ingredientsSummary: 'Tepung & Sari Pandan, Kelapa Parut & Gula Aren, Santan Kental, Plastik OPP',
     ingredients: [
       { id: 'i1', name: 'Tepung & Daun Suji', qty: 'Adonan Hijau', cost: 5000, icon: 'wheat_flour' },
@@ -147,9 +155,9 @@ const DEFAULT_PRODUCTS = [
     type: 'lemper',
     icon: 'lemper_ayam',
     batchPortions: 40,
-    canteenCut: 500,
-    netProfit: 300,
-    category: 'Jajanan Pasar',
+    canteenCut: 300,
+    netProfit: 500,
+    category: 'Kue Basah',
     ingredientsSummary: 'Beras Ketan Pulen, Ayam Suwir Bumbu Santan, Daun Pisang & Lidi',
     ingredients: [
       { id: 'i1', name: 'Beras Ketan Putih', qty: '500 gram', cost: 8000, icon: 'wheat_flour' },
@@ -159,13 +167,57 @@ const DEFAULT_PRODUCTS = [
     ],
     totalBatchCost: 28000,
   },
+  {
+    id: 'p5',
+    name: 'Klepon Gula Aren',
+    price: 1000,
+    retailPrice: 1000,
+    cost: 450,
+    unitHpp: 450,
+    stock: 45,
+    type: 'klepon',
+    icon: 'klepon_pandan',
+    batchPortions: 50,
+    canteenCut: 200,
+    netProfit: 350,
+    category: 'Manis',
+    ingredientsSummary: 'Tepung Ketan, Sari Pandan Asli, Gula Aren Sisir, Kelapa Parut Kukus',
+    ingredients: [
+      { id: 'i1', name: 'Tepung Ketan Putih', qty: '500 gram', cost: 9000, icon: 'wheat_flour' },
+      { id: 'i2', name: 'Gula Aren & Kelapa Parut', qty: 'Isian & Baluran', cost: 9500, icon: 'sugar_cane' },
+      { id: 'i3', name: 'Daun Pandan & Mika', qty: 'Pewangi & Wadah', cost: 4000, icon: 'package_box' },
+    ],
+    totalBatchCost: 22500,
+  },
+  {
+    id: 'p6',
+    name: 'Donat Kentang Gula',
+    price: 2000,
+    retailPrice: 2000,
+    cost: 950,
+    unitHpp: 950,
+    stock: 28,
+    type: 'donat',
+    icon: 'donat_kentang',
+    batchPortions: 30,
+    canteenCut: 400,
+    netProfit: 650,
+    category: 'Manis',
+    ingredientsSummary: 'Tepung Cakra, Kentang Kukus Halus, Telur & Mentega, Gula Halus',
+    ingredients: [
+      { id: 'i1', name: 'Tepung & Kentang Kukus', qty: '500g + 250g', cost: 11500, icon: 'wheat_flour' },
+      { id: 'i2', name: 'Telur, Ragi & Mentega', qty: 'Pengembang', cost: 10000, icon: 'egg_raw' },
+      { id: 'i3', name: 'Minyak & Gula Halus', qty: 'Goreng & Tabur', cost: 7000, icon: 'oil_butter' },
+    ],
+    totalBatchCost: 28500,
+  },
 ];
 
 const DEFAULT_RECIPE = DEFAULT_PRODUCTS[0];
 
 const DEFAULT_CASHFLOW = {
-  walletBalance: 850000,
-  totalIncomeToday: 320000,
+  walletBalance: 888000,
+  totalIncomeToday: 358000,
   totalExpenseToday: 150000,
   weeklyTrend: [
     { day: 'Sen', amount: 240000 },
@@ -174,90 +226,211 @@ const DEFAULT_CASHFLOW = {
     { day: 'Kam', amount: 350000 },
     { day: 'Jum', amount: 390000 },
     { day: 'Sab', amount: 420000 },
-    { day: 'Min', amount: 320000 },
+    { day: 'Min', amount: 358000 },
   ],
   activities: [
     {
       id: 'act1',
       title: 'Kantin Fakultas Teknik',
-      subtitle: 'Setoran 25 Risoles Rogout',
-      amount: 50000,
+      subtitle: 'Setoran 25 Risoles & 12 Pastel',
+      amount: 120000,
       type: 'income',
-      tag: 'Lunas Tunai',
-      time: '16:30',
+      source: 'consignment',
+      tag: 'Setoran Kantin',
+      time: '16:10',
+      dateISO: daysAgoISO(0, 16, 10),
     },
     {
       id: 'act2',
-      title: 'Belanja Pasar Subuh',
-      subtitle: 'Tepung Segitiga & Minyak Sawit',
-      amount: 150000,
-      type: 'expense',
-      tag: 'Bahan Baku',
-      time: '05:15',
+      title: 'Penjualan Kasir Lapak',
+      subtitle: '48 pcs Aneka Jajanan Pagi',
+      amount: 148000,
+      type: 'income',
+      source: 'pos',
+      tag: 'Kasir Lapak',
+      time: '10:25',
+      dateISO: daysAgoISO(0, 10, 25),
     },
     {
       id: 'act3',
-      title: 'Penjualan Kasir Teras',
-      subtitle: '35 pcs Aneka Jajanan Pagi',
-      amount: 45000,
+      title: 'Warung Kopi Kampus',
+      subtitle: 'Setoran 20 Dadar Gulung & 15 Lemper',
+      amount: 90000,
       type: 'income',
-      tag: 'Kasir Langsung',
-      time: '08:40',
+      source: 'consignment',
+      tag: 'Setoran Kantin',
+      time: '15:40',
+      dateISO: daysAgoISO(0, 15, 40),
+    },
+    {
+      id: 'act4',
+      title: 'Belanja Pasar Subuh',
+      subtitle: 'Tepung Segitiga, Minyak & Telur',
+      amount: 150000,
+      type: 'expense',
+      source: 'market_shopping',
+      tag: 'Belanja Subuh',
+      time: '05:15',
+      dateISO: daysAgoISO(0, 5, 15),
+    },
+    {
+      id: 'act5',
+      title: 'Kantin Gedung Utama',
+      subtitle: 'Pelunasan Titipan Kemarin',
+      amount: 185000,
+      type: 'income',
+      source: 'debt_payment',
+      tag: 'Pelunasan Piutang',
+      time: '16:05',
+      dateISO: daysAgoISO(1, 16, 5),
+    },
+    {
+      id: 'act6',
+      title: 'Belanja Bahan Baku',
+      subtitle: 'Ayam Fillet, Wortel & Daun Pisang',
+      amount: 135000,
+      type: 'expense',
+      source: 'market_shopping',
+      tag: 'Belanja Subuh',
+      time: '05:20',
+      dateISO: daysAgoISO(1, 5, 20),
+    },
+    {
+      id: 'act7',
+      title: 'Penjualan Kasir Lapak',
+      subtitle: '65 pcs Jajanan Akhir Pekan',
+      amount: 215000,
+      type: 'income',
+      source: 'pos',
+      tag: 'Kasir Lapak',
+      time: '11:15',
+      dateISO: daysAgoISO(3, 11, 15),
+    },
+    {
+      id: 'act8',
+      title: 'Setoran 3 Mitra Kantin',
+      subtitle: 'Rekap Mingguan Pekan Lalu',
+      amount: 480000,
+      type: 'income',
+      source: 'consignment',
+      tag: 'Setoran Kantin',
+      time: '16:45',
+      dateISO: daysAgoISO(10, 16, 45),
     },
   ],
 };
 
+// Mendukung format multi-kue (items[]) per kantin mitra sekaligus backward-compatible
 const DEFAULT_CONSIGNMENT = {
   c1: {
+    partnerId: 'c1',
     partnerName: 'Kantin Fakultas Teknik',
     picName: 'Pak Joko Sutrisno',
-    itemName: 'Risoles Rogout Ayam',
-    itemType: 'risoles_rogout',
+    mode: 'afternoon',
+    status: 'settled',
+    isPaid: true,
+    noteCode: '#KB-261101',
+    dateISO: daysAgoISO(0, 6, 30),
+    items: [
+      {
+        productId: 'p1',
+        name: 'Risoles Rogout Ayam',
+        icon: 'risoles_rogout',
+        unitNetPrice: 1000,
+        initialQty: 30,
+        returnQty: 5,
+        soldQty: 25,
+        subtotal: 25000,
+      },
+      {
+        productId: 'p2',
+        name: 'Pastel Sayur Telur',
+        icon: 'pastel_telur',
+        unitNetPrice: 1200,
+        initialQty: 20,
+        returnQty: 2,
+        soldQty: 18,
+        subtotal: 21600,
+      },
+    ],
+    initialQty: 50,
+    returnQty: 7,
+    soldQty: 43,
+    totalDue: 46600,
+  },
+  c2: {
+    partnerId: 'c2',
+    partnerName: 'Kantin Gedung Utama',
+    picName: 'Bu Siti Khodijah',
+    mode: 'afternoon',
+    status: 'active',
+    isPaid: false,
+    noteCode: '#KB-261102',
+    dateISO: daysAgoISO(0, 6, 45),
+    items: [
+      {
+        productId: 'p2',
+        name: 'Pastel Sayur Telur',
+        icon: 'pastel_telur',
+        unitNetPrice: 1200,
+        initialQty: 25,
+        returnQty: 3,
+        soldQty: 22,
+        subtotal: 26400,
+      },
+      {
+        productId: 'p4',
+        name: 'Lemper Ayam Ketan',
+        icon: 'lemper_ayam',
+        unitNetPrice: 1200,
+        initialQty: 15,
+        returnQty: 2,
+        soldQty: 13,
+        subtotal: 15600,
+      },
+    ],
+    initialQty: 40,
+    returnQty: 5,
+    soldQty: 35,
+    totalDue: 42000,
+  },
+  c3: {
+    partnerId: 'c3',
+    partnerName: 'Warung Kopi Kampus',
+    picName: 'Bang Hendra',
+    mode: 'morning',
+    status: 'active',
+    isPaid: true,
+    noteCode: '#KB-261103',
+    dateISO: daysAgoISO(0, 7, 0),
+    items: [
+      {
+        productId: 'p3',
+        name: 'Dadar Gulung Pandan',
+        icon: 'dadar_gulung',
+        unitNetPrice: 800,
+        initialQty: 30,
+        returnQty: 5,
+        soldQty: 25,
+        subtotal: 20000,
+      },
+    ],
     initialQty: 30,
     returnQty: 5,
     soldQty: 25,
-    unitPrice: 1000,
-    totalDue: 25000,
-    isPaid: true,
-    noteCode: '#KB-20261018',
-  },
-  c2: {
-    partnerName: 'Kantin Gedung Utama',
-    picName: 'Bu Siti Khodijah',
-    itemName: 'Pastel Sayur Telur',
-    itemType: 'pastel_telur',
-    initialQty: 25,
-    returnQty: 2,
-    soldQty: 23,
-    unitPrice: 1200,
-    totalDue: 27600,
-    isPaid: false,
-    noteCode: '#KB-20261019',
-  },
-  c3: {
-    partnerName: 'Warung Kopi Kampus',
-    picName: 'Bang Hendra',
-    itemName: 'Dadar Gulung Pandan',
-    itemType: 'dadar_gulung',
-    initialQty: 20,
-    returnQty: 3,
-    soldQty: 17,
-    unitPrice: 900,
-    totalDue: 15300,
-    isPaid: true,
-    noteCode: '#KB-20261020',
+    totalDue: 20000,
   },
 };
 
 const DEFAULT_STOCK_ITEMS = [
-  { id: '1', name: 'Tepung Terigu', qty: '4.5 kg', numQty: 4.5, unit: 'kg', min: '2 kg', cap: 75, status: 'safe', icon: 'wheat_flour', category: 'Bahan Kering' },
-  { id: '2', name: 'Telur Ayam', qty: '38 Butir', numQty: 38, unit: 'Butir', min: '15 butir', cap: 65, status: 'safe', icon: 'egg_raw', category: 'Bahan Basah' },
-  { id: '3', name: 'Minyak Goreng', qty: '0.8 Liter', numQty: 0.8, unit: 'Liter', min: '2 Liter', cap: 20, status: 'critical', icon: 'oil_butter', category: 'Bahan Basah' },
-  { id: '4', name: 'Gas LPG 3kg', qty: '1 Tabung', numQty: 1, unit: 'Tabung', min: '2 Tabung', cap: 25, status: 'critical', icon: 'gas_cylinder', category: 'Operasional' },
-  { id: '5', name: 'Gula Pasir & Aren', qty: '3.0 kg', numQty: 3.0, unit: 'kg', min: '1 kg', cap: 80, status: 'safe', icon: 'sugar_cane', category: 'Bahan Kering' },
-  { id: '6', name: 'Daging Dada Ayam', qty: '2.5 kg', numQty: 2.5, unit: 'kg', min: '1 kg', cap: 70, status: 'safe', icon: 'meat_chicken', category: 'Bahan Basah' },
-  { id: '7', name: 'Wortel & Kentang', qty: '1.8 kg', numQty: 1.8, unit: 'kg', min: '1 kg', cap: 60, status: 'safe', icon: 'carrot_veg', category: 'Bahan Basah' },
-  { id: '8', name: 'Mika Plastik Kue', qty: '80 Pcs', numQty: 80, unit: 'Pcs', min: '30 pcs', cap: 85, status: 'safe', icon: 'package_box', category: 'Operasional' },
+  { id: '1', name: 'Tepung Terigu', qty: '4.5 kg', numQty: 4.5, unit: 'kg', min: '2 kg', minNum: 2, cap: 75, status: 'safe', icon: 'wheat_flour', category: 'Bahan Kering' },
+  { id: '2', name: 'Telur Ayam', qty: '38 Butir', numQty: 38, unit: 'Butir', min: '15 Butir', minNum: 15, cap: 65, status: 'safe', icon: 'egg_raw', category: 'Bahan Basah' },
+  { id: '3', name: 'Minyak Goreng', qty: '0.8 Liter', numQty: 0.8, unit: 'Liter', min: '2 Liter', minNum: 2, cap: 20, status: 'critical', icon: 'oil_butter', category: 'Bahan Basah' },
+  { id: '4', name: 'Gas LPG 3kg', qty: '1 Tabung', numQty: 1, unit: 'Tabung', min: '2 Tabung', minNum: 2, cap: 25, status: 'critical', icon: 'gas_cylinder', category: 'Operasional' },
+  { id: '5', name: 'Gula Pasir & Aren', qty: '3.0 kg', numQty: 3.0, unit: 'kg', min: '1 kg', minNum: 1, cap: 80, status: 'safe', icon: 'sugar_cane', category: 'Bahan Kering' },
+  { id: '6', name: 'Daging Dada Ayam', qty: '2.5 kg', numQty: 2.5, unit: 'kg', min: '1 kg', minNum: 1, cap: 70, status: 'safe', icon: 'meat_chicken', category: 'Bahan Basah' },
+  { id: '7', name: 'Wortel & Kentang', qty: '1.8 kg', numQty: 1.8, unit: 'kg', min: '1 kg', minNum: 1, cap: 60, status: 'safe', icon: 'carrot_veg', category: 'Bahan Basah' },
+  { id: '8', name: 'Mika Plastik Kue', qty: '80 Pcs', numQty: 80, unit: 'Pcs', min: '30 Pcs', minNum: 30, cap: 85, status: 'safe', icon: 'package_box', category: 'Operasional' },
 ];
 
 const DEFAULT_MARKET_ITEMS = [
@@ -272,64 +445,99 @@ const DEFAULT_MARKET_ITEMS = [
 const DEFAULT_DEBTS = [
   {
     id: 'd1',
-    canteenName: 'Kantin Fakultas Teknik',
-    pic: 'Pak Joko Sutrisno',
-    phone: '081298765432',
-    amount: 45000,
+    canteenId: 'c2',
+    canteenName: 'Kantin Gedung Utama',
+    pic: 'Bu Siti Khodijah',
+    phone: '081345678901',
+    amount: 35000,
     dueDate: 'Kemarin • Sesi Sore',
-    items: '25 Risoles Rogout & 10 Pastel',
+    items: '22 Pastel Sayur & 10 Risoles',
     daysLate: 1,
+    status: 'unpaid',
   },
   {
     id: 'd2',
-    canteenName: 'Kantin SMP Negeri 1',
-    pic: 'Bu Siti Khodijah',
-    phone: '081322334455',
-    amount: 60000,
-    dueDate: '3 Hari Lalu',
-    items: '30 Dadar Gulung & 30 Lemper',
-    daysLate: 3,
-  },
-  {
-    id: 'd3',
-    canteenName: 'Koperasi Mahasiswa',
-    pic: 'Mas Arif Hidayat',
-    phone: '085711223344',
-    amount: 25000,
+    canteenId: 'c3',
+    canteenName: 'Warung Kopi Kampus',
+    pic: 'Bang Hendra',
+    phone: '085712345678',
+    amount: 15000,
     dueDate: 'Hari Ini • 16:00 WIB',
-    items: '20 Risoles Rogout Mayo',
+    items: '18 Dadar Gulung Pandan',
     daysLate: 0,
+    status: 'unpaid',
   },
 ];
 
+const DEFAULT_DRAWER_CHECK = {
+  systemBalance: 888000,
+  physicalAmount: 888000,
+  diff: 0,
+  status: 'matched',
+  checkedAt: 'Hari ini • 16:15',
+};
+
+const normalizeConsignmentSession = (session, partnerId) => {
+  if (!session) return null;
+  if (Array.isArray(session.items) && session.items.length > 0) {
+    const initialQty = session.items.reduce((s, it) => s + (Number(it.initialQty) || 0), 0);
+    const returnQty = session.items.reduce((s, it) => s + (Number(it.returnQty) || 0), 0);
+    const soldQty = session.items.reduce((s, it) => s + Math.max(0, (Number(it.initialQty) || 0) - (Number(it.returnQty) || 0)), 0);
+    const totalDue = session.items.reduce((s, it) => {
+      const sold = Math.max(0, (Number(it.initialQty) || 0) - (Number(it.returnQty) || 0));
+      return s + Math.round(sold * (Number(it.unitNetPrice) || 0));
+    }, 0);
+    return { ...session, partnerId: session.partnerId || partnerId, initialQty, returnQty, soldQty, totalDue };
+  }
+  const init = Number(session.initialQty) || 0;
+  const ret = Number(session.returnQty) || 0;
+  const sold = Math.max(0, init - ret);
+  const price = Number(session.unitPrice) || 1000;
+  return {
+    ...session,
+    partnerId: session.partnerId || partnerId,
+    mode: session.mode || 'afternoon',
+    status: session.isPaid ? 'settled' : 'active',
+    dateISO: session.dateISO || daysAgoISO(0, 6, 30),
+    items: [
+      {
+        productId: 'p1',
+        name: session.itemName || 'Risoles Rogout Ayam',
+        icon: session.itemType || 'risoles_rogout',
+        unitNetPrice: price,
+        initialQty: init,
+        returnQty: ret,
+        soldQty: sold,
+        subtotal: Math.round(sold * price),
+      },
+    ],
+    initialQty: init,
+    returnQty: ret,
+    soldQty: sold,
+    totalDue: Math.round(sold * price),
+  };
+};
+
 export const initStorage = async () => {
   try {
-    const profile = await AsyncStorage.getItem(KEYS.USER_PROFILE);
-    if (!profile) await AsyncStorage.setItem(KEYS.USER_PROFILE, JSON.stringify(DEFAULT_PROFILE));
-
-    const products = await AsyncStorage.getItem(KEYS.PRODUCTS);
-    if (!products) await AsyncStorage.setItem(KEYS.PRODUCTS, JSON.stringify(DEFAULT_PRODUCTS));
-
-    const recipe = await AsyncStorage.getItem(KEYS.RECIPES);
-    if (!recipe) await AsyncStorage.setItem(KEYS.RECIPES, JSON.stringify([DEFAULT_RECIPE]));
-
-    const cashflow = await AsyncStorage.getItem(KEYS.CASHFLOW);
-    if (!cashflow) await AsyncStorage.setItem(KEYS.CASHFLOW, JSON.stringify(DEFAULT_CASHFLOW));
-
-    const canteens = await AsyncStorage.getItem(KEYS.CANTEENS);
-    if (!canteens) await AsyncStorage.setItem(KEYS.CANTEENS, JSON.stringify(DEFAULT_CANTEENS));
-
-    const consignment = await AsyncStorage.getItem(KEYS.CONSIGNMENT);
-    if (!consignment) await AsyncStorage.setItem(KEYS.CONSIGNMENT, JSON.stringify(DEFAULT_CONSIGNMENT));
-
-    const stock = await AsyncStorage.getItem(KEYS.STOCK_ITEMS);
-    if (!stock) await AsyncStorage.setItem(KEYS.STOCK_ITEMS, JSON.stringify(DEFAULT_STOCK_ITEMS));
-
-    const market = await AsyncStorage.getItem(KEYS.MARKET_ITEMS);
-    if (!market) await AsyncStorage.setItem(KEYS.MARKET_ITEMS, JSON.stringify(DEFAULT_MARKET_ITEMS));
-
-    const debts = await AsyncStorage.getItem(KEYS.DEBTS);
-    if (!debts) await AsyncStorage.setItem(KEYS.DEBTS, JSON.stringify(DEFAULT_DEBTS));
+    const pairs = [
+      [KEYS.USER_PROFILE, DEFAULT_PROFILE],
+      [KEYS.PRODUCTS, DEFAULT_PRODUCTS],
+      [KEYS.RECIPES, [DEFAULT_RECIPE]],
+      [KEYS.CASHFLOW, DEFAULT_CASHFLOW],
+      [KEYS.CANTEENS, DEFAULT_CANTEENS],
+      [KEYS.CONSIGNMENT, DEFAULT_CONSIGNMENT],
+      [KEYS.STOCK_ITEMS, DEFAULT_STOCK_ITEMS],
+      [KEYS.MARKET_ITEMS, DEFAULT_MARKET_ITEMS],
+      [KEYS.DEBTS, DEFAULT_DEBTS],
+      [KEYS.DRAWER_CHECK, DEFAULT_DRAWER_CHECK],
+    ];
+    for (const [key, fallback] of pairs) {
+      const existing = await AsyncStorage.getItem(key);
+      if (!existing) {
+        await AsyncStorage.setItem(key, JSON.stringify(fallback));
+      }
+    }
   } catch (err) {
     console.error('Storage Init Error:', err);
   }
@@ -337,11 +545,10 @@ export const initStorage = async () => {
 
 export const seedInitialData = initStorage;
 
-
 export const getProfile = async () => {
   try {
     const data = await AsyncStorage.getItem(KEYS.USER_PROFILE);
-    return data ? JSON.parse(data) : DEFAULT_PROFILE;
+    return data ? { ...DEFAULT_PROFILE, ...JSON.parse(data) } : DEFAULT_PROFILE;
   } catch {
     return DEFAULT_PROFILE;
   }
@@ -353,8 +560,7 @@ export const saveProfile = async (newProfile) => {
     const merged = { ...current, ...newProfile };
     await AsyncStorage.setItem(KEYS.USER_PROFILE, JSON.stringify(merged));
     return merged;
-  } catch (err) {
-    console.error('Save Profile Error:', err);
+  } catch {
     return DEFAULT_PROFILE;
   }
 };
@@ -368,6 +574,15 @@ export const getCanteens = async () => {
   }
 };
 
+export const saveCanteens = async (list) => {
+  try {
+    await AsyncStorage.setItem(KEYS.CANTEENS, JSON.stringify(list));
+    return list;
+  } catch {
+    return list;
+  }
+};
+
 export const addCanteen = async (canteen) => {
   try {
     const list = await getCanteens();
@@ -376,19 +591,31 @@ export const addCanteen = async (canteen) => {
       {
         id: 'c_' + Date.now(),
         debt: 0,
-        address: 'Mitra Kantin Baru',
+        address: 'Area Kantin Mitra',
         dropSchedule: '06:30 Pagi',
-        fee: 400,
+        fee: 300,
         avgSold: '25 pcs / hari',
         favoriteMenu: 'Risoles Rogout Ayam',
-        absorption: 88,
+        absorption: 86,
         ...canteen,
       },
     ];
     await AsyncStorage.setItem(KEYS.CANTEENS, JSON.stringify(updated));
     return updated;
-  } catch (err) {
-    console.error('Add Canteen Error:', err);
+  } catch {
+    return DEFAULT_CANTEENS;
+  }
+};
+
+export const updateCanteenDebt = async (canteenId, deltaAmount) => {
+  try {
+    const list = await getCanteens();
+    const updated = list.map((c) =>
+      c.id === canteenId ? { ...c, debt: Math.max(0, Math.round((Number(c.debt) || 0) + deltaAmount)) } : c
+    );
+    await AsyncStorage.setItem(KEYS.CANTEENS, JSON.stringify(updated));
+    return updated;
+  } catch {
     return DEFAULT_CANTEENS;
   }
 };
@@ -396,63 +623,94 @@ export const addCanteen = async (canteen) => {
 export const getCashflow = async () => {
   try {
     const data = await AsyncStorage.getItem(KEYS.CASHFLOW);
-    return data ? JSON.parse(data) : DEFAULT_CASHFLOW;
+    const parsed = data ? JSON.parse(data) : DEFAULT_CASHFLOW;
+    const activities = (parsed.activities || []).map((act) => ({
+      ...act,
+      dateISO: act.dateISO || daysAgoISO(0, 9, 0),
+      source:
+        act.source ||
+        (act.type === 'expense'
+          ? 'market_shopping'
+          : (act.tag || '').toLowerCase().includes('kasir')
+          ? 'pos'
+          : 'consignment'),
+    }));
+    return { ...DEFAULT_CASHFLOW, ...parsed, activities };
   } catch {
     return DEFAULT_CASHFLOW;
   }
 };
 
-export const addIncomeTransaction = async (title, subtitle, amount, tag = 'Setoran Kantin') => {
+export const addIncomeTransaction = async (
+  title,
+  subtitle,
+  amount,
+  tag = 'Setoran Kantin',
+  source = 'consignment'
+) => {
   try {
     const cash = await getCashflow();
     const val = Math.round(Number(amount) || 0);
+    const now = new Date();
     const newActivity = {
       id: 'inc_' + Date.now(),
       title: title || 'Pemasukan Usaha',
       subtitle: subtitle || tag,
       amount: val,
       type: 'income',
+      source,
       tag,
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      dateISO: now.toISOString(),
     };
+    const updatedTrend = (cash.weeklyTrend || DEFAULT_CASHFLOW.weeklyTrend).map((item, idx, arr) =>
+      idx === arr.length - 1 ? { ...item, amount: Math.round((Number(item.amount) || 0) + val) } : item
+    );
     const updated = {
       ...cash,
-      walletBalance: Math.round(cash.walletBalance + val),
-      totalIncomeToday: Math.round(cash.totalIncomeToday + val),
-      activities: [newActivity, ...(cash.activities || []).slice(0, 14)],
+      walletBalance: Math.round((Number(cash.walletBalance) || 0) + val),
+      totalIncomeToday: Math.round((Number(cash.totalIncomeToday) || 0) + val),
+      weeklyTrend: updatedTrend,
+      activities: [newActivity, ...(cash.activities || []).slice(0, 49)],
     };
     await AsyncStorage.setItem(KEYS.CASHFLOW, JSON.stringify(updated));
     return updated;
-  } catch (err) {
-    console.error('Add Income Error:', err);
+  } catch {
+    return DEFAULT_CASHFLOW;
   }
 };
 
-export const addExpenseTransaction = async (title, amount, tag = 'Operasional') => {
+export const addExpenseTransaction = async (
+  title,
+  amount,
+  tag = 'Belanja Subuh',
+  source = 'market_shopping'
+) => {
   try {
     const cash = await getCashflow();
     const cost = Math.round(Number(amount) || 0);
-    const newBalance = Math.max(0, Math.round(cash.walletBalance - cost));
-    const newExpense = Math.round(cash.totalExpenseToday + cost);
+    const now = new Date();
     const newActivity = {
       id: 'exp_' + Date.now(),
       title: title || 'Pengeluaran Dapur',
       subtitle: tag,
       amount: cost,
       type: 'expense',
-      tag: tag,
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      source,
+      tag,
+      time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      dateISO: now.toISOString(),
     };
     const updated = {
       ...cash,
-      walletBalance: newBalance,
-      totalExpenseToday: newExpense,
-      activities: [newActivity, ...(cash.activities || []).slice(0, 14)],
+      walletBalance: Math.max(0, Math.round((Number(cash.walletBalance) || 0) - cost)),
+      totalExpenseToday: Math.round((Number(cash.totalExpenseToday) || 0) + cost),
+      activities: [newActivity, ...(cash.activities || []).slice(0, 49)],
     };
     await AsyncStorage.setItem(KEYS.CASHFLOW, JSON.stringify(updated));
     return updated;
-  } catch (err) {
-    console.error('Add Expense Error:', err);
+  } catch {
+    return DEFAULT_CASHFLOW;
   }
 };
 
@@ -477,8 +735,35 @@ export const addProduct = async (prod) => {
     }
     await AsyncStorage.setItem(KEYS.PRODUCTS, JSON.stringify(updated));
     return updated;
-  } catch (err) {
-    console.error('Add Product Error:', err);
+  } catch {
+    return DEFAULT_PRODUCTS;
+  }
+};
+
+export const deleteProduct = async (productId) => {
+  try {
+    const list = await getProducts();
+    const updated = list.filter((p) => p.id !== productId);
+    await AsyncStorage.setItem(KEYS.PRODUCTS, JSON.stringify(updated));
+    return updated;
+  } catch {
+    return DEFAULT_PRODUCTS;
+  }
+};
+
+export const decrementProductsStock = async (cartItems) => {
+  try {
+    const list = await getProducts();
+    const qtyMap = {};
+    for (const item of cartItems || []) {
+      qtyMap[item.id] = (qtyMap[item.id] || 0) + (Number(item.qty) || 0);
+    }
+    const updated = list.map((p) =>
+      qtyMap[p.id] ? { ...p, stock: Math.max(0, (Number(p.stock) || 0) - qtyMap[p.id]) } : p
+    );
+    await AsyncStorage.setItem(KEYS.PRODUCTS, JSON.stringify(updated));
+    return updated;
+  } catch {
     return DEFAULT_PRODUCTS;
   }
 };
@@ -495,7 +780,12 @@ export const getRecipe = async () => {
 export const getConsignment = async () => {
   try {
     const data = await AsyncStorage.getItem(KEYS.CONSIGNMENT);
-    return data ? JSON.parse(data) : DEFAULT_CONSIGNMENT;
+    const raw = data ? JSON.parse(data) : DEFAULT_CONSIGNMENT;
+    const normalized = {};
+    for (const [key, val] of Object.entries(raw || {})) {
+      normalized[key] = normalizeConsignmentSession(val, key);
+    }
+    return normalized;
   } catch {
     return DEFAULT_CONSIGNMENT;
   }
@@ -503,25 +793,32 @@ export const getConsignment = async () => {
 
 export const saveConsignment = async (sessionMap) => {
   try {
-    await AsyncStorage.setItem(KEYS.CONSIGNMENT, JSON.stringify(sessionMap));
-    return sessionMap;
-  } catch (err) {
-    console.error('Save Consignment Error:', err);
+    const normalized = {};
+    for (const [key, val] of Object.entries(sessionMap || {})) {
+      normalized[key] = normalizeConsignmentSession(val, key);
+    }
+    await AsyncStorage.setItem(KEYS.CONSIGNMENT, JSON.stringify(normalized));
+    return normalized;
+  } catch {
     return sessionMap;
   }
 };
 
-export const addPosTransaction = async (totalAmount, itemsCount) => {
+export const addPosTransaction = async (totalAmount, itemsCount, cartItems = []) => {
   try {
     const val = Math.round(Number(totalAmount) || 0);
+    if (cartItems.length > 0) {
+      await decrementProductsStock(cartItems);
+    }
     return await addIncomeTransaction(
-      'Penjualan Kasir Eceran',
-      `${itemsCount} pcs jajanan terjual langsung`,
+      'Penjualan Kasir Lapak',
+      `${itemsCount} kue terjual langsung`,
       val,
-      'Kasir Langsung'
+      'Kasir Lapak',
+      'pos'
     );
-  } catch (err) {
-    console.error('Add POS Transaction Error:', err);
+  } catch {
+    return DEFAULT_CASHFLOW;
   }
 };
 
@@ -579,9 +876,94 @@ export const saveDebts = async (debts) => {
   }
 };
 
+export const addDebtRecord = async (record) => {
+  try {
+    const list = await getDebts();
+    const newRecord = {
+      id: 'd_' + Date.now(),
+      daysLate: 0,
+      status: 'unpaid',
+      dueDate: 'Hari Ini • Sesi Sore',
+      ...record,
+    };
+    const updated = [newRecord, ...list];
+    await AsyncStorage.setItem(KEYS.DEBTS, JSON.stringify(updated));
+    if (record.canteenId && record.amount) {
+      await updateCanteenDebt(record.canteenId, Math.round(Number(record.amount) || 0));
+    }
+    return updated;
+  } catch {
+    return DEFAULT_DEBTS;
+  }
+};
+
+export const settleDebtRecord = async (debtId) => {
+  try {
+    const list = await getDebts();
+    const target = list.find((d) => d.id === debtId);
+    const updated = list.filter((d) => d.id !== debtId);
+    await AsyncStorage.setItem(KEYS.DEBTS, JSON.stringify(updated));
+    if (target) {
+      await addIncomeTransaction(
+        target.canteenName,
+        `Pelunasan piutang (${target.items})`,
+        target.amount,
+        'Pelunasan Piutang',
+        'debt_payment'
+      );
+      if (target.canteenId) {
+        await updateCanteenDebt(target.canteenId, -Math.round(Number(target.amount) || 0));
+      }
+    }
+    return updated;
+  } catch {
+    return DEFAULT_DEBTS;
+  }
+};
+
+export const getDrawerCheck = async () => {
+  try {
+    const data = await AsyncStorage.getItem(KEYS.DRAWER_CHECK);
+    return data ? JSON.parse(data) : DEFAULT_DRAWER_CHECK;
+  } catch {
+    return DEFAULT_DRAWER_CHECK;
+  }
+};
+
+export const saveDrawerCheck = async (systemBalance, physicalAmount) => {
+  try {
+    const sys = Math.round(Number(systemBalance) || 0);
+    const phys = Math.round(Number(physicalAmount) || 0);
+    const diff = phys - sys;
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const record = {
+      systemBalance: sys,
+      physicalAmount: phys,
+      diff,
+      status: diff === 0 ? 'matched' : diff > 0 ? 'surplus' : 'shortage',
+      checkedAt: `Hari ini • ${timeStr}`,
+    };
+    await AsyncStorage.setItem(KEYS.DRAWER_CHECK, JSON.stringify(record));
+    return record;
+  } catch {
+    return DEFAULT_DRAWER_CHECK;
+  }
+};
+
+export const resetAllData = async () => {
+  try {
+    await AsyncStorage.multiRemove(Object.values(KEYS));
+    await initStorage();
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 export const exportBackupJSON = async () => {
   try {
-    const [profile, canteens, products, recipe, cashflow, consignment, stock, market, debts] =
+    const [profile, canteens, products, recipe, cashflow, consignment, stock, market, debts, drawerCheck] =
       await Promise.all([
         getProfile(),
         getCanteens(),
@@ -592,11 +974,12 @@ export const exportBackupJSON = async () => {
         getStockItems(),
         getMarketItems(),
         getDebts(),
+        getDrawerCheck(),
       ]);
 
     const backupData = {
       appName: 'KantinBite',
-      version: '1.0.0',
+      version: '2.0.0',
       exportDate: new Date().toISOString(),
       profile,
       canteens,
@@ -607,6 +990,7 @@ export const exportBackupJSON = async () => {
       stock,
       market,
       debts,
+      drawerCheck,
     };
     return JSON.stringify(backupData, null, 2);
   } catch (err) {
@@ -619,7 +1003,7 @@ export const restoreBackupJSON = async (jsonString) => {
   try {
     const data = JSON.parse(jsonString);
     if (!data.profile && data.appName !== 'KantinBite') {
-      throw new Error('Format cadangan data tidak valid.');
+      throw new Error('Format salinan data tidak sesuai.');
     }
     if (data.profile) await AsyncStorage.setItem(KEYS.USER_PROFILE, JSON.stringify(data.profile));
     if (data.canteens) await AsyncStorage.setItem(KEYS.CANTEENS, JSON.stringify(data.canteens));
@@ -630,6 +1014,7 @@ export const restoreBackupJSON = async (jsonString) => {
     if (data.stock) await AsyncStorage.setItem(KEYS.STOCK_ITEMS, JSON.stringify(data.stock));
     if (data.market) await AsyncStorage.setItem(KEYS.MARKET_ITEMS, JSON.stringify(data.market));
     if (data.debts) await AsyncStorage.setItem(KEYS.DEBTS, JSON.stringify(data.debts));
+    if (data.drawerCheck) await AsyncStorage.setItem(KEYS.DRAWER_CHECK, JSON.stringify(data.drawerCheck));
     return true;
   } catch (err) {
     console.error('Restore Backup Error:', err);

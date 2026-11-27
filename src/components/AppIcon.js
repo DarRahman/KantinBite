@@ -1,0 +1,295 @@
+import React from 'react';
+import Svg, { Path, Circle, Rect, Line, Polyline } from 'react-native-svg';
+import { COLORS } from '../theme/tokens';
+
+/**
+ * AppIcon — Ikon Vektor Garis Minimalis Seragam (strokeWidth: 1.85, ujung membulat)
+ * Tanpa ketergantungan font ikon eksternal, tajam di seluruh kepadatan layar Android.
+ */
+export const AppIcon = ({
+  name = 'home',
+  size = 20,
+  color = COLORS.inkPrimary,
+  strokeWidth = 1.85,
+  filled = false,
+}) => {
+  const common = {
+    stroke: color,
+    strokeWidth,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    fill: 'none',
+  };
+
+  const renderPaths = () => {
+    switch (name) {
+      case 'home':
+        return (
+          <>
+            <Path
+              d="M3 10.5L12 3l9 7.5V20a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 20v-9.5Z"
+              {...common}
+              fill={filled ? color : 'none'}
+              fillOpacity={filled ? 0.14 : 0}
+            />
+            <Path d="M9.5 21.5v-6.5h5v6.5" {...common} />
+          </>
+        );
+      case 'store':
+        return (
+          <>
+            <Path d="M3.5 9.5L5 4.5h14l1.5 5" {...common} />
+            <Path
+              d="M3.5 9.5a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 2-0.5"
+              {...common}
+            />
+            <Path
+              d="M5 12v8a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 20v-8"
+              {...common}
+              fill={filled ? color : 'none'}
+              fillOpacity={filled ? 0.12 : 0}
+            />
+            <Path d="M9.5 21.5v-5.5h5v5.5" {...common} />
+          </>
+        );
+      case 'cashier':
+        return (
+          <>
+            <Rect
+              x="3.5"
+              y="6"
+              width="17"
+              height="13.5"
+              rx="2.5"
+              {...common}
+              fill={filled ? color : 'none'}
+              fillOpacity={filled ? 0.14 : 0}
+            />
+            <Line x1="3.5" y1="11" x2="20.5" y2="11" {...common} />
+            <Line x1="7.5" y1="15.2" x2="10.5" y2="15.2" {...common} />
+            <Path d="M8 6V4.5A1.5 1.5 0 0 1 9.5 3h5A1.5 1.5 0 0 1 16 4.5V6" {...common} />
+          </>
+        );
+      case 'recipe':
+        return (
+          <>
+            <Path
+              d="M6 3.5h9.5L19.5 7.5V20a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 20V5A1.5 1.5 0 0 1 6 3.5Z"
+              {...common}
+              fill={filled ? color : 'none'}
+              fillOpacity={filled ? 0.12 : 0}
+            />
+            <Polyline points="15 3.5 15 8 19.5 8" {...common} />
+            <Line x1="8" y1="12" x2="15.5" y2="12" {...common} />
+            <Line x1="8" y1="16" x2="13.5" y2="16" {...common} />
+          </>
+        );
+      case 'shop':
+        return (
+          <>
+            <Circle
+              cx="12"
+              cy="8"
+              r="3.8"
+              {...common}
+              fill={filled ? color : 'none'}
+              fillOpacity={filled ? 0.14 : 0}
+            />
+            <Path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" {...common} />
+          </>
+        );
+      case 'search':
+        return (
+          <>
+            <Circle cx="11" cy="11" r="6.8" {...common} />
+            <Line x1="16.2" y1="16.2" x2="20.5" y2="20.5" {...common} />
+          </>
+        );
+      case 'eye':
+        return (
+          <>
+            <Path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z" {...common} />
+            <Circle cx="12" cy="12" r="2.6" {...common} />
+          </>
+        );
+      case 'eye-off':
+        return (
+          <>
+            <Path d="M9.9 5.8A9.8 9.8 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16.8 16.8 0 0 1-3.1 4" {...common} />
+            <Path d="M6.4 7.7C4 9.4 2.5 12 2.5 12s3.5 6.5 9.5 6.5c1.5 0 2.8-.3 4-.9" {...common} />
+            <Line x1="3.5" y1="3.5" x2="20.5" y2="20.5" {...common} />
+          </>
+        );
+      case 'wallet':
+        return (
+          <>
+            <Rect x="3" y="5.5" width="18" height="13.5" rx="2.5" {...common} />
+            <Path d="M15.5 10.5H21v3.5h-5.5a1.75 1.75 0 0 1 0-3.5Z" {...common} />
+          </>
+        );
+      case 'arrow-up-right':
+        return (
+          <>
+            <Line x1="7" y1="17" x2="17" y2="7" {...common} />
+            <Polyline points="9 7 17 7 17 15" {...common} />
+          </>
+        );
+      case 'arrow-down-left':
+        return (
+          <>
+            <Line x1="17" y1="7" x2="7" y2="17" {...common} />
+            <Polyline points="15 17 7 17 7 9" {...common} />
+          </>
+        );
+      case 'check-circle':
+        return (
+          <>
+            <Circle cx="12" cy="12" r="9" {...common} />
+            <Polyline points="8.5 12.2 11 14.7 15.8 9.5" {...common} />
+          </>
+        );
+      case 'check':
+        return <Polyline points="5 12.5 10 17.5 19.5 7.5" {...common} />;
+      case 'plus':
+        return (
+          <>
+            <Line x1="12" y1="5" x2="12" y2="19" {...common} />
+            <Line x1="5" y1="12" x2="19" y2="12" {...common} />
+          </>
+        );
+      case 'minus':
+        return <Line x1="5.5" y1="12" x2="18.5" y2="12" {...common} />;
+      case 'chevron-right':
+        return <Polyline points="9.5 6 15.5 12 9.5 18" {...common} />;
+      case 'chevron-left':
+        return <Polyline points="14.5 6 8.5 12 14.5 18" {...common} />;
+      case 'package':
+        return (
+          <>
+            <Path d="M12 3L4 7.5v9L12 21l8-4.5v-9L12 3Z" {...common} />
+            <Polyline points="4 7.5 12 12 20 7.5" {...common} />
+            <Line x1="12" y1="12" x2="12" y2="21" {...common} />
+          </>
+        );
+      case 'shopping-basket':
+        return (
+          <>
+            <Path d="M4 10h16l-1.5 9a2 2 0 0 1-2 1.5h-9a2 2 0 0 1-2-1.5L4 10Z" {...common} />
+            <Line x1="9" y1="10" x2="11" y2="4.5" {...common} />
+            <Line x1="15" y1="10" x2="13" y2="4.5" {...common} />
+            <Line x1="9.5" y1="14" x2="9.5" y2="17" {...common} />
+            <Line x1="14.5" y1="14" x2="14.5" y2="17" {...common} />
+          </>
+        );
+      case 'users':
+        return (
+          <>
+            <Circle cx="9" cy="8.5" r="3.2" {...common} />
+            <Path d="M3 19.5a6 6 0 0 1 12 0" {...common} />
+            <Circle cx="16.5" cy="9.2" r="2.4" {...common} />
+            <Path d="M16.5 14.5a4.5 4.5 0 0 1 4.5 4.5" {...common} />
+          </>
+        );
+      case 'file-text':
+        return (
+          <>
+            <Rect x="4.5" y="3.5" width="15" height="17" rx="2" {...common} />
+            <Line x1="8.5" y1="9" x2="15.5" y2="9" {...common} />
+            <Line x1="8.5" y1="13" x2="15.5" y2="13" {...common} />
+            <Line x1="8.5" y1="16.5" x2="12.5" y2="16.5" {...common} />
+          </>
+        );
+      case 'bar-chart':
+        return (
+          <>
+            <Line x1="4" y1="20" x2="20" y2="20" {...common} />
+            <Rect x="5.5" y="12.5" width="3" height="7.5" rx="1" {...common} />
+            <Rect x="10.5" y="8" width="3" height="12" rx="1" {...common} />
+            <Rect x="15.5" y="4.5" width="3" height="15.5" rx="1" {...common} />
+          </>
+        );
+      case 'lock':
+        return (
+          <>
+            <Rect x="5" y="10.5" width="14" height="10" rx="2.5" {...common} />
+            <Path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" {...common} />
+          </>
+        );
+      case 'delete':
+        return (
+          <>
+            <Path d="M20.5 6H9.2L3.5 12l5.7 6h11.3a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 20.5 6Z" {...common} />
+            <Line x1="12" y1="9.5" x2="17" y2="14.5" {...common} />
+            <Line x1="17" y1="9.5" x2="12" y2="14.5" {...common} />
+          </>
+        );
+      case 'x':
+        return (
+          <>
+            <Line x1="6" y1="6" x2="18" y2="18" {...common} />
+            <Line x1="18" y1="6" x2="6" y2="18" {...common} />
+          </>
+        );
+      case 'alert-circle':
+        return (
+          <>
+            <Circle cx="12" cy="12" r="9" {...common} />
+            <Line x1="12" y1="8" x2="12" y2="12.5" {...common} />
+            <Circle cx="12" cy="16" r="0.8" fill={color} stroke="none" />
+          </>
+        );
+      case 'trending-up':
+        return (
+          <>
+            <Polyline points="3.5 16.5 9.5 10.5 13.5 14.5 20.5 7.5" {...common} />
+            <Polyline points="15.5 7.5 20.5 7.5 20.5 12.5" {...common} />
+          </>
+        );
+      case 'message-circle':
+        return (
+          <Path
+            d="M20 11.5a8 8 0 0 1-11.9 7L4 20l1.5-3.9A8 8 0 1 1 20 11.5Z"
+            {...common}
+          />
+        );
+      case 'share':
+        return (
+          <>
+            <Path d="M4 13.5v5a1.5 1.5 0 0 0 1.5 1.5h13a1.5 1.5 0 0 0 1.5-1.5v-5" {...common} />
+            <Polyline points="8 8.5 12 4.5 16 8.5" {...common} />
+            <Line x1="12" y1="4.5" x2="12" y2="15" {...common} />
+          </>
+        );
+      case 'copy':
+        return (
+          <>
+            <Rect x="9" y="9" width="11" height="11" rx="2" {...common} />
+            <Path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5" {...common} />
+          </>
+        );
+      case 'camera':
+        return (
+          <>
+            <Path d="M4 8.5A2 2 0 0 1 6 6.5h2l1.5-2h5l1.5 2h2a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8.5Z" {...common} />
+            <Circle cx="12" cy="13" r="3" {...common} />
+          </>
+        );
+      case 'trash':
+        return (
+          <>
+            <Line x1="4.5" y1="6.5" x2="19.5" y2="6.5" {...common} />
+            <Path d="M9.5 6.5V4.8a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1.7" {...common} />
+            <Path d="M6.5 6.5l1 12.5a1.5 1.5 0 0 0 1.5 1.5h6a1.5 1.5 0 0 0 1.5-1.5l1-12.5" {...common} />
+          </>
+        );
+      default:
+        return <Circle cx="12" cy="12" r="8" {...common} />;
+    }
+  };
+
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      {renderPaths()}
+    </Svg>
+  );
+};
