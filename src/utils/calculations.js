@@ -45,14 +45,17 @@ export const calculateConsignmentBatchTotals = (items = []) => {
   let totalRet = 0;
   let totalSold = 0;
   let totalDue = 0;
+  let totalMorningValue = 0;
   for (const it of items) {
     const init = Math.max(0, Number(it.initialQty) || 0);
     const ret = Math.min(init, Math.max(0, Number(it.returnQty) || 0));
     const sold = Math.max(0, init - ret);
+    const unitNet = Number(it.unitNetPrice) || 0;
     totalInit += init;
     totalRet += ret;
     totalSold += sold;
-    totalDue += Math.round(sold * (Number(it.unitNetPrice) || 0));
+    totalDue += Math.round(sold * unitNet);
+    totalMorningValue += Math.round(init * unitNet);
   }
-  return { totalInit, totalRet, totalSold, totalDue };
+  return { totalInit, totalRet, totalSold, totalDue, totalMorningValue };
 };

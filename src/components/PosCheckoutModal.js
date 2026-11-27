@@ -128,6 +128,7 @@ export const PosCheckoutModal = ({
                 style={styles.clearBtn}
                 accessibilityLabel="Kosongkan keranjang"
               >
+                <AppIcon name="trash" size={14} color={COLORS.accentDanger} />
                 <Text style={styles.clearBtnText}>Hapus</Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -329,15 +330,17 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   clearBtn: {
-    minHeight: 36,
+    minHeight: 38,
     paddingHorizontal: 12,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.tileRose,
+    backgroundColor: '#F3F3F5',
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 5,
   },
   clearBtnText: {
-    fontFamily: FONT.semiBold,
+    fontFamily: FONT.bold,
     fontSize: 12,
     lineHeight: 16,
     color: COLORS.accentDanger,

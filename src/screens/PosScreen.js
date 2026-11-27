@@ -147,6 +147,7 @@ export const PosScreen = ({ navigation }) => {
               accessibilityLabel="Kosongkan keranjang"
             >
               <View style={styles.resetPill}>
+                <AppIcon name="trash" size={14} color={COLORS.accentDanger} />
                 <Text style={styles.resetPillText}>Ulang</Text>
               </View>
             </ScalePressable>
@@ -285,14 +286,18 @@ const styles = StyleSheet.create({
   },
   resetPill: {
     minHeight: 40,
-    paddingHorizontal: 15,
+    paddingHorizontal: 13,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.tileRose,
+    backgroundColor: '#F3F3F5',
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 5,
   },
   resetPillText: {
-    fontFamily: FONT.semiBold,
+    fontFamily: FONT.bold,
     fontSize: 12,
     lineHeight: 16,
     color: COLORS.accentDanger,

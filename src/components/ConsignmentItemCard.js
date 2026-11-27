@@ -1,5 +1,11 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+} from 'react-native';
 import { COLORS, FONT, RADIUS, SHADOWS } from '../theme/tokens';
 import { formatRupiah } from '../utils/formatters';
 import { AppIcon } from './AppIcon';
@@ -7,8 +13,82 @@ import { SnackThumbnail } from './SnackThumbnail';
 import { ScalePressable } from './UiPrimitives';
 
 /**
+ * Stepper angka dengan tombol -1 / +1 dan input manual langsung lewat number-pad.
+ */
+const QtyStepperInput = ({
+  value,
+  max = 9999,
+  accentColor = COLORS.inkPrimary,
+  onChangeValue,
+  minusLabel,
+  plusLabel,
+  inputLabel,
+}) => {
+  const [draft, setDraft] = useState(String(value));
+
+  useEffect(() => {
+    setDraft(String(value));
+  }, [value]);
+
+  const handleTextChange = (raw) => {
+    const cleaned = raw.replace(/[^0-9]/g, '');
+    setDraft(cleaned);
+    if (cleaned === '') {
+      onChangeValue(0);
+      return;
+    }
+    const parsed = Math.min(max, Math.max(0, parseInt(cleaned, 10) || 0));
+    onChangeValue(parsed);
+  };
+
+  const handleBlur = () => {
+    const parsed = Math.min(max, Math.max(0, parseInt(draft, 10) || 0));
+    setDraft(String(parsed));
+    if (parsed !== value) {
+      onChangeValue(parsed);
+    }
+  };
+
+  return (
+    <View style={styles.stepperRow}>
+      <ScalePressable
+        scaleTo={0.9}
+        onPress={() => onChangeValue(Math.max(0, value - 1))}
+        accessibilityLabel={minusLabel}
+      >
+        <View style={styles.stepBtn}>
+          <AppIcon name="minus" size={15} color={COLORS.inkPrimary} />
+        </View>
+      </ScalePressable>
+
+      <TextInput
+        value={draft}
+        onChangeText={handleTextChange}
+        onBlur={handleBlur}
+        keyboardType="number-pad"
+        returnKeyType="done"
+        selectTextOnFocus
+        maxLength={4}
+        accessibilityLabel={inputLabel}
+        style={[styles.stepInput, { color: accentColor }]}
+      />
+
+      <ScalePressable
+        scaleTo={0.9}
+        onPress={() => onChangeValue(Math.min(max, value + 1))}
+        accessibilityLabel={plusLabel}
+      >
+        <View style={[styles.stepBtn, styles.stepBtnDark]}>
+          <AppIcon name="plus" size={15} color={COLORS.inkInverse} />
+        </View>
+      </ScalePressable>
+    </View>
+  );
+};
+
+/**
  * ConsignmentItemCard — Baris 1 jenis kue dalam sesi titipan multi-kue kantin.
- * Mendukung mode Antar Pagi (atur titip -5/+5) dan Rekap Sore (atur titip & retur -1/+1).
+ * Stepper -1/+1 + ketik manual langsung (number-pad) untuk Titip Pagi maupun Sisa Retur.
  */
 export const ConsignmentItemCard = ({
   item,
@@ -55,64 +135,33 @@ export const ConsignmentItemCard = ({
       <View style={styles.controlsRow}>
         <View style={styles.controlBox}>
           <Text style={styles.controlLabel}>Titip Pagi</Text>
-          <View style={styles.stepperRow}>
-            <ScalePressable
-              scaleTo={0.9}
-              onPress={() => onChangeInitial(Math.max(0, initQty - 5))}
-              accessibilityLabel={`Kurangi titip ${item.name}`}
-            >
-              <View style={styles.stepBtn}>
-                <AppIcon name="minus" size={15} color={COLORS.inkPrimary} />
-              </View>
-            </ScalePressable>
-            <Text style={styles.stepVal}>{initQty}</Text>
-            <ScalePressable
-              scaleTo={0.9}
-              onPress={() => onChangeInitial(initQty + 5)}
-              accessibilityLabel={`Tambah titip ${item.name}`}
-            >
-              <View style={[styles.stepBtn, styles.stepBtnDark]}>
-                <AppIcon name="plus" size={15} color={COLORS.inkInverse} />
-              </View>
-            </ScalePressable>
-          </View>
+          <QtyStepperInput
+            value={initQty}
+            max={9999}
+            accentColor={COLORS.inkPrimary}
+            onChangeValue={onChangeInitial}
+            minusLabel={`Kurangi titip ${item.name}`}
+            plusLabel={`Tambah titip ${item.name}`}
+            inputLabel={`Jumlah titip pagi ${item.name}`}
+          />
         </View>
 
         {mode === 'afternoon' ? (
           <View style={styles.controlBox}>
             <Text style={styles.controlLabel}>Sisa Retur</Text>
-            <View style={styles.stepperRow}>
-              <ScalePressable
-                scaleTo={0.9}
-                onPress={() => onChangeReturn(Math.max(0, retQty - 1))}
-                accessibilityLabel={`Kurangi retur ${item.name}`}
-              >
-                <View style={styles.stepBtn}>
-                  <AppIcon name="minus" size={15} color={COLORS.inkPrimary} />
-                </View>
-              </ScalePressable>
-              <Text
-                style={[
-                  styles.stepVal,
-                  retQty > 0 && { color: COLORS.accentDanger },
-                ]}
-              >
-                {retQty}
-              </Text>
-              <ScalePressable
-                scaleTo={0.9}
-                onPress={() => onChangeReturn(Math.min(initQty, retQty + 1))}
-                accessibilityLabel={`Tambah retur ${item.name}`}
-              >
-                <View style={[styles.stepBtn, styles.stepBtnDark]}>
-                  <AppIcon name="plus" size={15} color={COLORS.inkInverse} />
-                </View>
-              </ScalePressable>
-            </View>
+            <QtyStepperInput
+              value={retQty}
+              max={initQty}
+              accentColor={retQty > 0 ? COLORS.accentDanger : COLORS.inkPrimary}
+              onChangeValue={onChangeReturn}
+              minusLabel={`Kurangi retur ${item.name}`}
+              plusLabel={`Tambah retur ${item.name}`}
+              inputLabel={`Jumlah sisa retur ${item.name}`}
+            />
           </View>
         ) : (
           <View style={styles.estBox}>
-            <Text style={styles.controlLabel}>Perkiraan Setor</Text>
+            <Text style={styles.controlLabel}>Nilai Titipan</Text>
             <Text style={styles.estVal}>{formatRupiah(estMorning)}</Text>
           </View>
         )}
@@ -162,7 +211,7 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgCanvas,
+    backgroundColor: '#F3F3F5',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -199,7 +248,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     width: '100%',
-    paddingHorizontal: 2,
+    gap: 4,
   },
   stepBtn: {
     width: 36,
@@ -212,11 +261,18 @@ const styles = StyleSheet.create({
   stepBtnDark: {
     backgroundColor: COLORS.charcoal,
   },
-  stepVal: {
+  stepInput: {
+    flex: 1,
+    minWidth: 38,
+    minHeight: 36,
+    backgroundColor: COLORS.bgPure,
+    borderRadius: RADIUS.md,
+    textAlign: 'center',
     fontFamily: FONT.extraBold,
-    fontSize: 16,
-    lineHeight: 22,
-    color: COLORS.inkPrimary,
+    fontSize: 15,
+    lineHeight: 20,
+    paddingVertical: 4,
+    paddingHorizontal: 4,
     fontVariant: ['tabular-nums'],
   },
   estVal: {

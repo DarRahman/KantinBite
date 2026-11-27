@@ -5,30 +5,10 @@ import { PrimaryButton, ScalePressable } from './UiPrimitives';
 import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
 import { formatRupiah } from '../utils/formatters';
 
-const CYCLE_STEPS = ['Dapur', 'Antar', 'Rekap', 'Setor'];
-
 /**
- * Indikator progres siklus harian Titip Jual Kantin (Dapur -> Antar -> Rekap -> Setor).
- */
-export const ConsignmentCycleBar = ({ activeIndex = 1 }) => (
-  <View style={styles.cycleRow}>
-    {CYCLE_STEPS.map((step, idx) => {
-      const reached = idx <= activeIndex;
-      return (
-        <View key={step} style={styles.cycleItem}>
-          <View style={[styles.cycleBar, reached && styles.cycleBarActive]} />
-          <Text style={[styles.cycleLabel, reached && styles.cycleLabelActive]}>
-            {step}
-          </Text>
-        </View>
-      );
-    })}
-  </View>
-);
-
-/**
- * Kartu ringkasan setoran Titip Jual Kantin (Titip Pagi / Retur Sore / Terjual / Wajib Setor)
- * beserta pilihan penyelesaian Lunas Tunai atau Catat Piutang.
+ * Kartu ringkasan setoran Titip Jual Kantin.
+ * - Mode Antar Pagi: hanya menampilkan Total Titip Pagi & Perkiraan Nilai Titipan (tanpa retur lama).
+ * - Mode Rekap Sore: menampilkan Titip Pagi, Retur Sore, Terjual, Wajib Setor Bersih & Lunas/Piutang.
  */
 export const ConsignmentSummaryCard = ({
   mode,
@@ -38,42 +18,53 @@ export const ConsignmentSummaryCard = ({
   onChangeSettlement,
   onPressAction,
 }) => {
+  const isMorning = mode === 'morning';
+
   return (
     <View style={styles.summaryCard}>
-      <View style={styles.summaryStats}>
-        <View style={styles.statCol}>
-          <Text style={styles.statLabel}>Titip Pagi</Text>
-          <Text style={styles.statVal}>{totals.totalInit} pcs</Text>
+      {isMorning ? (
+        <View style={styles.morningTopRow}>
+          <Text style={styles.morningLabel}>Total Titip Pagi</Text>
+          <Text style={styles.morningQty}>{totals.totalInit} pcs</Text>
         </View>
-        <View style={styles.statCol}>
-          <Text style={styles.statLabel}>Retur Sore</Text>
-          <Text
-            style={[
-              styles.statVal,
-              totals.totalRet > 0 && { color: COLORS.accentDanger },
-            ]}
-          >
-            {totals.totalRet} pcs
-          </Text>
+      ) : (
+        <View style={styles.summaryStats}>
+          <View style={styles.statCol}>
+            <Text style={styles.statLabel}>Titip Pagi</Text>
+            <Text style={styles.statVal}>{totals.totalInit} pcs</Text>
+          </View>
+          <View style={styles.statCol}>
+            <Text style={styles.statLabel}>Retur Sore</Text>
+            <Text
+              style={[
+                styles.statVal,
+                totals.totalRet > 0 && { color: COLORS.accentDanger },
+              ]}
+            >
+              {totals.totalRet} pcs
+            </Text>
+          </View>
+          <View style={styles.statCol}>
+            <Text style={styles.statLabel}>Terjual</Text>
+            <Text style={[styles.statVal, { color: COLORS.accentEmerald }]}>
+              {totals.totalSold} pcs
+            </Text>
+          </View>
         </View>
-        <View style={styles.statCol}>
-          <Text style={styles.statLabel}>Terjual</Text>
-          <Text style={[styles.statVal, { color: COLORS.accentEmerald }]}>
-            {totals.totalSold} pcs
-          </Text>
-        </View>
-      </View>
+      )}
 
       <View style={styles.summaryDivider} />
 
       <View style={styles.dueRow}>
         <Text style={styles.dueLabel}>
-          {mode === 'morning' ? 'Perkiraan Setoran' : 'Wajib Setor Bersih'}
+          {isMorning ? 'Perkiraan Nilai Titipan' : 'Wajib Setor Bersih'}
         </Text>
-        <Text style={styles.dueVal}>{formatRupiah(totals.totalDue)}</Text>
+        <Text style={styles.dueVal}>
+          {formatRupiah(isMorning ? totals.totalMorningValue : totals.totalDue)}
+        </Text>
       </View>
 
-      {mode === 'afternoon' ? (
+      {!isMorning ? (
         <View style={styles.settleToggleRow}>
           <ScalePressable
             scaleTo={0.96}
@@ -148,13 +139,13 @@ export const ConsignmentSummaryCard = ({
 
       <PrimaryButton
         label={
-          mode === 'morning'
+          isMorning
             ? 'Simpan Titipan Pagi'
             : settlementChoice === 'paid'
             ? 'Terima Tunai & Buat Nota'
             : 'Catat Piutang & Buat Nota'
         }
-        icon={mode === 'morning' ? 'check' : 'arrow-right'}
+        icon={isMorning ? 'check' : 'arrow-right'}
         onPress={onPressAction}
         style={styles.actionBtn}
       />
@@ -169,6 +160,24 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.xl,
     padding: SPACING.base,
     ...SHADOWS.card,
+  },
+  morningTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  morningLabel: {
+    fontFamily: FONT.medium,
+    fontSize: 13,
+    lineHeight: 18,
+    color: COLORS.inkSecondary,
+  },
+  morningQty: {
+    fontFamily: FONT.bold,
+    fontSize: 15,
+    lineHeight: 20,
+    color: COLORS.inkPrimary,
+    fontVariant: ['tabular-nums'],
   },
   summaryStats: {
     flexDirection: 'row',
@@ -265,34 +274,5 @@ const styles = StyleSheet.create({
   },
   actionBtn: {
     minHeight: 54,
-  },
-  cycleRow: {
-    flexDirection: 'row',
-    gap: 8,
-    marginTop: 12,
-  },
-  cycleItem: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  cycleBar: {
-    width: '100%',
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: COLORS.borderStrong,
-    marginBottom: 5,
-  },
-  cycleBarActive: {
-    backgroundColor: COLORS.charcoal,
-  },
-  cycleLabel: {
-    fontFamily: FONT.medium,
-    fontSize: 12,
-    lineHeight: 15,
-    color: COLORS.inkMuted,
-  },
-  cycleLabelActive: {
-    fontFamily: FONT.bold,
-    color: COLORS.inkPrimary,
   },
 });

@@ -169,7 +169,7 @@ const DEFAULT_PRODUCTS = [
   },
   {
     id: 'p5',
-    name: 'Klepon Pandan',
+    name: 'Klepon',
     price: 1000,
     retailPrice: 1000,
     cost: 450,
@@ -232,7 +232,7 @@ const DEFAULT_CASHFLOW = {
     {
       id: 'act1',
       title: 'Kantin Fakultas Teknik',
-      subtitle: 'Setoran 25 Risoles & 12 Pastel',
+      subtitle: 'Setoran 25 Risol Ayam & 12 Pastel Sayur',
       amount: 120000,
       type: 'income',
       source: 'consignment',
@@ -410,15 +410,15 @@ const DEFAULT_CONSIGNMENT = {
         icon: 'dadar_gulung',
         unitNetPrice: 800,
         initialQty: 30,
-        returnQty: 5,
-        soldQty: 25,
-        subtotal: 20000,
+        returnQty: 0,
+        soldQty: 30,
+        subtotal: 24000,
       },
     ],
     initialQty: 30,
-    returnQty: 5,
-    soldQty: 25,
-    totalDue: 20000,
+    returnQty: 0,
+    soldQty: 30,
+    totalDue: 24000,
   },
 };
 
@@ -450,8 +450,8 @@ const DEFAULT_DEBTS = [
     pic: 'Bu Siti Khodijah',
     phone: '081345678901',
     amount: 35000,
-    dueDate: 'Kemarin • Sesi Sore',
-    items: '22 Pastel Sayur & 10 Risoles',
+    dueDate: 'Kemarin (Sesi Sore)',
+    items: '22 Pastel Sayur & 10 Risol Ayam',
     daysLate: 1,
     status: 'unpaid',
   },
@@ -462,8 +462,8 @@ const DEFAULT_DEBTS = [
     pic: 'Bang Hendra',
     phone: '085712345678',
     amount: 15000,
-    dueDate: 'Hari Ini • 16:00 WIB',
-    items: '18 Dadar Gulung Pandan',
+    dueDate: 'Hari Ini (16.00 WIB)',
+    items: '18 Dadar Gulung',
     daysLate: 0,
     status: 'unpaid',
   },
@@ -477,17 +477,48 @@ const DEFAULT_DRAWER_CHECK = {
   checkedAt: '16.15',
 };
 
+const LEGACY_SNACK_NAMES = {
+  'Risoles Rogout Ayam': 'Risol Ayam',
+  'Pastel Sayur Telur': 'Pastel Sayur',
+  'Dadar Gulung Pandan': 'Dadar Gulung',
+  'Lemper Ayam Ketan': 'Lemper Ayam',
+  'Klepon Gula Aren': 'Klepon',
+  'Klepon Pandan': 'Klepon',
+  'Donat Kentang Gula': 'Donat Kentang',
+};
+
+const normalizeSnackName = (name) => LEGACY_SNACK_NAMES[name] || name;
+
 const normalizeConsignmentSession = (session, partnerId) => {
   if (!session) return null;
   if (Array.isArray(session.items) && session.items.length > 0) {
-    const initialQty = session.items.reduce((s, it) => s + (Number(it.initialQty) || 0), 0);
-    const returnQty = session.items.reduce((s, it) => s + (Number(it.returnQty) || 0), 0);
-    const soldQty = session.items.reduce((s, it) => s + Math.max(0, (Number(it.initialQty) || 0) - (Number(it.returnQty) || 0)), 0);
-    const totalDue = session.items.reduce((s, it) => {
-      const sold = Math.max(0, (Number(it.initialQty) || 0) - (Number(it.returnQty) || 0));
-      return s + Math.round(sold * (Number(it.unitNetPrice) || 0));
-    }, 0);
-    return { ...session, partnerId: session.partnerId || partnerId, initialQty, returnQty, soldQty, totalDue };
+    const mappedItems = session.items.map((it) => {
+      const init = Math.max(0, Number(it.initialQty) || 0);
+      const ret = Math.min(init, Math.max(0, Number(it.returnQty) || 0));
+      const sold = Math.max(0, init - ret);
+      const unitNet = Number(it.unitNetPrice) || 0;
+      return {
+        ...it,
+        name: normalizeSnackName(it.name),
+        initialQty: init,
+        returnQty: ret,
+        soldQty: sold,
+        subtotal: Math.round(sold * unitNet),
+      };
+    });
+    const initialQty = mappedItems.reduce((s, it) => s + it.initialQty, 0);
+    const returnQty = mappedItems.reduce((s, it) => s + it.returnQty, 0);
+    const soldQty = mappedItems.reduce((s, it) => s + it.soldQty, 0);
+    const totalDue = mappedItems.reduce((s, it) => s + it.subtotal, 0);
+    return {
+      ...session,
+      partnerId: session.partnerId || partnerId,
+      items: mappedItems,
+      initialQty,
+      returnQty,
+      soldQty,
+      totalDue,
+    };
   }
   const init = Number(session.initialQty) || 0;
   const ret = Number(session.returnQty) || 0;
@@ -502,7 +533,7 @@ const normalizeConsignmentSession = (session, partnerId) => {
     items: [
       {
         productId: 'p1',
-        name: session.itemName || 'Risoles Rogout Ayam',
+        name: normalizeSnackName(session.itemName || 'Risol Ayam'),
         icon: session.itemType || 'risoles_rogout',
         unitNetPrice: price,
         initialQty: init,
@@ -595,7 +626,7 @@ export const addCanteen = async (canteen) => {
         dropSchedule: '06:30 Pagi',
         fee: 300,
         avgSold: '25 pcs / hari',
-        favoriteMenu: 'Risoles Rogout Ayam',
+        favoriteMenu: 'Risol Ayam',
         absorption: 86,
         ...canteen,
       },
@@ -714,23 +745,15 @@ export const addExpenseTransaction = async (
   }
 };
 
-const LEGACY_SNACK_NAMES = {
-  'Risoles Rogout Ayam': 'Risol Ayam',
-  'Pastel Sayur Telur': 'Pastel Sayur',
-  'Dadar Gulung Pandan': 'Dadar Gulung',
-  'Lemper Ayam Ketan': 'Lemper Ayam',
-  'Klepon Gula Aren': 'Klepon Pandan',
-  'Donat Kentang Gula': 'Donat Kentang',
-};
-
 export const getProducts = async () => {
   try {
     const data = await AsyncStorage.getItem(KEYS.PRODUCTS);
     if (!data) return DEFAULT_PRODUCTS;
     const parsed = JSON.parse(data);
-    return parsed.map((p) =>
-      LEGACY_SNACK_NAMES[p.name] ? { ...p, name: LEGACY_SNACK_NAMES[p.name] } : p
-    );
+    return parsed.map((p) => ({
+      ...p,
+      name: normalizeSnackName(p.name),
+    }));
   } catch {
     return DEFAULT_PRODUCTS;
   }

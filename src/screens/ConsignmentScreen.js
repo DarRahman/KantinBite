@@ -7,10 +7,7 @@ import { AppIcon } from '../components/AppIcon';
 import { ConsignmentAddSnackModal } from '../components/ConsignmentAddSnackModal';
 import { ConsignmentItemCard } from '../components/ConsignmentItemCard';
 import { ConsignmentPartnerBar } from '../components/ConsignmentPartnerBar';
-import {
-  ConsignmentCycleBar,
-  ConsignmentSummaryCard,
-} from '../components/ConsignmentSummaryCard';
+import { ConsignmentSummaryCard } from '../components/ConsignmentSummaryCard';
 import { ScalePressable, SegmentedTabs } from '../components/UiPrimitives';
 import {
   addDebtRecord,
@@ -27,8 +24,8 @@ import {
 } from '../utils/calculations';
 
 const MODE_OPTIONS = [
-  { value: 'morning', label: '06.00 Antar Pagi' },
-  { value: 'afternoon', label: '15.30 Rekap Sore' },
+  { value: 'morning', label: 'Antar Pagi' },
+  { value: 'afternoon', label: 'Rekap Sore' },
 ];
 
 const formatWaNumber = (raw = '') => {
@@ -168,10 +165,14 @@ export const ConsignmentScreen = ({ navigation, route }) => {
 
   const handleSaveMorning = async () => {
     if (!activeCanteen || !currentSession) return;
+    const cleanMorningItems = normalizeConsignmentItems(
+      (currentSession.items || []).map((it) => ({ ...it, returnQty: 0 }))
+    );
     const updatedMap = {
       ...sessionMap,
       [activeCanteen.id]: {
         ...currentSession,
+        items: cleanMorningItems,
         mode: 'morning',
         status: 'active',
         dateISO: new Date().toISOString(),
@@ -256,15 +257,13 @@ export const ConsignmentScreen = ({ navigation, route }) => {
     });
   };
 
-  const activeCycleIdx =
-    currentSession?.status === 'settled' ? 3 : mode === 'afternoon' ? 2 : 1;
-
   return (
     <View style={styles.root}>
       <StatusBar style="dark" backgroundColor={COLORS.bgCanvas} />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
           styles.scrollContent,
           {
@@ -300,9 +299,6 @@ export const ConsignmentScreen = ({ navigation, route }) => {
             setSavedBanner('');
           }}
         />
-
-        {/* Siklus Harian Minimalis */}
-        <ConsignmentCycleBar activeIndex={activeCycleIdx} />
 
         {/* Pilih Mitra Kantin */}
         <ConsignmentPartnerBar

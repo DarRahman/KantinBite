@@ -6,8 +6,8 @@ import { AppIcon } from './AppIcon';
 import { ScalePressable } from './UiPrimitives';
 
 /**
- * ConsignmentPartnerBar — Deretan kartu mitra kantin lega + kartu detail mitra aktif
- * lengkap dengan jadwal antar, pengurus kantin, dan tombol Hubungi WA.
+ * ConsignmentPartnerBar — Deretan chip/pil kantin horizontal yang ringkas & utuh
+ * diikuti 1 kartu detail mitra aktif bersih di bawahnya tanpa duplikasi maupun teks terpotong.
  */
 export const ConsignmentPartnerBar = ({
   canteens = [],
@@ -18,15 +18,16 @@ export const ConsignmentPartnerBar = ({
 }) => {
   const activeCanteen =
     canteens.find((c) => c.id === selectedId) || canteens[0] || null;
+  const activeDebt = Number(activeCanteen?.debt) || 0;
 
   return (
     <View style={styles.wrap}>
       <View style={styles.topRow}>
-        <Text style={styles.sectionTitle}>Pilih Mitra Kantin</Text>
+        <Text style={styles.sectionTitle}>Mitra Kantin</Text>
         <ScalePressable
           scaleTo={0.94}
           onPress={onOpenDirectory}
-          accessibilityLabel="Kelola mitra kantin"
+          accessibilityLabel="Kelola direktori mitra kantin"
         >
           <View style={styles.dirPill}>
             <Text style={styles.dirPillText}>Direktori</Text>
@@ -35,61 +36,27 @@ export const ConsignmentPartnerBar = ({
         </ScalePressable>
       </View>
 
+      {/* Chip Pilihan Kantin Ringkas Tanpa Terpotong */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.cardsRow}
+        contentContainerStyle={styles.chipsRow}
         style={styles.scroll}
       >
         {canteens.map((c) => {
           const isSelected = activeCanteen && c.id === activeCanteen.id;
-          const hasDebt = (Number(c.debt) || 0) > 0;
           return (
             <ScalePressable
               key={c.id}
-              scaleTo={0.96}
+              scaleTo={0.95}
               onPress={() => onSelect && onSelect(c.id)}
               accessibilityLabel={c.name}
             >
-              <View
-                style={[
-                  styles.partnerCard,
-                  isSelected && styles.partnerCardActive,
-                ]}
-              >
+              <View style={[styles.chip, isSelected && styles.chipActive]}>
                 <Text
-                  style={[
-                    styles.partnerName,
-                    isSelected && styles.partnerNameActive,
-                  ]}
-                  numberOfLines={1}
+                  style={[styles.chipText, isSelected && styles.chipTextActive]}
                 >
                   {c.name}
-                </Text>
-                <Text
-                  style={[
-                    styles.partnerPic,
-                    isSelected && styles.partnerPicActive,
-                  ]}
-                  numberOfLines={1}
-                >
-                  {c.pic}
-                </Text>
-                <Text
-                  style={[
-                    styles.partnerStatus,
-                    {
-                      color: isSelected
-                        ? hasDebt
-                          ? '#FCA5A5'
-                          : '#86EFAC'
-                        : hasDebt
-                        ? COLORS.accentDanger
-                        : COLORS.accentEmerald,
-                    },
-                  ]}
-                >
-                  {hasDebt ? `Piutang ${formatRupiah(c.debt)}` : 'Setoran Lancar'}
                 </Text>
               </View>
             </ScalePressable>
@@ -97,27 +64,40 @@ export const ConsignmentPartnerBar = ({
         })}
       </ScrollView>
 
+      {/* 1 Kartu Detail Mitra Aktif — Utuh Tanpa Terpotong */}
       {activeCanteen ? (
         <View style={styles.activeInfoCard}>
           <View style={styles.infoIconCircle}>
             <AppIcon name="store" size={19} color={COLORS.inkPrimary} />
           </View>
+
           <View style={styles.infoBody}>
             <Text style={styles.infoTitle}>{activeCanteen.name}</Text>
-            <Text style={styles.infoSub} numberOfLines={1}>
-              Pengurus: {activeCanteen.pic}
-            </Text>
-            <Text style={styles.infoMeta} numberOfLines={1}>
-              Antar {activeCanteen.dropSchedule} ({activeCanteen.phone})
-            </Text>
+            <Text style={styles.infoSub}>Pengurus: {activeCanteen.pic}</Text>
+            <View style={styles.metaRow}>
+              <Text style={styles.infoMeta}>
+                Antar {activeCanteen.dropSchedule}
+              </Text>
+              <Text style={styles.infoMeta}>{activeCanteen.phone}</Text>
+            </View>
+            {activeDebt > 0 ? (
+              <Text style={styles.debtNote}>
+                Piutang berjalan {formatRupiah(activeDebt)}
+              </Text>
+            ) : null}
           </View>
+
           <ScalePressable
             scaleTo={0.92}
             onPress={() => onContactWa && onContactWa(activeCanteen)}
             accessibilityLabel={`Hubungi WhatsApp ${activeCanteen.pic}`}
           >
             <View style={styles.waBtn}>
-              <AppIcon name="message-circle" size={17} color={COLORS.inkInverse} />
+              <AppIcon
+                name="message-circle"
+                size={16}
+                color={COLORS.inkInverse}
+              />
               <Text style={styles.waBtnText}>WA</Text>
             </View>
           </ScalePressable>
@@ -129,7 +109,7 @@ export const ConsignmentPartnerBar = ({
 
 const styles = StyleSheet.create({
   wrap: {
-    marginTop: 16,
+    marginTop: 14,
   },
   topRow: {
     flexDirection: 'row',
@@ -161,46 +141,31 @@ const styles = StyleSheet.create({
   scroll: {
     marginHorizontal: -SPACING.base,
   },
-  cardsRow: {
+  chipsRow: {
     paddingHorizontal: SPACING.base,
-    gap: 10,
-    paddingBottom: 6,
+    gap: 8,
+    paddingBottom: 4,
   },
-  partnerCard: {
-    width: 186,
+  chip: {
+    minHeight: 40,
+    paddingHorizontal: 15,
+    borderRadius: RADIUS.pill,
     backgroundColor: COLORS.bgPure,
-    borderRadius: RADIUS.xl,
-    padding: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
     ...SHADOWS.subtle,
   },
-  partnerCardActive: {
+  chipActive: {
     backgroundColor: COLORS.charcoal,
   },
-  partnerName: {
-    fontFamily: FONT.bold,
-    fontSize: 14,
-    lineHeight: 19,
-    color: COLORS.inkPrimary,
-  },
-  partnerNameActive: {
-    color: COLORS.inkInverse,
-  },
-  partnerPic: {
-    fontFamily: FONT.regular,
-    fontSize: 12,
-    lineHeight: 17,
-    color: COLORS.inkSecondary,
-    marginTop: 3,
-  },
-  partnerPicActive: {
-    color: '#D1D5DB',
-  },
-  partnerStatus: {
+  chipText: {
     fontFamily: FONT.semiBold,
-    fontSize: 12,
-    lineHeight: 16,
-    marginTop: 8,
-    fontVariant: ['tabular-nums'],
+    fontSize: 13,
+    lineHeight: 18,
+    color: COLORS.inkSecondary,
+  },
+  chipTextActive: {
+    color: COLORS.inkInverse,
   },
   activeInfoCard: {
     marginTop: 10,
@@ -226,7 +191,7 @@ const styles = StyleSheet.create({
   infoTitle: {
     fontFamily: FONT.bold,
     fontSize: 14,
-    lineHeight: 19,
+    lineHeight: 20,
     color: COLORS.inkPrimary,
   },
   infoSub: {
@@ -236,12 +201,26 @@ const styles = StyleSheet.create({
     color: COLORS.inkSecondary,
     marginTop: 2,
   },
+  metaRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: 10,
+    rowGap: 2,
+    marginTop: 3,
+  },
   infoMeta: {
     fontFamily: FONT.regular,
     fontSize: 12,
-    lineHeight: 16,
+    lineHeight: 17,
     color: COLORS.inkMuted,
-    marginTop: 1,
+    fontVariant: ['tabular-nums'],
+  },
+  debtNote: {
+    fontFamily: FONT.semiBold,
+    fontSize: 12,
+    lineHeight: 17,
+    color: COLORS.accentDanger,
+    marginTop: 4,
     fontVariant: ['tabular-nums'],
   },
   waBtn: {
