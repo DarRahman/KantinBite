@@ -1,37 +1,24 @@
-# KantinBite
+# KantinBite 2.0
 
-Aplikasi mobile Android (Expo / React Native) untuk membantu pembuat jajanan pasar dan pedagang titip kantin mengelola operasional dapur harian, perhitungan modal resep (HPP), kasir lapak cepat (POS), serta pencatatan konsinyasi titip pagi dan retur sore secara mandiri di perangkat.
-
----
-
-## Pilar Fitur Utama (PRD)
-
-1. **Masuk & Kunci PIN:** Keamanan akses 6 digit untuk melindungi catatan usaha.
-2. **Beranda Kas:** Ringkasan uang kas di laci, pemasukan harian, belanja subuh, dan pengecekan kecocokan kas sore.
-3. **Titip Jual Kantin:** Pencatatan antar pagi dan rekap retur sore per mitra kantin, hitung wajib setor bersih otomatis, status lunas/piutang, serta kirim rekap WhatsApp.
-4. **Kasir Lapak (POS):** Katalog jajanan cepat, keranjang belanja, hitung kembalian tunai instan, dan lanjut ke nota.
-5. **Katalog Resep & HPP:** Rincian modal bahan per adonan, modal HPP per potong, potongan kantin, dan perkiraan untung bersih.
-6. **Racik & Edit Resep:** Formulasi resep baru atau ubah bahan, kalkulasi margin otomatis, serta pilihan gambar/foto jajanan sendiri.
-7. **Nota Digital WhatsApp:** Pratinjau struk penjualan maupun setoran kantin yang siap dikirim langsung lewat WhatsApp.
-8. **Gudang Stok Bahan:** Pemantauan dan pembaruan stok bahan dapur beserta penanda stok menipis.
-9. **Belanja Subuh:** Daftar belanja pasar subuh yang terhubung ke pencatatan pengeluaran kas harian.
-10. **Direktori Mitra Kantin:** Daftar gerai kantin mitra, kontak pengurus, jadwal antar, dan peringkat serapan terlaris.
-11. **Buku Piutang:** Catatan tagihan kantin yang belum lunas, pelunasan, dan tombol pengingat lewat WhatsApp.
-12. **Laporan Laba:** Ringkasan pemasukan, pengeluaran, perkiraan untung bersih, dan porsi sumber pemasukan.
-13. **Akun & Pengaturan Toko:** Ubah profil usaha/pemilik, ganti PIN, serta cadangkan dan pulihkan salinan data usaha lokal.
+Aplikasi mobile Android (Expo SDK 58 / React Native) untuk membantu pembuat jajanan pasar dan pedagang titip kantin mengelola seluruh siklus operasional harian—mulai dari belanja subuh, stok bahan, kalkulasi modal resep (HPP) & simulator margin, titip multi-kue ke kantin mitra, kasir lapak cepat, hingga rekap retur sore, piutang, cek laci, dan nota digital WhatsApp secara mandiri di perangkat.
 
 ---
 
-## Teknologi Inti
+## Dokumentasi & Cetak Biru Proyek
 
-- **Framework:** React Native (Expo SDK 58)
-- **Navigasi:** React Navigation (Native Stack)
-- **Penyimpanan Lokal:** AsyncStorage (mandiri tanpa wajib internet)
-- **Integrasi Eksternal:** React Native Linking API (WhatsApp), Clipboard, Document Picker, Sharing
+Seluruh spesifikasi produk, sistem desain (*Warm Commercial Fintech-POS* — Deep Pandan Forest & Charcoal), alur kerja, rencana aset, serta arsip riset tersimpan rapi di:
+
+- `AGENTS.md` — Panduan kerja & pagar disiplin UI/UX, arsitektur, dan bahasa pasar.
+- `docs/PRD.md` — Spesifikasi lengkap 13 layar inti + 4 peningkatan fitur v2.0.
+- `docs/DESIGN.md` — Sistem desain 60–30–10, kontras WCAG 2.1, tipografi finansial, dan spesifikasi komponen.
+- `docs/WORKFLOW_FLOWCHART.md` — Alur siklus Subuh–Sore, peta navigasi 5 tab, dan *flowchart* setiap modul.
+- `docs/ASSET_PLAN.md` — Rencana paket ilustrasi *Modern Flat Editorial*, visual katalog jajanan, dan ikon vektor minimalis.
+- `docs/ROADMAP.md` — Tahapan pembangunan bertahap dari fondasi hingga audit akhir.
+- `docs/references/` — Arsip riset brief awal, 5 gambar referensi visual, dan catatan keharmonisan warna.
 
 ---
 
-## Menjalankan Aplikasi
+## Menjalankan Aplikasi (Expo SDK 58)
 
 ```bash
 npm install --legacy-peer-deps
