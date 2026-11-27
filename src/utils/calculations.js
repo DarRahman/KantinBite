@@ -59,3 +59,21 @@ export const calculateConsignmentBatchTotals = (items = []) => {
   }
   return { totalInit, totalRet, totalSold, totalDue, totalMorningValue };
 };
+
+export const calculateMarginSuggestion = (
+  unitHpp,
+  canteenCut = 0,
+  marginPercent = 40
+) => {
+  const hpp = Math.max(0, Number(unitHpp) || 0);
+  const cut = Math.max(0, Number(canteenCut) || 0);
+  const pct = Math.max(0, Number(marginPercent) || 0);
+  const baseCost = hpp + cut;
+  if (baseCost <= 0) {
+    return { suggestedPrice: 0, netProfit: 0 };
+  }
+  const rawPrice = baseCost * (1 + pct / 100);
+  const suggestedPrice = Math.ceil(rawPrice / 100) * 100;
+  const netProfit = Math.round(suggestedPrice - hpp - cut);
+  return { suggestedPrice, netProfit };
+};

@@ -30,16 +30,21 @@ Peta jalan pengerjaan bertahap **KantinBite 2.0** di atas Expo SDK 58 (*Clean Co
 
 ---
 
-## Fase 3A — Layar Transaksi Utama (3 Layar) *(Checkpoint Review Pengguna)*
+## Fase 3A — Layar Transaksi Utama (3 Layar) *(Selesai & Disetujui)*
 - [x] `PosScreen.js` — Kasir Lapak cepat + Floating Dark Checkout Bar `#121212` + `PosCheckoutModal` pembayaran tunai cepat.
-- [x] `ConsignmentScreen.js` — Titip Multi-Kue Pagi/Sore + `ConsignmentPartnerBar`, `ConsignmentItemCard`, `ConsignmentAddSnackModal` + setoran tunai/piutang otomatis.
+- [x] `ConsignmentScreen.js` — Titip Multi-Kue Pagi/Sore + stepper `-1/+1` & ketik manual + chip mitra ringkas + setoran tunai/piutang otomatis.
 - [x] `ReceiptScreen.js` — Nota Digital WA (mendukung Kasir & Titip Multi-Kue) + Kirim WhatsApp & Salin Teks.
-- [ ] **Verifikasi langsung oleh pengguna di HP Android via Expo Go** sebelum melangkah ke Tahap 3B & 4.
 
 ---
 
-## Fase 3B & 4 — Layar Dapur, Mitra & Analitik (8 Layar)
-- [ ] **Tahap 3B (Dapur & Modal):** `HppScreen.js` & `RecipeEditorScreen.js` (termasuk Simulator Margin 30% / 40% / 50%).
+## Fase 3B — Resep & Modal HPP (2 Layar) *(Checkpoint Review Pengguna)*
+- [x] `HppScreen.js` — Katalog Resep & HPP (Modal HPP, Potongan Kantin, Harga Jual, Untung Bersih, filter kategori & pencarian).
+- [x] `RecipeEditorScreen.js` — Racik & Edit Resep + unggah foto asli HP / 6 foto studio + rincian bahan live + **Simulator Margin 30% / 40% / 50%** dengan 1 ketuk *Terapkan Harga*.
+- [ ] **Verifikasi langsung oleh pengguna di HP Android via Expo Go** sebelum melangkah ke Tahap 4A.
+
+---
+
+## Fase 4 — Layar Dapur, Mitra & Analitik (6 Layar)
 - [ ] **Tahap 4A (Pasar & Stok):** `StockScreen.js` & `MarketShoppingScreen.js`.
 - [ ] **Tahap 4B (Mitra, Piutang, Laporan & Toko):** `PartnerDirectoryScreen.js`, `DebtLedgerScreen.js`, `FinanceReportScreen.js`, & `SettingsScreen.js`.
 

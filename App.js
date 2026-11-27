@@ -24,8 +24,10 @@ import { initStorage } from './src/db/storage';
 import { AuthScreen } from './src/screens/AuthScreen';
 import { ConsignmentScreen } from './src/screens/ConsignmentScreen';
 import { DashboardScreen } from './src/screens/DashboardScreen';
+import { HppScreen } from './src/screens/HppScreen';
 import { PosScreen } from './src/screens/PosScreen';
 import { ReceiptScreen } from './src/screens/ReceiptScreen';
+import { RecipeEditorScreen } from './src/screens/RecipeEditorScreen';
 import { WelcomeScreen } from './src/screens/WelcomeScreen';
 import { COLORS } from './src/theme/tokens';
 
@@ -67,10 +69,8 @@ const createPhasePreviewScreen = (title, isMainTab = false) => {
   };
 };
 
-const HppPlaceholder = createPhasePreviewScreen('Katalog Resep & HPP', true);
 const SettingsPlaceholder = createPhasePreviewScreen('Akun & Pengaturan Toko', true);
 
-const RecipeEditorPlaceholder = createPhasePreviewScreen('Racik & Edit Resep', false);
 const StockPlaceholder = createPhasePreviewScreen('Gudang Stok Bahan', false);
 const MarketShoppingPlaceholder = createPhasePreviewScreen('Belanja Subuh', false);
 const PartnerDirectoryPlaceholder = createPhasePreviewScreen('Direktori Mitra Kantin', false);
@@ -182,7 +182,7 @@ export default function App() {
             />
             <Stack.Screen
               name="Hpp"
-              component={HppPlaceholder}
+              component={HppScreen}
               options={tabTransitionOptions}
             />
             <Stack.Screen
@@ -194,7 +194,7 @@ export default function App() {
             {/* Layar Detail & Operasional Sekunder — Meluncur Halus dari Bawah */}
             <Stack.Screen
               name="RecipeEditor"
-              component={RecipeEditorPlaceholder}
+              component={RecipeEditorScreen}
               options={detailSlideUpOptions}
             />
             <Stack.Screen
