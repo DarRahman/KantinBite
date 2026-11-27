@@ -62,21 +62,21 @@ export const FinanceReportScreen = ({ navigation }) => {
         count: period === 'hariIni' ? 45 : 315,
         amount: period === 'hariIni' ? 90000 : 630000,
         pct: 28,
-        color: '#10B981',
+        color: '#059669',
       },
       {
         name: 'Koperasi STIKOM',
         count: period === 'hariIni' ? 40 : 280,
         amount: period === 'hariIni' ? 70000 : 490000,
         pct: 21,
-        color: '#0284C7',
+        color: '#D97706',
       },
       {
         name: 'Kantin SMPN 1',
         count: period === 'hariIni' ? 25 : 175,
         amount: period === 'hariIni' ? 40000 : 350000,
         pct: 15,
-        color: '#7C3AED',
+        color: '#9A3412',
       },
     ],
   };
@@ -103,16 +103,15 @@ export const FinanceReportScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFEDD5" />
+      <StatusBar barStyle="dark-content" backgroundColor="#FFF7ED" />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* 1. SCENIC REPORT HEADER DENGAN CHEF BITEY MERAYAKAN */}
+        {/* 1. SCENIC REPORT HEADER */}
         <ScenicBanner
           scene="canteen_afternoon"
-          badgeText="PEMBUKUAN & LABA USAHA"
           title="Laporan Keuangan"
           subtitle="Rekap omzet kotor, biaya bahan baku & untung bersih riil"
           onBackPress={() => navigation.goBack()}
@@ -168,7 +167,7 @@ export const FinanceReportScreen = ({ navigation }) => {
               </View>
               <View style={styles.miniStatBox}>
                 <Text style={styles.miniStatLbl}>Jatah Kantin</Text>
-                <Text style={[styles.miniStatVal, { color: '#D97706' }]}>
+                <Text style={[styles.miniStatVal, { color: '#B45309' }]}>
                   -{formatRupiah(reportMetrics.canteenCommission)}
                 </Text>
               </View>
@@ -202,7 +201,7 @@ export const FinanceReportScreen = ({ navigation }) => {
                 <AnimatedProgressBar
                   percent={ch.pct}
                   color={ch.color}
-                  trackColor="#F1F5F9"
+                  trackColor="#FEF3C7"
                   height={8}
                 />
               </View>
@@ -219,12 +218,10 @@ export const FinanceReportScreen = ({ navigation }) => {
               Kirim Ringkasan Laba-Rugi ke WhatsApp
             </Text>
           </AnimatedPressable>
-
-          <View style={{ height: 100 }} />
         </View>
       </ScrollView>
 
-      <ModernBottomNav activeTab="Me" navigation={navigation} />
+      <ModernBottomNav activeTab="Settings" navigation={navigation} />
     </SafeAreaView>
   );
 };
@@ -232,26 +229,26 @@ export const FinanceReportScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FAF8F5',
   },
   scrollContent: {
-    paddingBottom: 24,
+    paddingBottom: 124,
   },
   bodyPadding: {
-    paddingHorizontal: 18,
+    paddingHorizontal: 16,
     paddingTop: 14,
   },
   periodRow: {
     paddingBottom: 14,
   },
   netProfitCard: {
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#FFFBEB',
     borderRadius: 24,
     padding: 16,
     borderWidth: 1.8,
-    borderColor: '#6EE7B7',
+    borderColor: '#FDE68A',
     borderBottomWidth: 4.5,
-    borderBottomColor: '#10B981',
+    borderBottomColor: '#059669',
     marginBottom: 16,
   },
   netTopRow: {
@@ -263,13 +260,13 @@ const styles = StyleSheet.create({
   netOverline: {
     fontSize: 10.5,
     fontWeight: '900',
-    color: '#047857',
+    color: '#92400E',
     letterSpacing: 0.4,
   },
   netBigAmount: {
     fontSize: 30,
     fontWeight: '900',
-    color: '#065F46',
+    color: '#059669',
     marginTop: 2,
   },
   breakdownRow: {
@@ -278,41 +275,43 @@ const styles = StyleSheet.create({
   },
   miniStatBox: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFDF9',
     borderRadius: 13,
     padding: 9,
+    borderWidth: 1,
+    borderColor: '#FDE68A',
   },
   miniStatLbl: {
     fontSize: 10,
     fontWeight: '700',
-    color: '#71717A',
+    color: '#78350F',
   },
   miniStatVal: {
     fontSize: 12,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
     marginTop: 2,
   },
   sectionTitle: {
     fontSize: 16,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
     marginBottom: 10,
   },
   channelCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFDF9',
     borderRadius: 22,
     padding: 16,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: '#FED7AA',
     borderBottomWidth: 3.5,
-    borderBottomColor: '#CBD5E1',
+    borderBottomColor: '#FDBA74',
     marginBottom: 16,
   },
   channelCardTitle: {
     fontSize: 14,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
     marginBottom: 12,
   },
   channelRow: {
@@ -326,12 +325,12 @@ const styles = StyleSheet.create({
   channelName: {
     fontSize: 12.5,
     fontWeight: '700',
-    color: '#3F3F46',
+    color: '#78350F',
   },
   channelAmount: {
     fontSize: 12.5,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
   },
   shareFullBtn: {
     backgroundColor: '#EA580C',

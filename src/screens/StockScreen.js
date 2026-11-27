@@ -6,12 +6,12 @@ import {
   ScrollView,
   StyleSheet,
   StatusBar,
-  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ModernBottomNav } from '../components/ModernBottomNav';
 import { ScenicBanner } from '../components/ScenicBanner';
 import AssetVisual from '../components/AssetVisual';
+import { EmptyChefState } from '../components/Mascot';
 import { AnimatedPressable, AnimatedProgressBar, TactilePill } from '../components/PlayfulComponents';
 import { getStockItems, saveStockItems } from '../db/storage';
 
@@ -70,16 +70,15 @@ export const StockScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F3E8FF" />
+      <StatusBar barStyle="dark-content" backgroundColor="#FFF7ED" />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* 1. SCENIC PANTRY HEADER DENGAN CHEF BITEY MEMERIKSA STOK */}
+        {/* 1. SCENIC PANTRY HEADER */}
         <ScenicBanner
           scene="stock_pantry"
-          badgeText="INVENTARIS DAPUR"
           title="Gudang Bahan Baku"
           subtitle="Pantau ketersediaan tepung, telur, minyak & gas produksi"
           onBackPress={() => navigation.goBack()}
@@ -89,7 +88,7 @@ export const StockScreen = ({ navigation }) => {
 
         <View style={styles.bodyPadding}>
           {/* 2. BANNER PERINGATAN BAHAN MENIPIS */}
-          {criticalCount > 0 && (
+          {criticalCount > 0 ? (
             <AnimatedPressable
               scaleTo={0.98}
               onPress={() => navigation.navigate('MarketShopping')}
@@ -110,7 +109,7 @@ export const StockScreen = ({ navigation }) => {
                 <Text style={styles.restockCtaText}>Beli ›</Text>
               </View>
             </AnimatedPressable>
-          )}
+          ) : null}
 
           {/* 3. FILTER KATEGORI BAHAN */}
           <ScrollView
@@ -128,85 +127,86 @@ export const StockScreen = ({ navigation }) => {
             ))}
           </ScrollView>
 
-          {/* 4. GRID 2 KOLOM BAHAN BAKU DENGAN BAR KAPASITAS BERANIMASI */}
-          <View style={styles.stockGrid}>
-            {filteredItems.map((item) => {
-              const isCrit = item.status === 'critical';
-              return (
-                <View
-                  key={item.id}
-                  style={[styles.stockCard, isCrit && styles.stockCardCritical]}
-                >
-                  <View style={styles.cardTopRow}>
-                    <View
-                      style={[
-                        styles.iconWrap,
-                        { backgroundColor: isCrit ? '#FEE2E2' : '#FFFBEB' },
-                      ]}
-                    >
-                      <AssetVisual name={item.icon} size={38} />
+          {/* 4. GRID 2 KOLOM BAHAN BAKU */}
+          {filteredItems.length === 0 ? (
+            <EmptyChefState
+              title="Semua stok bahan aman!"
+              subtitle="Tidak ada bahan baku yang menipis pada kategori ini."
+              pose="stock_chef"
+            />
+          ) : (
+            <View style={styles.stockGrid}>
+              {filteredItems.map((item) => {
+                const isCrit = item.status === 'critical';
+                return (
+                  <View
+                    key={item.id}
+                    style={[styles.stockCard, isCrit && styles.stockCardCritical]}
+                  >
+                    <View style={styles.cardTopRow}>
+                      <View
+                        style={[
+                          styles.iconWrap,
+                          { backgroundColor: isCrit ? '#FFEDD5' : '#FFFBEB' },
+                        ]}
+                      >
+                        <AssetVisual name={item.icon} size={38} />
+                      </View>
+                      <View
+                        style={[
+                          styles.statusBadge,
+                          isCrit ? styles.statusBadgeCrit : styles.statusBadgeSafe,
+                        ]}
+                      >
+                        <Text style={styles.statusText}>
+                          {isCrit ? 'Menipis' : 'Aman'}
+                        </Text>
+                      </View>
                     </View>
-                    <View
+
+                    <Text style={styles.itemName} numberOfLines={1}>
+                      {item.name}
+                    </Text>
+                    <Text style={styles.itemCategory}>{item.category}</Text>
+
+                    <View style={styles.qtyRow}>
+                      <Text style={[styles.qtyValue, isCrit && { color: '#DC2626' }]}>
+                        {item.qty}
+                      </Text>
+                      <Text style={styles.minText}>Min {item.min}</Text>
+                    </View>
+
+                    <View style={{ marginVertical: 8 }}>
+                      <AnimatedProgressBar
+                        percent={item.cap}
+                        color={isCrit ? '#DC2626' : '#059669'}
+                        trackColor="#FEF3C7"
+                        height={7}
+                      />
+                    </View>
+
+                    <TouchableOpacity
                       style={[
-                        styles.statusBadge,
-                        isCrit ? styles.statusBadgeCrit : styles.statusBadgeSafe,
+                        styles.quickAddBtn,
+                        isCrit && styles.quickAddBtnCritical,
                       ]}
+                      activeOpacity={0.8}
+                      onPress={() => handleQuickRestock(item.id)}
                     >
                       <Text
                         style={[
-                          styles.statusText,
-                          isCrit ? styles.statusTextCrit : styles.statusTextSafe,
+                          styles.quickAddText,
+                          isCrit && styles.quickAddTextCritical,
                         ]}
                       >
-                        {isCrit ? 'Menipis' : 'Aman'}
+                        + Tambah Stok
                       </Text>
-                    </View>
+                    </TouchableOpacity>
                   </View>
-
-                  <Text style={styles.itemName} numberOfLines={1}>
-                    {item.name}
-                  </Text>
-                  <Text style={styles.itemCategory}>{item.category}</Text>
-
-                  <View style={styles.qtyRow}>
-                    <Text style={[styles.qtyValue, isCrit && { color: '#DC2626' }]}>
-                      {item.qty}
-                    </Text>
-                    <Text style={styles.minText}>Min {item.min}</Text>
-                  </View>
-
-                  <View style={{ marginVertical: 8 }}>
-                    <AnimatedProgressBar
-                      percent={item.cap}
-                      color={isCrit ? '#DC2626' : '#10B981'}
-                      trackColor={isCrit ? '#FEE2E2' : '#E2E8F0'}
-                      height={7}
-                    />
-                  </View>
-
-                  <TouchableOpacity
-                    style={[
-                      styles.quickAddBtn,
-                      isCrit && styles.quickAddBtnCritical,
-                    ]}
-                    activeOpacity={0.8}
-                    onPress={() => handleQuickRestock(item.id)}
-                  >
-                    <Text
-                      style={[
-                        styles.quickAddText,
-                        isCrit && styles.quickAddTextCritical,
-                      ]}
-                    >
-                      + Tambah Stok
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              );
-            })}
-          </View>
-
-          <View style={{ height: 100 }} />
+                );
+              })}
+            </View>
+          )}
         </View>
       </ScrollView>
 
@@ -218,23 +218,23 @@ export const StockScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FAF8F5',
   },
   scrollContent: {
-    paddingBottom: 24,
+    paddingBottom: 124,
   },
   bodyPadding: {
     paddingHorizontal: 16,
     paddingTop: 14,
   },
   restockAlertCard: {
-    backgroundColor: '#FEF2F2',
+    backgroundColor: '#FFF7ED',
     borderRadius: 20,
     padding: 14,
-    borderWidth: 1.5,
-    borderColor: '#FECACA',
+    borderWidth: 1.8,
+    borderColor: '#FDBA74',
     borderBottomWidth: 4,
-    borderBottomColor: '#FCA5A5',
+    borderBottomColor: '#EA580C',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -249,24 +249,24 @@ const styles = StyleSheet.create({
   restockTitle: {
     fontSize: 13.5,
     fontWeight: '900',
-    color: '#991B1B',
+    color: '#431407',
   },
   restockDesc: {
     fontSize: 11,
-    fontWeight: '600',
-    color: '#B91C1C',
+    fontWeight: '700',
+    color: '#9A3412',
     marginTop: 2,
   },
   restockCtaPill: {
     backgroundColor: '#DC2626',
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    paddingHorizontal: 13,
+    paddingVertical: 8,
     borderRadius: 12,
   },
   restockCtaText: {
     color: '#FFFFFF',
     fontSize: 11.5,
-    fontWeight: '800',
+    fontWeight: '900',
   },
   filterRow: {
     paddingBottom: 14,
@@ -279,18 +279,18 @@ const styles = StyleSheet.create({
   },
   stockCard: {
     width: '48.2%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFDF9',
     borderRadius: 22,
     padding: 13,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: '#FED7AA',
     borderBottomWidth: 4,
-    borderBottomColor: '#CBD5E1',
+    borderBottomColor: '#FDBA74',
   },
   stockCardCritical: {
-    backgroundColor: '#FFF5F5',
-    borderColor: '#FECACA',
-    borderBottomColor: '#F87171',
+    backgroundColor: '#FFFBEB',
+    borderColor: '#EA580C',
+    borderBottomColor: '#DC2626',
   },
   cardTopRow: {
     flexDirection: 'row',
@@ -304,37 +304,34 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#FDE68A',
   },
   statusBadge: {
     paddingHorizontal: 8,
-    paddingVertical: 3,
+    paddingVertical: 3.5,
     borderRadius: 8,
   },
   statusBadgeSafe: {
-    backgroundColor: '#DCFCE7',
+    backgroundColor: '#059669',
   },
   statusBadgeCrit: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: '#DC2626',
   },
   statusText: {
     fontSize: 10,
-    fontWeight: '800',
-  },
-  statusTextSafe: {
-    color: '#047857',
-  },
-  statusTextCrit: {
-    color: '#B91C1C',
+    fontWeight: '900',
+    color: '#FFFFFF',
   },
   itemName: {
     fontSize: 14,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
   },
   itemCategory: {
     fontSize: 10.5,
-    fontWeight: '600',
-    color: '#71717A',
+    fontWeight: '700',
+    color: '#78350F',
     marginTop: 1,
   },
   qtyRow: {
@@ -346,21 +343,21 @@ const styles = StyleSheet.create({
   qtyValue: {
     fontSize: 16,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
   },
   minText: {
     fontSize: 10,
     fontWeight: '700',
-    color: '#71717A',
+    color: '#9A3412',
   },
   quickAddBtn: {
     marginTop: 4,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFF7ED',
     borderRadius: 11,
-    paddingVertical: 7,
+    paddingVertical: 8,
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderWidth: 1.5,
+    borderColor: '#FED7AA',
   },
   quickAddBtnCritical: {
     backgroundColor: '#DC2626',
@@ -368,8 +365,8 @@ const styles = StyleSheet.create({
   },
   quickAddText: {
     fontSize: 11,
-    fontWeight: '800',
-    color: '#334155',
+    fontWeight: '900',
+    color: '#9A3412',
   },
   quickAddTextCritical: {
     color: '#FFFFFF',

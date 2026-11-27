@@ -12,7 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ModernBottomNav } from '../components/ModernBottomNav';
 import { ScenicBanner } from '../components/ScenicBanner';
 import AssetVisual from '../components/AssetVisual';
-import { PartnerAvatar } from '../components/Mascot';
+import { PartnerAvatar, Mascot } from '../components/Mascot';
 import { AnimatedPressable } from '../components/PlayfulComponents';
 import { getDebts, saveDebts, addIncomeTransaction } from '../db/storage';
 import { formatRupiah } from '../utils/formatters';
@@ -102,7 +102,7 @@ export const DebtLedgerScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
-      <StatusBar barStyle="dark-content" backgroundColor="#E0F2FE" />
+      <StatusBar barStyle="dark-content" backgroundColor="#FFF7ED" />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
@@ -111,7 +111,6 @@ export const DebtLedgerScreen = ({ navigation }) => {
         {/* 1. SCENIC HEADER BUKU PIUTANG */}
         <ScenicBanner
           scene="canteen_morning"
-          badgeText="TAGIHAN KANTIN TERTUNDA"
           title="Buku Piutang Kantin"
           subtitle="Pantau & tagih uang setoran kue yang belum dibayar"
           onBackPress={() => navigation.goBack()}
@@ -134,7 +133,7 @@ export const DebtLedgerScreen = ({ navigation }) => {
               <Text style={styles.summaryTextCount}>
                 {debts.length} Mitra Kantin Belum Lunas
               </Text>
-              <Text style={styles.summaryTextHint}>Klik Lunas saat uang diterima</Text>
+              <Text style={styles.summaryTextHint}>Sentuh Lunas saat uang diterima</Text>
             </View>
           </View>
 
@@ -143,7 +142,7 @@ export const DebtLedgerScreen = ({ navigation }) => {
 
           {debts.length === 0 ? (
             <View style={styles.allPaidCard}>
-              <AssetVisual name="check_badge" size={54} />
+              <Mascot size={84} pose="celebrate" animated />
               <Text style={styles.allPaidTitle}>Semua Setoran Kantin Lunas!</Text>
               <Text style={styles.allPaidSub}>
                 Tidak ada tunggakan setoran dari mitra kantin hari ini.
@@ -154,10 +153,10 @@ export const DebtLedgerScreen = ({ navigation }) => {
               <View key={d.id} style={styles.debtCard}>
                 <View style={styles.cardTopRow}>
                   <PartnerAvatar name={d.pic} variant={idx} size={48} />
-                  <View style={{ flex: 1, marginLeft: 12 }}>
+                  <View style={{ flex: 1, marginLeft: 12, paddingRight: 6 }}>
                     <Text style={styles.canteenName}>{d.canteenName}</Text>
                     <Text style={styles.picText}>
-                      PIC: {d.pic} • {d.dueDate}
+                      Pengurus: {d.pic} • {d.dueDate}
                     </Text>
                   </View>
                   <View
@@ -166,12 +165,7 @@ export const DebtLedgerScreen = ({ navigation }) => {
                       d.daysLate > 0 ? styles.lateBadgeRed : styles.lateBadgeAmber,
                     ]}
                   >
-                    <Text
-                      style={[
-                        styles.lateBadgeText,
-                        d.daysLate > 0 ? { color: '#B91C1C' } : { color: '#92400E' },
-                      ]}
-                    >
+                    <Text style={styles.lateBadgeText}>
                       {d.daysLate > 0 ? `Telat ${d.daysLate} hr` : 'Hari Ini'}
                     </Text>
                   </View>
@@ -203,12 +197,10 @@ export const DebtLedgerScreen = ({ navigation }) => {
               </View>
             ))
           )}
-
-          <View style={{ height: 100 }} />
         </View>
       </ScrollView>
 
-      <ModernBottomNav activeTab="Activity" navigation={navigation} />
+      <ModernBottomNav activeTab="Consignment" navigation={navigation} />
     </SafeAreaView>
   );
 };
@@ -216,23 +208,23 @@ export const DebtLedgerScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FAF8F5',
   },
   scrollContent: {
-    paddingBottom: 24,
+    paddingBottom: 124,
   },
   bodyPadding: {
-    paddingHorizontal: 18,
+    paddingHorizontal: 16,
     paddingTop: 14,
   },
   debtHeroCard: {
-    backgroundColor: '#FEF2F2',
+    backgroundColor: '#FFF7ED',
     borderRadius: 24,
     padding: 16,
     borderWidth: 1.8,
-    borderColor: '#FECACA',
+    borderColor: '#FDBA74',
     borderBottomWidth: 4.5,
-    borderBottomColor: '#F87171',
+    borderBottomColor: '#DC2626',
     marginBottom: 18,
   },
   heroTopRow: {
@@ -242,8 +234,8 @@ const styles = StyleSheet.create({
   },
   heroLabelText: {
     fontSize: 10.5,
-    fontWeight: '800',
-    color: '#991B1B',
+    fontWeight: '900',
+    color: '#9A3412',
     letterSpacing: 0.4,
   },
   heroBigNum: {
@@ -258,54 +250,56 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 12,
     paddingTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: '#FECACA',
+    borderTopWidth: 1.5,
+    borderTopColor: '#FED7AA',
   },
   summaryTextCount: {
     fontSize: 12,
-    fontWeight: '800',
-    color: '#991B1B',
+    fontWeight: '900',
+    color: '#431407',
   },
   summaryTextHint: {
     fontSize: 11,
-    fontWeight: '600',
-    color: '#B91C1C',
+    fontWeight: '700',
+    color: '#9A3412',
   },
   sectionTitle: {
     fontSize: 16,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
     marginBottom: 10,
   },
   allPaidCard: {
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#FFFBEB',
     borderRadius: 22,
-    padding: 28,
+    padding: 24,
     alignItems: 'center',
-    borderWidth: 1.5,
-    borderColor: '#A7F3D0',
+    borderWidth: 1.8,
+    borderColor: '#059669',
+    borderBottomWidth: 4,
+    borderBottomColor: '#047857',
   },
   allPaidTitle: {
     fontSize: 16,
     fontWeight: '900',
-    color: '#065F46',
-    marginTop: 10,
+    color: '#059669',
+    marginTop: 8,
   },
   allPaidSub: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#047857',
+    fontWeight: '700',
+    color: '#78350F',
     marginTop: 4,
     textAlign: 'center',
   },
   debtCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFDF9',
     borderRadius: 22,
     padding: 15,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: '#FED7AA',
     borderBottomWidth: 4,
-    borderBottomColor: '#CBD5E1',
+    borderBottomColor: '#FDBA74',
     marginBottom: 14,
   },
   cardTopRow: {
@@ -316,28 +310,29 @@ const styles = StyleSheet.create({
   canteenName: {
     fontSize: 15,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
   },
   picText: {
     fontSize: 11.5,
-    fontWeight: '600',
-    color: '#71717A',
+    fontWeight: '700',
+    color: '#78350F',
     marginTop: 2,
   },
   lateBadge: {
     paddingHorizontal: 9,
-    paddingVertical: 4,
+    paddingVertical: 4.5,
     borderRadius: 9,
   },
   lateBadgeRed: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: '#DC2626',
   },
   lateBadgeAmber: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: '#B45309',
   },
   lateBadgeText: {
     fontSize: 10.5,
     fontWeight: '900',
+    color: '#FFFFFF',
   },
   itemsDetailBox: {
     flexDirection: 'row',
@@ -347,6 +342,8 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 12,
     marginBottom: 12,
+    borderWidth: 1,
+    borderColor: '#FDE68A',
   },
   itemsDetailText: {
     fontSize: 12,
@@ -381,7 +378,7 @@ const styles = StyleSheet.create({
   },
   markPaidBtn: {
     flex: 1.2,
-    backgroundColor: '#10B981',
+    backgroundColor: '#059669',
     borderRadius: 13,
     paddingVertical: 10,
     flexDirection: 'row',

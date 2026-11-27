@@ -12,7 +12,6 @@ import {
   Linking,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
 import { ModernBottomNav } from '../components/ModernBottomNav';
 import { ScenicBanner } from '../components/ScenicBanner';
 import AssetVisual from '../components/AssetVisual';
@@ -200,7 +199,7 @@ export const ConsignmentScreen = ({ navigation }) => {
 
   const handleAddNewCanteen = async () => {
     if (!newCanteenName.trim() || !newPic.trim()) {
-      Alert.alert('Data Belum Lengkap', 'Mohon isi nama kantin dan nama pengurus (PIC).');
+      Alert.alert('Data Belum Lengkap', 'Mohon isi nama kantin dan nama pengurus.');
       return;
     }
     await addCanteen({
@@ -217,37 +216,31 @@ export const ConsignmentScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor={activeMode === 'pagi' ? '#E0F2FE' : '#FFEDD5'}
-      />
+      <StatusBar barStyle="dark-content" backgroundColor="#FFF7ED" />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* 1. SCENIC CANTEEN BANNER (BERUBAH SUASANA PAGI VS SORE) */}
+        {/* 1. SCENIC CANTEEN BANNER */}
         <ScenicBanner
           scene={activeMode === 'pagi' ? 'canteen_morning' : 'canteen_afternoon'}
-          badgeText={
-            activeMode === 'pagi' ? 'SESI PAGI • NITIP KUE' : 'SESI SORE • REKAP & SETORAN'
-          }
           title="Titip Jual Kantin"
           subtitle="Kelola nampan titipan pagi & hitung sisa kue sore hari"
           actionLabel="+ Mitra Baru"
           onActionPress={() => setIsModalOpen(true)}
         >
-          {/* Switcher Sesi Pagi vs Sore Mengambang */}
+          {/* Switcher Sesi Pagi vs Sore */}
           <View style={styles.sessionSwitcher}>
             <TouchableOpacity
               style={[
                 styles.sessionTab,
-                activeMode === 'pagi' && styles.sessionTabMorningActive,
+                activeMode === 'pagi' && styles.sessionTabActive,
               ]}
               onPress={() => setActiveMode('pagi')}
               activeOpacity={0.85}
             >
-              <AssetVisual name="canteen_shop" size={18} />
+              <AssetVisual name="canteen_shop" size={17} />
               <Text
                 style={[
                   styles.sessionTabText,
@@ -261,12 +254,12 @@ export const ConsignmentScreen = ({ navigation }) => {
             <TouchableOpacity
               style={[
                 styles.sessionTab,
-                activeMode === 'sore' && styles.sessionTabAfternoonActive,
+                activeMode === 'sore' && styles.sessionTabActive,
               ]}
               onPress={() => setActiveMode('sore')}
               activeOpacity={0.85}
             >
-              <AssetVisual name="coin_gold" size={18} />
+              <AssetVisual name="coin_gold" size={17} />
               <Text
                 style={[
                   styles.sessionTabText,
@@ -280,7 +273,7 @@ export const ConsignmentScreen = ({ navigation }) => {
         </ScenicBanner>
 
         <View style={styles.bodyPadding}>
-          {/* 2. KARUSEL MITRA KANTIN DENGAN AVATAR KARAKTER PIC */}
+          {/* 2. KARUSEL MITRA KANTIN DENGAN BADGE SOLID KONTRAS TINGGI */}
           <View style={styles.sectionHeaderRow}>
             <Text style={styles.sectionTitle}>Pilih Gerai Kantin Mitra</Text>
             <TouchableOpacity onPress={() => navigation.navigate('PartnerDirectory')}>
@@ -307,7 +300,7 @@ export const ConsignmentScreen = ({ navigation }) => {
                     <PartnerAvatar name={c.pic} variant={idx} size={42} />
                     {hasDebt ? (
                       <View style={styles.debtBadge}>
-                        <Text style={styles.debtBadgeText}>
+                        <Text style={styles.debtBadgeText} numberOfLines={1}>
                           Piutang {formatRupiah(c.debt)}
                         </Text>
                       </View>
@@ -318,11 +311,11 @@ export const ConsignmentScreen = ({ navigation }) => {
                     )}
                   </View>
 
-                  <Text style={styles.canteenName} numberOfLines={1}>
+                  <Text style={styles.canteenName} numberOfLines={2}>
                     {c.name}
                   </Text>
                   <Text style={styles.canteenPic} numberOfLines={1}>
-                    PIC: {c.pic}
+                    Pengurus: {c.pic}
                   </Text>
                 </AnimatedPressable>
               );
@@ -332,10 +325,12 @@ export const ConsignmentScreen = ({ navigation }) => {
           {/* 3. KARTU DETAIL MITRA AKTIF & CHAT WA */}
           <View style={styles.activePartnerBar}>
             <PartnerAvatar name={currentCanteen.pic} size={46} />
-            <View style={{ flex: 1, marginLeft: 10 }}>
-              <Text style={styles.activePartnerName}>{currentCanteen.name}</Text>
-              <Text style={styles.activePartnerSub}>
-                {currentCanteen.pic} • {currentCanteen.phone}
+            <View style={{ flex: 1, marginLeft: 10, paddingRight: 8 }}>
+              <Text style={styles.activePartnerName} numberOfLines={1}>
+                {currentCanteen.name}
+              </Text>
+              <Text style={styles.activePartnerSub} numberOfLines={1}>
+                Pengurus: {currentCanteen.pic} • {currentCanteen.phone}
               </Text>
             </View>
             <AnimatedPressable
@@ -347,10 +342,10 @@ export const ConsignmentScreen = ({ navigation }) => {
             </AnimatedPressable>
           </View>
 
-          {/* 4. KARTU KALKULATOR REKONSILIASI TITIP & RETUR */}
+          {/* 4. KARTU KALKULATOR REKONSILIASI TITIP & RETUR (BERSIH TANPA KOTAK BERSARANG) */}
           <View style={styles.reconcileCard}>
             <View style={styles.productBannerRow}>
-              <AssetVisual name={currentSession.itemType || 'risoles_rogout'} size={64} />
+              <AssetVisual name={currentSession.itemType || 'risoles_rogout'} size={62} />
               <View style={{ flex: 1, marginLeft: 12 }}>
                 <Text style={styles.productTag}>JATAH KUE TITIPAN UTAMA</Text>
                 <Text style={styles.productTitle}>{currentSession.itemName}</Text>
@@ -360,10 +355,12 @@ export const ConsignmentScreen = ({ navigation }) => {
               </View>
             </View>
 
-            {/* Stepper Jumlah Titip Pagi & Sisa Retur Sore */}
-            <View style={styles.dualInputRow}>
+            <View style={styles.warmDivider} />
+
+            {/* Stepper Terpadu Tanpa Kotak Abu-Abu / Pink Bersarang */}
+            <View style={styles.dualStepperPanel}>
               {/* Kolom Titip Pagi */}
-              <View style={styles.qtyControlCard}>
+              <View style={styles.stepperHalfCol}>
                 <Text style={styles.qtyControlLabel}>TITIP PAGI (PCS)</Text>
                 <View style={styles.stepperControlRow}>
                   <TouchableOpacity
@@ -388,9 +385,11 @@ export const ConsignmentScreen = ({ navigation }) => {
                 <Text style={styles.qtyHintText}>Nampan diantar pagi</Text>
               </View>
 
+              <View style={styles.stepperVerticalDivider} />
+
               {/* Kolom Sisa Retur Sore */}
-              <View style={[styles.qtyControlCard, styles.qtyControlCardRetur]}>
-                <Text style={[styles.qtyControlLabel, { color: '#B91C1C' }]}>
+              <View style={styles.stepperHalfCol}>
+                <Text style={[styles.qtyControlLabel, { color: '#DC2626' }]}>
                   SISA RETUR SORE
                 </Text>
                 <View style={styles.stepperControlRow}>
@@ -420,11 +419,14 @@ export const ConsignmentScreen = ({ navigation }) => {
               </View>
             </View>
 
+            <View style={styles.warmDivider} />
+
             {/* Hasil Perhitungan Otomatis: Kue Terjual & Uang Setoran */}
             <View style={styles.settlementHighlightBox}>
               <View style={styles.settlementLeft}>
-                <Text style={styles.settlementOverline}>TERJUAL BERSIH HARI INI</Text>
-                <Text style={styles.settlementSoldCount}>{soldQty} Kue Laku</Text>
+                <View style={styles.soldSolidPill}>
+                  <Text style={styles.soldSolidPillText}>{soldQty} Kue Laku</Text>
+                </View>
                 <Text style={styles.settlementFormula}>
                   ({initialQty} titip − {returnQty} retur) × {formatRupiah(currentSession.unitPrice)}
                 </Text>
@@ -435,7 +437,7 @@ export const ConsignmentScreen = ({ navigation }) => {
               </View>
             </View>
 
-            {/* Pilihan Status Pembayaran: Lunas Tunai vs Masuk Buku Piutang */}
+            {/* Pilihan Status Pembayaran Solid Kontras Tinggi */}
             <Text style={styles.paymentMethodLabel}>STATUS UANG SETORAN SORE:</Text>
             <View style={styles.paymentToggleRow}>
               <TouchableOpacity
@@ -446,14 +448,13 @@ export const ConsignmentScreen = ({ navigation }) => {
                 onPress={() => togglePaidStatus(true)}
                 activeOpacity={0.85}
               >
-                <AssetVisual name="check_badge" size={20} />
                 <Text
                   style={[
                     styles.paymentOptionText,
-                    currentSession.isPaid && { color: '#047857', fontWeight: '900' },
+                    currentSession.isPaid && styles.paymentOptionTextActive,
                   ]}
                 >
-                  Lunas Diterima Tunai
+                  ✓ Lunas Tunai
                 </Text>
               </TouchableOpacity>
 
@@ -465,14 +466,13 @@ export const ConsignmentScreen = ({ navigation }) => {
                 onPress={() => togglePaidStatus(false)}
                 activeOpacity={0.85}
               >
-                <AssetVisual name="warning_badge" size={20} />
                 <Text
                   style={[
                     styles.paymentOptionText,
-                    !currentSession.isPaid && { color: '#B91C1C', fontWeight: '900' },
+                    !currentSession.isPaid && styles.paymentOptionTextActive,
                   ]}
                 >
-                  Tunda / Catat Piutang
+                  ! Catat Piutang
                 </Text>
               </TouchableOpacity>
             </View>
@@ -489,8 +489,6 @@ export const ConsignmentScreen = ({ navigation }) => {
               </Text>
             </AnimatedPressable>
           </View>
-
-          <View style={{ height: 100 }} />
         </View>
       </ScrollView>
 
@@ -507,14 +505,16 @@ export const ConsignmentScreen = ({ navigation }) => {
             <TextInput
               style={styles.modalInput}
               placeholder="Contoh: Kantin SMAN 2"
+              placeholderTextColor="#B45309"
               value={newCanteenName}
               onChangeText={setNewCanteenName}
             />
 
-            <Text style={styles.inputLbl}>Nama Pengurus (PIC)</Text>
+            <Text style={styles.inputLbl}>Nama Pengurus Kantin</Text>
             <TextInput
               style={styles.modalInput}
               placeholder="Contoh: Bu Rahma"
+              placeholderTextColor="#B45309"
               value={newPic}
               onChangeText={setNewPic}
             />
@@ -523,6 +523,7 @@ export const ConsignmentScreen = ({ navigation }) => {
             <TextInput
               style={styles.modalInput}
               placeholder="0812xxxxxxxx"
+              placeholderTextColor="#B45309"
               keyboardType="phone-pad"
               value={newPhone}
               onChangeText={setNewPhone}
@@ -546,7 +547,7 @@ export const ConsignmentScreen = ({ navigation }) => {
         </View>
       </Modal>
 
-      <ModernBottomNav activeTab="Activity" navigation={navigation} />
+      <ModernBottomNav activeTab="Consignment" navigation={navigation} />
     </SafeAreaView>
   );
 };
@@ -554,45 +555,44 @@ export const ConsignmentScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FAF8F5',
   },
   scrollContent: {
-    paddingBottom: 24,
+    paddingBottom: 128,
   },
   bodyPadding: {
-    paddingHorizontal: 18,
+    paddingHorizontal: 16,
     paddingTop: 14,
   },
   sessionSwitcher: {
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFDF9',
     borderRadius: 16,
     padding: 4,
     borderWidth: 1.5,
-    borderColor: '#FED7AA',
+    borderColor: '#FDBA74',
+    borderBottomWidth: 3,
+    borderBottomColor: '#EA580C',
   },
   sessionTab: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 8,
+    paddingVertical: 7,
     borderRadius: 12,
     gap: 6,
   },
-  sessionTabMorningActive: {
-    backgroundColor: '#ECFDF5',
-  },
-  sessionTabAfternoonActive: {
-    backgroundColor: '#FFF7ED',
+  sessionTabActive: {
+    backgroundColor: '#EA580C',
   },
   sessionTabText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#71717A',
+    fontWeight: '800',
+    color: '#78350F',
   },
   sessionTabTextActive: {
-    color: '#18181B',
+    color: '#FFFFFF',
     fontWeight: '900',
   },
   sectionHeaderRow: {
@@ -604,7 +604,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 15.5,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
   },
   sectionLink: {
     fontSize: 12,
@@ -616,14 +616,14 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   canteenCard: {
-    width: 168,
-    backgroundColor: '#FFFFFF',
+    width: 196,
+    backgroundColor: '#FFFDF9',
     borderRadius: 20,
     padding: 12,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: '#FED7AA',
     borderBottomWidth: 3.5,
-    borderBottomColor: '#CBD5E1',
+    borderBottomColor: '#FDBA74',
   },
   canteenCardActive: {
     backgroundColor: '#FFFBEB',
@@ -635,39 +635,42 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 8,
+    gap: 6,
   },
   debtBadge: {
-    backgroundColor: '#FEF2F2',
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-    borderRadius: 8,
+    backgroundColor: '#DC2626',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 9,
+    flexShrink: 1,
   },
   debtBadgeText: {
-    fontSize: 9.5,
-    fontWeight: '800',
-    color: '#DC2626',
+    fontSize: 10,
+    fontWeight: '900',
+    color: '#FFFFFF',
   },
   paidBadge: {
-    backgroundColor: '#ECFDF5',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
+    backgroundColor: '#059669',
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 9,
   },
   paidBadgeText: {
-    fontSize: 9.5,
-    fontWeight: '800',
-    color: '#059669',
+    fontSize: 10,
+    fontWeight: '900',
+    color: '#FFFFFF',
   },
   canteenName: {
     fontSize: 13.5,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
+    lineHeight: 18,
   },
   canteenPic: {
     fontSize: 11.5,
-    fontWeight: '600',
-    color: '#71717A',
-    marginTop: 2,
+    fontWeight: '700',
+    color: '#78350F',
+    marginTop: 3,
   },
   activePartnerBar: {
     flexDirection: 'row',
@@ -677,34 +680,36 @@ const styles = StyleSheet.create({
     padding: 12,
     borderWidth: 1.5,
     borderColor: '#FED7AA',
+    borderBottomWidth: 3,
+    borderBottomColor: '#FDBA74',
     marginBottom: 14,
   },
   activePartnerName: {
     fontSize: 14,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
   },
   activePartnerSub: {
     fontSize: 11.5,
-    fontWeight: '600',
+    fontWeight: '700',
     color: '#78350F',
-    marginTop: 1,
+    marginTop: 2,
   },
   waChatBtn: {
     backgroundColor: '#059669',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingHorizontal: 13,
+    paddingVertical: 9,
     borderRadius: 12,
     borderBottomWidth: 3,
-    borderBottomColor: '#065F46',
+    borderBottomColor: '#047857',
   },
   waChatBtnText: {
     color: '#FFFFFF',
     fontSize: 11.5,
-    fontWeight: '800',
+    fontWeight: '900',
   },
   reconcileCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFDF9',
     borderRadius: 24,
     padding: 16,
     borderWidth: 1.8,
@@ -715,51 +720,51 @@ const styles = StyleSheet.create({
   productBannerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFBEB',
-    borderRadius: 18,
-    padding: 12,
-    marginBottom: 14,
   },
   productTag: {
     fontSize: 10,
-    fontWeight: '800',
+    fontWeight: '900',
     color: '#B45309',
+    letterSpacing: 0.4,
   },
   productTitle: {
     fontSize: 16,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
     marginTop: 1,
   },
   productSubPrice: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '800',
     color: '#059669',
     marginTop: 2,
   },
-  dualInputRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginBottom: 14,
+  warmDivider: {
+    height: 1.5,
+    backgroundColor: '#FEF3C7',
+    marginVertical: 14,
   },
-  qtyControlCard: {
-    flex: 1,
-    backgroundColor: '#F8FAFC',
-    borderRadius: 18,
-    padding: 12,
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+  dualStepperPanel: {
+    flexDirection: 'row',
     alignItems: 'center',
   },
-  qtyControlCardRetur: {
-    backgroundColor: '#FEF2F2',
-    borderColor: '#FECACA',
+  stepperHalfCol: {
+    flex: 1,
+    alignItems: 'center',
+    paddingHorizontal: 4,
+  },
+  stepperVerticalDivider: {
+    width: 1.5,
+    height: 76,
+    backgroundColor: '#FDE68A',
+    marginHorizontal: 8,
   },
   qtyControlLabel: {
     fontSize: 10.5,
     fontWeight: '900',
-    color: '#475569',
+    color: '#78350F',
     marginBottom: 8,
+    letterSpacing: 0.3,
   },
   stepperControlRow: {
     flexDirection: 'row',
@@ -768,12 +773,12 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   stepMiniBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
+    width: 38,
+    height: 38,
+    borderRadius: 11,
+    backgroundColor: '#FFFBEB',
+    borderWidth: 1.5,
+    borderColor: '#FDBA74',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -786,66 +791,68 @@ const styles = StyleSheet.create({
     borderColor: '#991B1B',
   },
   stepMiniBtnText: {
-    fontSize: 13,
+    fontSize: 13.5,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
   },
   stepMiniBtnPlusText: {
-    fontSize: 13,
+    fontSize: 13.5,
     fontWeight: '900',
     color: '#FFFFFF',
   },
   qtyBigInput: {
-    fontSize: 22,
+    fontSize: 23,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
     textAlign: 'center',
-    minWidth: 46,
+    minWidth: 44,
   },
   qtyHintText: {
-    fontSize: 10,
-    fontWeight: '600',
-    color: '#71717A',
+    fontSize: 10.5,
+    fontWeight: '700',
+    color: '#9A3412',
     marginTop: 6,
   },
   settlementHighlightBox: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#ECFDF5',
-    borderRadius: 18,
-    padding: 14,
+    backgroundColor: '#FFFBEB',
+    borderRadius: 16,
+    padding: 13,
     borderWidth: 1.5,
-    borderColor: '#A7F3D0',
+    borderColor: '#FDE68A',
     marginBottom: 14,
   },
   settlementLeft: {
     flex: 1,
+    paddingRight: 8,
   },
-  settlementOverline: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: '#047857',
+  soldSolidPill: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#059669',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 9,
+    marginBottom: 5,
   },
-  settlementSoldCount: {
-    fontSize: 18,
+  soldSolidPillText: {
+    fontSize: 12,
     fontWeight: '900',
-    color: '#065F46',
-    marginTop: 1,
+    color: '#FFFFFF',
   },
   settlementFormula: {
     fontSize: 11,
-    fontWeight: '600',
-    color: '#047857',
-    marginTop: 2,
+    fontWeight: '700',
+    color: '#78350F',
   },
   settlementRight: {
     alignItems: 'flex-end',
   },
   settlementTotalLabel: {
     fontSize: 10.5,
-    fontWeight: '700',
-    color: '#047857',
+    fontWeight: '800',
+    color: '#9A3412',
   },
   settlementTotalAmount: {
     fontSize: 22,
@@ -854,9 +861,10 @@ const styles = StyleSheet.create({
   },
   paymentMethodLabel: {
     fontSize: 11,
-    fontWeight: '800',
-    color: '#52525B',
+    fontWeight: '900',
+    color: '#78350F',
     marginBottom: 8,
+    letterSpacing: 0.3,
   },
   paymentToggleRow: {
     flexDirection: 'row',
@@ -865,29 +873,32 @@ const styles = StyleSheet.create({
   },
   paymentOptionBtn: {
     flex: 1,
-    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 10,
+    paddingVertical: 11,
     paddingHorizontal: 8,
     borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#F8FAFC',
-    gap: 6,
+    borderColor: '#FED7AA',
+    backgroundColor: '#FFFBEB',
+    minHeight: 44,
   },
   paymentOptionPaidActive: {
-    backgroundColor: '#ECFDF5',
-    borderColor: '#10B981',
+    backgroundColor: '#059669',
+    borderColor: '#047857',
   },
   paymentOptionDebtActive: {
-    backgroundColor: '#FEF2F2',
-    borderColor: '#F87171',
+    backgroundColor: '#DC2626',
+    borderColor: '#991B1B',
   },
   paymentOptionText: {
-    fontSize: 11.5,
-    fontWeight: '700',
-    color: '#52525B',
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#78350F',
+  },
+  paymentOptionTextActive: {
+    color: '#FFFFFF',
+    fontWeight: '900',
   },
   saveSessionBtn: {
     backgroundColor: '#EA580C',
@@ -907,7 +918,7 @@ const styles = StyleSheet.create({
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(24, 24, 27, 0.55)',
+    backgroundColor: 'rgba(67, 20, 7, 0.55)',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20,
@@ -915,39 +926,41 @@ const styles = StyleSheet.create({
   modalCard: {
     width: '100%',
     maxWidth: 380,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFDF9',
     borderRadius: 24,
     padding: 20,
+    borderWidth: 1.8,
+    borderColor: '#FDE68A',
   },
   modalTitle: {
     fontSize: 18,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
   },
   modalSub: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#71717A',
+    color: '#78350F',
     marginTop: 2,
     marginBottom: 14,
   },
   inputLbl: {
     fontSize: 12,
     fontWeight: '800',
-    color: '#3F3F46',
+    color: '#78350F',
     marginBottom: 5,
     marginTop: 8,
   },
   modalInput: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFFBEB',
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: '#FED7AA',
     borderRadius: 13,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 13.5,
     fontWeight: '700',
-    color: '#18181B',
+    color: '#431407',
   },
   modalActionRow: {
     flexDirection: 'row',
@@ -958,19 +971,23 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 12,
     borderRadius: 13,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#FFF7ED',
+    borderWidth: 1.5,
+    borderColor: '#FED7AA',
     alignItems: 'center',
   },
   modalCancelText: {
     fontSize: 13,
     fontWeight: '800',
-    color: '#475569',
+    color: '#9A3412',
   },
   modalSaveBtn: {
     flex: 1,
     paddingVertical: 12,
     borderRadius: 13,
     backgroundColor: '#EA580C',
+    borderBottomWidth: 3,
+    borderBottomColor: '#9A3412',
     alignItems: 'center',
   },
   modalSaveText: {

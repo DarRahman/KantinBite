@@ -39,7 +39,7 @@ export const DonutIncomeRatio = ({ posAmount = 145000, consignmentAmount = 17500
             cx={size / 2}
             cy={size / 2}
             r={radius}
-            stroke="#10B981"
+            stroke="#059669"
             strokeWidth={strokeWidth}
             fill="none"
             strokeDasharray={circumference}
@@ -61,13 +61,13 @@ export const DonutIncomeRatio = ({ posAmount = 145000, consignmentAmount = 17500
       <View style={styles.legendWrap}>
         <Text style={styles.cardHeaderTitle}>Porsi Sumber Pemasukan</Text>
         <View style={styles.legendRow}>
-          <View style={[styles.dot, { backgroundColor: '#10B981' }]} />
+          <View style={[styles.barSwatch, { backgroundColor: '#059669' }]} />
           <Text style={styles.legendTitle}>Kasir Eceran</Text>
           <Text style={styles.legendAmount}>{formatRupiah(posAmount)} ({posRatio}%)</Text>
         </View>
 
         <View style={styles.legendRow}>
-          <View style={[styles.dot, { backgroundColor: '#EA580C' }]} />
+          <View style={[styles.barSwatch, { backgroundColor: '#EA580C' }]} />
           <Text style={styles.legendTitle}>Setoran Kantin</Text>
           <Text style={styles.legendAmount}>{formatRupiah(consignmentAmount)} ({csnRatio}%)</Text>
         </View>
@@ -78,13 +78,13 @@ export const DonutIncomeRatio = ({ posAmount = 145000, consignmentAmount = 17500
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFDF9',
     borderRadius: 22,
     padding: 15,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: '#FED7AA',
     borderBottomWidth: 4,
-    borderBottomColor: '#CBD5E1',
+    borderBottomColor: '#FDBA74',
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 16,
@@ -104,42 +104,42 @@ const styles = StyleSheet.create({
   centerNumber: {
     fontSize: 14,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
   },
   centerLabel: {
-    fontSize: 9,
+    fontSize: 9.5,
     fontWeight: '800',
-    color: '#71717A',
+    color: '#9A3412',
   },
   legendWrap: {
     flex: 1,
   },
   cardHeaderTitle: {
-    fontSize: 13,
+    fontSize: 13.5,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
     marginBottom: 6,
   },
   legendRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginVertical: 3,
+    marginVertical: 3.5,
   },
-  dot: {
-    width: 9,
-    height: 9,
-    borderRadius: 4.5,
-    marginRight: 7,
+  barSwatch: {
+    width: 14,
+    height: 6,
+    borderRadius: 3,
+    marginRight: 8,
   },
   legendTitle: {
     fontSize: 11.5,
-    fontWeight: '600',
-    color: '#52525B',
+    fontWeight: '700',
+    color: '#78350F',
     flex: 1,
   },
   legendAmount: {
     fontSize: 11.5,
-    fontWeight: '800',
-    color: '#18181B',
+    fontWeight: '900',
+    color: '#431407',
   },
 });

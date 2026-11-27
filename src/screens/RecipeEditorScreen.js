@@ -16,6 +16,7 @@ import Svg, { Path, Circle, Rect } from 'react-native-svg';
 import { ModernBottomNav } from '../components/ModernBottomNav';
 import { ScenicBanner } from '../components/ScenicBanner';
 import AssetVisual, { SNACK_GALLERY_CATALOG } from '../components/AssetVisual';
+import { EmptyChefState } from '../components/Mascot';
 import { AnimatedPressable, TactilePill } from '../components/PlayfulComponents';
 import { addProduct, getProducts } from '../db/storage';
 import { formatRupiah } from '../utils/formatters';
@@ -29,7 +30,6 @@ export const RecipeEditorScreen = ({ navigation, route }) => {
   const [suggestedSellingPrice, setSuggestedSellingPrice] = useState('1200');
   const [canteenShare, setCanteenShare] = useState('400');
 
-  // State Modal Pop-Up Katalog Galeri Jajanan Penuh
   const [isGalleryOpen, setIsGalleryOpen] = useState(false);
   const [galleryCategory, setGalleryCategory] = useState('Semua');
   const [gallerySearch, setGallerySearch] = useState('');
@@ -73,7 +73,6 @@ export const RecipeEditorScreen = ({ navigation, route }) => {
   const netProfitPerPiece = Math.round(sellPrice - costPerPiece - shareCanteen);
   const totalBatchProfit = Math.round(netProfitPerPiece * portions);
 
-  // Cari info nama gambar yang sedang dipilih
   const isCustomPhoto =
     typeof selectedIcon === 'string' &&
     (selectedIcon.startsWith('data:image') ||
@@ -87,7 +86,6 @@ export const RecipeEditorScreen = ({ navigation, route }) => {
     category: isCustomPhoto ? 'Foto Kustom' : 'Gorengan',
   };
 
-  // Fungsi Unggah Foto Sendiri dari Galeri HP / Perangkat
   const handlePickCustomPhoto = async () => {
     try {
       const result = await DocumentPicker.getDocumentAsync({
@@ -185,24 +183,24 @@ export const RecipeEditorScreen = ({ navigation, route }) => {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFBEB" />
+      <StatusBar barStyle="dark-content" backgroundColor="#FFF7ED" />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* 1. SCENIC HEADER RACIK RESEP (TANPA DOT / JARGON SIMULATOR) */}
+        {/* 1. SCENIC HEADER RACIK RESEP */}
         <ScenicBanner
           scene="hpp_kitchen"
           title="Racik Resep & HPP"
-          subtitle="Hitung otomatis modal per kue & proyeksi laba bersih"
+          subtitle="Hitung modal per kue & perkiraan untung bersih"
           onBackPress={() => navigation.goBack()}
           actionLabel="Simpan"
           onActionPress={handleSaveRecipe}
         />
 
         <View style={styles.bodyPadding}>
-          {/* 2. KARTU PEMILIH GAMBAR JAJANAN (TOMBOL BUKA POP-UP GALERI 26+ ITEM & UPLOAD FOTO) */}
+          {/* 2. KARTU PEMILIH GAMBAR JAJANAN */}
           <Text style={styles.sectionLabel}>GAMBAR MENU JAJANAN</Text>
           <View style={styles.visualSelectorCard}>
             <View style={styles.visualPreviewRow}>
@@ -216,7 +214,7 @@ export const RecipeEditorScreen = ({ navigation, route }) => {
                 </View>
                 <Text style={styles.activeVisualTitle}>{currentCatalogItem.label}</Text>
                 <Text style={styles.activeVisualHint}>
-                  Tersedia 26+ ilustrasi jajanan kantin, gambar netral & upload foto sendiri
+                  Tersedia 26+ ilustrasi jajanan kantin, gambar netral & unggah foto sendiri
                 </Text>
               </View>
             </View>
@@ -234,7 +232,7 @@ export const RecipeEditorScreen = ({ navigation, route }) => {
                   <Rect x="14" y="14" width="7" height="7" rx="1.5" />
                 </Svg>
                 <Text style={styles.openGalleryBtnText}>
-                  Pilih dari Galeri (26+ Kue)
+                  Pilih Galeri (26+ Kue)
                 </Text>
               </AnimatedPressable>
 
@@ -248,7 +246,7 @@ export const RecipeEditorScreen = ({ navigation, route }) => {
                   <Path d="M17 8l-5-5-5 5" />
                   <Path d="M12 3v12" />
                 </Svg>
-                <Text style={styles.uploadPhotoBtnText}>Upload Foto</Text>
+                <Text style={styles.uploadPhotoBtnText}>Unggah Foto</Text>
               </AnimatedPressable>
             </View>
           </View>
@@ -261,6 +259,7 @@ export const RecipeEditorScreen = ({ navigation, route }) => {
               value={recipeName}
               onChangeText={setRecipeName}
               placeholder="Contoh: Risoles Rogout Ayam"
+              placeholderTextColor="#B45309"
             />
 
             <View style={styles.tripleRow}>
@@ -317,12 +316,14 @@ export const RecipeEditorScreen = ({ navigation, route }) => {
               <TextInput
                 style={[styles.textInput, { flex: 1.5, marginBottom: 0 }]}
                 placeholder="Nama bahan..."
+                placeholderTextColor="#B45309"
                 value={newIngName}
                 onChangeText={setNewIngName}
               />
               <TextInput
                 style={[styles.textInput, { flex: 1, marginBottom: 0 }]}
                 placeholder="Biaya Rp"
+                placeholderTextColor="#B45309"
                 keyboardType="numeric"
                 value={newIngCost}
                 onChangeText={setNewIngCost}
@@ -334,7 +335,7 @@ export const RecipeEditorScreen = ({ navigation, route }) => {
           </View>
 
           {/* 5. RINGKASAN HASIL HITUNG HPP & LABA BERSIH */}
-          <View style={styles.simulatorCard}>
+          <View style={styles.summaryCard}>
             <View style={styles.simTopRow}>
               <AssetVisual name={selectedIcon} size={62} />
               <View style={{ flex: 1, marginLeft: 12 }}>
@@ -343,7 +344,7 @@ export const RecipeEditorScreen = ({ navigation, route }) => {
                   Untung Bersih: +{formatRupiah(netProfitPerPiece)} / pcs
                 </Text>
                 <Text style={styles.simBatchSub}>
-                  Total Laba 1 Adonan ({portions} kue): {formatRupiah(totalBatchProfit)}
+                  Total Untung 1 Adonan ({portions} kue): {formatRupiah(totalBatchProfit)}
                 </Text>
               </View>
             </View>
@@ -373,8 +374,6 @@ export const RecipeEditorScreen = ({ navigation, route }) => {
               <Text style={styles.saveFullBtnText}>Simpan Resep & Terapkan HPP</Text>
             </AnimatedPressable>
           </View>
-
-          <View style={{ height: 100 }} />
         </View>
       </ScrollView>
 
@@ -382,9 +381,8 @@ export const RecipeEditorScreen = ({ navigation, route }) => {
       <Modal visible={isGalleryOpen} transparent animationType="slide">
         <View style={styles.modalBackdrop}>
           <View style={styles.galleryModalSheet}>
-            {/* Header Modal */}
             <View style={styles.modalHeaderRow}>
-              <View>
+              <View style={{ flex: 1, paddingRight: 8 }}>
                 <Text style={styles.modalTitle}>Katalog Galeri Jajanan Kantin</Text>
                 <Text style={styles.modalSubtitle}>
                   Pilih dari 26 gambar jajanan, gambar netral, atau unggah foto sendiri
@@ -398,7 +396,6 @@ export const RecipeEditorScreen = ({ navigation, route }) => {
               </TouchableOpacity>
             </View>
 
-            {/* Banner Unggah Foto Sendiri & Pilihan Universal Netral */}
             <TouchableOpacity
               style={styles.customUploadBanner}
               activeOpacity={0.85}
@@ -412,7 +409,7 @@ export const RecipeEditorScreen = ({ navigation, route }) => {
                   Punya Foto Jajanan Unik Sendiri?
                 </Text>
                 <Text style={styles.uploadBannerSub}>
-                  Klik di sini untuk memilih foto langsung dari galeri HP Anda
+                  Sentuh di sini untuk memilih foto langsung dari galeri HP
                 </Text>
               </View>
               <View style={styles.uploadBannerCta}>
@@ -420,22 +417,20 @@ export const RecipeEditorScreen = ({ navigation, route }) => {
               </View>
             </TouchableOpacity>
 
-            {/* Pencarian Jajanan di Galeri */}
             <View style={styles.gallerySearchBox}>
               <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="#9A3412" strokeWidth={2.2}>
                 <Circle cx="11" cy="11" r="8" />
                 <Path d="M21 21l-4.35-4.35" />
               </Svg>
               <TextInput
-                placeholder="Cari jajanan (misal: risoles, donat, mendoan, netral)..."
-                placeholderTextColor="#A1A1AA"
+                placeholder="Cari jajanan (risoles, donat, mendoan)..."
+                placeholderTextColor="#B45309"
                 style={styles.gallerySearchInput}
                 value={gallerySearch}
                 onChangeText={setGallerySearch}
               />
             </View>
 
-            {/* Filter Kategori Galeri */}
             <View style={{ marginBottom: 10 }}>
               <ScrollView
                 horizontal
@@ -453,50 +448,57 @@ export const RecipeEditorScreen = ({ navigation, route }) => {
               </ScrollView>
             </View>
 
-            {/* Grid 3 Kolom 26+ Gambar Jajanan */}
             <ScrollView
               showsVerticalScrollIndicator={false}
               contentContainerStyle={styles.galleryGridScroll}
             >
-              <View style={styles.galleryGrid}>
-                {filteredGallery.map((item) => {
-                  const isSel = selectedIcon === item.key;
-                  const isNeutral = item.category === 'Universal Netral';
-                  return (
-                    <AnimatedPressable
-                      key={item.key}
-                      scaleTo={0.94}
-                      onPress={() => {
-                        setSelectedIcon(item.key);
-                        setIsGalleryOpen(false);
-                      }}
-                      style={[
-                        styles.galleryItemCard,
-                        isNeutral && styles.galleryItemNeutral,
-                        isSel && styles.galleryItemSelected,
-                      ]}
-                    >
-                      <AssetVisual name={item.key} size={56} />
-                      <Text
+              {filteredGallery.length === 0 ? (
+                <EmptyChefState
+                  title="Gambar tidak ditemukan"
+                  subtitle="Coba kata kunci lain atau unggah foto jajanan sendiri."
+                  pose="baker_box"
+                />
+              ) : (
+                <View style={styles.galleryGrid}>
+                  {filteredGallery.map((item) => {
+                    const isSel = selectedIcon === item.key;
+                    const isNeutral = item.category === 'Universal Netral';
+                    return (
+                      <AnimatedPressable
+                        key={item.key}
+                        scaleTo={0.94}
+                        onPress={() => {
+                          setSelectedIcon(item.key);
+                          setIsGalleryOpen(false);
+                        }}
                         style={[
-                          styles.galleryItemLabel,
-                          isSel && { color: '#EA580C', fontWeight: '900' },
+                          styles.galleryItemCard,
+                          isNeutral && styles.galleryItemNeutral,
+                          isSel && styles.galleryItemSelected,
                         ]}
-                        numberOfLines={2}
                       >
-                        {item.label}
-                      </Text>
-                      <Text style={styles.galleryItemCatText}>{item.category}</Text>
-                    </AnimatedPressable>
-                  );
-                })}
-              </View>
+                        <AssetVisual name={item.key} size={56} />
+                        <Text
+                          style={[
+                            styles.galleryItemLabel,
+                            isSel && { color: '#EA580C', fontWeight: '900' },
+                          ]}
+                          numberOfLines={2}
+                        >
+                          {item.label}
+                        </Text>
+                        <Text style={styles.galleryItemCatText}>{item.category}</Text>
+                      </AnimatedPressable>
+                    );
+                  })}
+                </View>
+              )}
             </ScrollView>
           </View>
         </View>
       </Modal>
 
-      <ModernBottomNav activeTab="Wallet" navigation={navigation} />
+      <ModernBottomNav activeTab="Hpp" navigation={navigation} />
     </SafeAreaView>
   );
 };
@@ -504,13 +506,13 @@ export const RecipeEditorScreen = ({ navigation, route }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FAF8F5',
   },
   scrollContent: {
-    paddingBottom: 24,
+    paddingBottom: 124,
   },
   bodyPadding: {
-    paddingHorizontal: 18,
+    paddingHorizontal: 16,
     paddingTop: 14,
   },
   sectionLabel: {
@@ -539,7 +541,7 @@ const styles = StyleSheet.create({
     width: 84,
     height: 84,
     borderRadius: 22,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFDF9',
     borderWidth: 1.5,
     borderColor: '#FDBA74',
     alignItems: 'center',
@@ -551,18 +553,16 @@ const styles = StyleSheet.create({
   },
   categorySmallPill: {
     alignSelf: 'flex-start',
-    backgroundColor: '#FEF3C7',
+    backgroundColor: '#EA580C',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#FDE68A',
     marginBottom: 4,
   },
   categorySmallText: {
     fontSize: 10,
-    fontWeight: '800',
-    color: '#92400E',
+    fontWeight: '900',
+    color: '#FFFFFF',
   },
   activeVisualTitle: {
     fontSize: 16,
@@ -600,7 +600,7 @@ const styles = StyleSheet.create({
   },
   uploadPhotoBtn: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFDF9',
     borderRadius: 14,
     paddingVertical: 11,
     paddingHorizontal: 10,
@@ -619,7 +619,7 @@ const styles = StyleSheet.create({
     fontWeight: '900',
   },
   formCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFDF9',
     borderRadius: 22,
     padding: 15,
     borderWidth: 1.5,
@@ -655,7 +655,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: '#FFF7ED',
+    borderBottomColor: '#FEF3C7',
   },
   ingItemName: {
     fontSize: 13,
@@ -669,17 +669,15 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   removeBtn: {
-    backgroundColor: '#FFF7ED',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    backgroundColor: '#DC2626',
+    paddingHorizontal: 9,
+    paddingVertical: 5,
     borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#FDBA74',
   },
   removeBtnText: {
     fontSize: 10.5,
-    fontWeight: '800',
-    color: '#C2410C',
+    fontWeight: '900',
+    color: '#FFFFFF',
   },
   addIngRow: {
     flexDirection: 'row',
@@ -698,7 +696,7 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     color: '#FFFFFF',
   },
-  simulatorCard: {
+  summaryCard: {
     backgroundColor: '#FFFBEB',
     borderRadius: 24,
     padding: 16,
@@ -720,7 +718,7 @@ const styles = StyleSheet.create({
   simMainProfit: {
     fontSize: 16.5,
     fontWeight: '900',
-    color: '#15803D',
+    color: '#059669',
     marginTop: 2,
   },
   simBatchSub: {
@@ -736,7 +734,7 @@ const styles = StyleSheet.create({
   },
   simBox: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFDF9',
     borderRadius: 13,
     padding: 10,
     alignItems: 'center',
@@ -767,7 +765,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '900',
   },
-  // MODAL GALERI POP-UP
   modalBackdrop: {
     flex: 1,
     backgroundColor: 'rgba(67, 20, 7, 0.55)',
@@ -778,7 +775,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 420,
     maxHeight: '88%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFDF9',
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     padding: 18,
@@ -831,7 +828,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 14,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFDF9',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -902,7 +899,7 @@ const styles = StyleSheet.create({
     borderColor: '#FDBA74',
   },
   galleryItemSelected: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFDF9',
     borderColor: '#EA580C',
     borderBottomColor: '#9A3412',
     borderWidth: 2,

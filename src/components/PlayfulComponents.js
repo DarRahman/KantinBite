@@ -36,9 +36,8 @@ const OUTER_LAYOUT_KEYS = new Set([
 
 /**
  * AnimatedPressable — Pembungkus Sentuhan Membal (Spring Scale Micro-interaction)
- * Kompatibel 100% dengan Yoga Flexbox Android Native (Expo Go & APK):
  * Memisahkan outer layout styles (flex, width, margin, alignSelf) ke <Pressable>
- * sehingga kartu 50-50 dan grid 4 kolom tidak pernah menyusut/gepeng di HP Android.
+ * sehingga kartu 50-50 dan grid 4 kolom tetap proporsional di HP Android.
  */
 export function AnimatedPressable({
   children,
@@ -112,8 +111,8 @@ export function AnimatedPressable({
  */
 export function AnimatedProgressBar({
   percent = 50,
-  color = '#10B981',
-  trackColor = '#F1F5F9',
+  color = '#059669',
+  trackColor = '#FEF3C7',
   height = 8,
 }) {
   const widthAnim = useRef(new Animated.Value(0)).current;
@@ -160,13 +159,13 @@ export function TactileButton({
       case 'primary':
         return { bg: '#EA580C', border: '#C2410C', text: '#FFFFFF', shadow: '#9A3412' };
       case 'secondary':
-        return { bg: '#FFFFFF', border: '#E2E8F0', text: '#1E293B', shadow: '#CBD5E1' };
+        return { bg: '#FFFDF9', border: '#FED7AA', text: '#431407', shadow: '#FDBA74' };
       case 'accent':
-        return { bg: '#FEF3C7', border: '#FDE68A', text: '#B45309', shadow: '#F59E0B' };
+        return { bg: '#FEF3C7', border: '#FDE68A', text: '#92400E', shadow: '#F59E0B' };
       case 'success':
-        return { bg: '#10B981', border: '#059669', text: '#FFFFFF', shadow: '#047857' };
+        return { bg: '#059669', border: '#047857', text: '#FFFFFF', shadow: '#065F46' };
       case 'danger':
-        return { bg: '#FEF2F2', border: '#FECACA', text: '#DC2626', shadow: '#FCA5A5' };
+        return { bg: '#DC2626', border: '#B91C1C', text: '#FFFFFF', shadow: '#991B1B' };
       default:
         return { bg: '#EA580C', border: '#C2410C', text: '#FFFFFF', shadow: '#9A3412' };
     }
@@ -186,7 +185,7 @@ export function TactileButton({
           borderColor: colors.border,
           borderBottomColor: colors.shadow,
           borderBottomWidth: 4,
-          opacity: disabled ? 0.6 : 1,
+          opacity: disabled ? 0.65 : 1,
         },
         size === 'lg' && styles.btnLg,
         size === 'sm' && styles.btnSm,
@@ -217,7 +216,7 @@ export function TactileButton({
 export function BentoCard({
   children,
   style,
-  bg = '#FFFFFF',
+  bg = '#FFFDF9',
   accentBorder,
   onPress,
 }) {
@@ -230,7 +229,8 @@ export function BentoCard({
           styles.bento,
           {
             backgroundColor: bg,
-            borderColor: accentBorder || '#E2E8F0',
+            borderColor: accentBorder || '#FED7AA',
+            borderBottomColor: accentBorder || '#FDBA74',
           },
           style,
         ]}
@@ -246,7 +246,8 @@ export function BentoCard({
         styles.bento,
         {
           backgroundColor: bg,
-          borderColor: accentBorder || '#E2E8F0',
+          borderColor: accentBorder || '#FED7AA',
+          borderBottomColor: accentBorder || '#FDBA74',
         },
         style,
       ]}
@@ -342,10 +343,10 @@ const styles = StyleSheet.create({
     borderBottomColor: '#9A3412',
   },
   pillInactive: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#E2E8F0',
+    backgroundColor: '#FFFDF9',
+    borderColor: '#FED7AA',
     borderBottomWidth: 3,
-    borderBottomColor: '#CBD5E1',
+    borderBottomColor: '#FDBA74',
   },
   pillIcon: {
     marginRight: 6,
@@ -353,7 +354,7 @@ const styles = StyleSheet.create({
   pillText: {
     fontSize: 12.5,
     fontWeight: '800',
-    color: '#52525B',
+    color: '#78350F',
   },
   pillTextActive: {
     color: '#FFFFFF',
@@ -369,12 +370,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#9A3412',
   },
   pillBadgeInactive: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#FEF3C7',
   },
   pillBadgeText: {
     fontSize: 10.5,
     fontWeight: '800',
-    color: '#52525B',
+    color: '#78350F',
   },
   pillBadgeTextActive: {
     color: '#FFFFFF',

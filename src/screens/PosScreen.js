@@ -9,16 +9,18 @@ import {
   StatusBar,
   Alert,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path, Circle } from 'react-native-svg';
 import { ModernBottomNav } from '../components/ModernBottomNav';
 import { ScenicBanner } from '../components/ScenicBanner';
 import AssetVisual from '../components/AssetVisual';
+import { EmptyChefState } from '../components/Mascot';
 import { AnimatedPressable, TactilePill } from '../components/PlayfulComponents';
 import { getProducts, addPosTransaction } from '../db/storage';
 import { formatRupiah } from '../utils/formatters';
 
 export const PosScreen = ({ navigation }) => {
+  const insets = useSafeAreaInsets();
   const [products, setProducts] = useState([]);
   const [cart, setCart] = useState({});
   const [cashReceived, setCashReceived] = useState('');
@@ -45,7 +47,6 @@ export const PosScreen = ({ navigation }) => {
   const loadProducts = async () => {
     const p = await getProducts();
     if (p && p.length > 0) {
-      // Gabungkan produk tersimpan dengan variasi etalase tambahan agar etalase kaya visual
       const existingIds = new Set(p.map((x) => x.id));
       const extras = defaultProducts.filter((d) => !existingIds.has(d.id));
       setProducts([...p, ...extras]);
@@ -120,36 +121,37 @@ export const PosScreen = ({ navigation }) => {
     });
   };
 
+  const dockBottomOffset = Math.max(insets.bottom, 10) + 74;
+
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FEF3C7" />
+      <StatusBar barStyle="dark-content" backgroundColor="#FFF7ED" />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* 1. SCENIC BAKERY POS BANNER (TERINSPIRASI JUJULY CAFE) */}
+        {/* 1. SCENIC BAKERY POS BANNER */}
         <ScenicBanner
           scene="pos_bakery"
-          badgeText="ETALASE KASIR LAPAK"
           title="Kasir Kilat Jajanan"
           subtitle="Sentuh kue untuk tambah pesanan & hitung kembalian"
           actionLabel="+ Kue Baru"
           onActionPress={() => navigation.navigate('RecipeEditor')}
         >
           <View style={styles.searchBox}>
-            <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="#9A3412" strokeWidth={2.2}>
+            <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="#9A3412" strokeWidth={2.3}>
               <Circle cx="11" cy="11" r="8" />
               <Path d="M21 21l-4.35-4.35" />
             </Svg>
             <TextInput
               placeholder="Cari nama jajanan di etalase..."
-              placeholderTextColor="#A1A1AA"
+              placeholderTextColor="#B45309"
               style={styles.searchInput}
               value={searchQuery}
               onChangeText={setSearchQuery}
             />
-            {count > 0 && (
+            {count > 0 ? (
               <TouchableOpacity
                 onPress={() => {
                   setCart({});
@@ -157,9 +159,9 @@ export const PosScreen = ({ navigation }) => {
                 }}
                 style={styles.resetCartPill}
               >
-                <Text style={styles.resetCartText}>Kosongkan ({count})</Text>
+                <Text style={styles.resetCartText}>Hapus ({count})</Text>
               </TouchableOpacity>
-            )}
+            ) : null}
           </View>
         </ScenicBanner>
 
@@ -181,77 +183,83 @@ export const PosScreen = ({ navigation }) => {
           </ScrollView>
 
           {/* 3. GRID 2 KOLOM ETALASE KUE BERGAMBAR PIRING SAJI */}
-          <View style={styles.posGrid}>
-            {filteredProducts.map((item) => {
-              const qty = cart[item.id] || 0;
-              const isSelected = qty > 0;
+          {filteredProducts.length === 0 ? (
+            <EmptyChefState
+              title="Jajanan tidak ditemukan"
+              subtitle="Coba pilih kategori Semua atau ubah kata pencarian."
+              pose="cashier"
+            />
+          ) : (
+            <View style={styles.posGrid}>
+              {filteredProducts.map((item) => {
+                const qty = cart[item.id] || 0;
+                const isSelected = qty > 0;
 
-              return (
-                <AnimatedPressable
-                  key={item.id}
-                  scaleTo={0.97}
-                  onPress={() => updateQuantity(item.id, 1)}
-                  style={[styles.posCard, isSelected && styles.posCardSelected]}
-                >
-                  {/* Header Kecil Kartu: Stok & Badge Jumlah */}
-                  <View style={styles.cardTopMeta}>
-                    <View style={styles.stockSoftBadge}>
-                      <Text style={styles.stockSoftText}>Sisa {item.stock || 35}</Text>
-                    </View>
-                    {isSelected ? (
-                      <View style={styles.selectedBadge}>
-                        <Text style={styles.selectedBadgeText}>{qty}x</Text>
+                return (
+                  <AnimatedPressable
+                    key={item.id}
+                    scaleTo={0.97}
+                    onPress={() => updateQuantity(item.id, 1)}
+                    style={[styles.posCard, isSelected && styles.posCardSelected]}
+                  >
+                    <View style={styles.cardTopMeta}>
+                      <View style={styles.stockSoftBadge}>
+                        <Text style={styles.stockSoftText}>Sisa {item.stock || 35}</Text>
                       </View>
-                    ) : null}
-                  </View>
+                      {isSelected ? (
+                        <View style={styles.selectedBadge}>
+                          <Text style={styles.selectedBadgeText}>{qty}x</Text>
+                        </View>
+                      ) : null}
+                    </View>
 
-                  {/* Ilustrasi Jajanan di Atas Piring */}
-                  <View style={styles.posThumbWrap}>
-                    <AssetVisual
-                      name={item.icon || item.type || 'risoles_rogout'}
-                      size={76}
-                    />
-                  </View>
+                    <View style={styles.posThumbWrap}>
+                      <AssetVisual
+                        name={item.icon || item.type || 'risoles_rogout'}
+                        size={76}
+                      />
+                    </View>
 
-                  <Text style={styles.posItemName} numberOfLines={1}>
-                    {item.name}
-                  </Text>
-                  <Text style={styles.posItemPrice}>{formatRupiah(item.price)}</Text>
-
-                  {/* Stepper Empuk Ramah Jempol */}
-                  <View style={styles.stepperRow}>
-                    <TouchableOpacity
-                      style={[styles.stepBtn, qty === 0 && styles.stepBtnDisabled]}
-                      onPress={() => updateQuantity(item.id, -1)}
-                      activeOpacity={0.7}
-                      disabled={qty === 0}
-                    >
-                      <Text style={[styles.stepBtnText, qty === 0 && styles.stepBtnTextDisabled]}>
-                        −
-                      </Text>
-                    </TouchableOpacity>
-
-                    <Text style={[styles.stepQtyVal, qty === 0 && styles.stepQtyValZero]}>
-                      {qty}
+                    <Text style={styles.posItemName} numberOfLines={1}>
+                      {item.name}
                     </Text>
+                    <Text style={styles.posItemPrice}>{formatRupiah(item.price)}</Text>
 
-                    <TouchableOpacity
-                      style={[styles.stepBtn, styles.stepBtnAdd]}
-                      onPress={() => updateQuantity(item.id, 1)}
-                      activeOpacity={0.7}
-                    >
-                      <Text style={styles.stepBtnAddText}>+</Text>
-                    </TouchableOpacity>
-                  </View>
-                </AnimatedPressable>
-              );
-            })}
-          </View>
+                    {/* Stepper Empuk Ramah Jempol */}
+                    <View style={styles.stepperRow}>
+                      <TouchableOpacity
+                        style={[styles.stepBtn, qty === 0 && styles.stepBtnDisabled]}
+                        onPress={() => updateQuantity(item.id, -1)}
+                        activeOpacity={0.7}
+                        disabled={qty === 0}
+                      >
+                        <Text style={[styles.stepBtnText, qty === 0 && styles.stepBtnTextDisabled]}>
+                          −
+                        </Text>
+                      </TouchableOpacity>
+
+                      <Text style={[styles.stepQtyVal, qty === 0 && styles.stepQtyValZero]}>
+                        {qty}
+                      </Text>
+
+                      <TouchableOpacity
+                        style={[styles.stepBtn, styles.stepBtnAdd]}
+                        onPress={() => updateQuantity(item.id, 1)}
+                        activeOpacity={0.7}
+                      >
+                        <Text style={styles.stepBtnAddText}>+</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </AnimatedPressable>
+                );
+              })}
+            </View>
+          )}
         </View>
       </ScrollView>
 
       {/* 4. DOCK PEMBAYARAN & KEMBALIAN CEPAT */}
-      <View style={styles.floatingCheckoutDock}>
+      <View style={[styles.floatingCheckoutDock, { bottom: dockBottomOffset }]}>
         <View style={styles.quickCashRow}>
           <TouchableOpacity
             style={[
@@ -299,7 +307,7 @@ export const PosScreen = ({ navigation }) => {
                 ? `Kembalian (Tunai ${formatRupiah(receivedNum)})`
                 : 'Kembalian Pelanggan'}
             </Text>
-            <Text style={[styles.billChangeAmt, receivedNum === 0 && { color: '#71717A' }]}>
+            <Text style={[styles.billChangeAmt, receivedNum === 0 && { color: '#9A3412' }]}>
               {receivedNum >= total && total > 0 ? formatRupiah(changeNum) : 'Rp 0'}
             </Text>
           </View>
@@ -312,7 +320,7 @@ export const PosScreen = ({ navigation }) => {
           disabled={total === 0}
         >
           <AssetVisual name="receipt_bill" size={20} />
-          <Text style={styles.payBtnText}>
+          <Text style={[styles.payBtnText, total === 0 && styles.payBtnTextDisabled]}>
             {total > 0
               ? `Terima Pembayaran • ${formatRupiah(total)}`
               : 'Pilih Kue untuk Mulai Kasir'}
@@ -320,7 +328,7 @@ export const PosScreen = ({ navigation }) => {
         </AnimatedPressable>
       </View>
 
-      <ModernBottomNav activeTab="Kasir" navigation={navigation} />
+      <ModernBottomNav activeTab="Pos" navigation={navigation} />
     </SafeAreaView>
   );
 };
@@ -328,7 +336,7 @@ export const PosScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FAF8F5',
   },
   scrollContent: {
     paddingBottom: 250,
@@ -340,35 +348,33 @@ const styles = StyleSheet.create({
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFDF9',
     borderRadius: 16,
     paddingHorizontal: 12,
-    paddingVertical: 7,
+    paddingVertical: 6,
     borderWidth: 1.5,
-    borderColor: '#FDE68A',
+    borderColor: '#FDBA74',
     borderBottomWidth: 3,
-    borderBottomColor: '#F59E0B',
+    borderBottomColor: '#EA580C',
   },
   searchInput: {
     flex: 1,
     marginLeft: 8,
     fontSize: 12.5,
     fontWeight: '700',
-    color: '#18181B',
+    color: '#431407',
     paddingVertical: 2,
   },
   resetCartPill: {
-    backgroundColor: '#FEF2F2',
+    backgroundColor: '#DC2626',
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 9,
-    borderWidth: 1,
-    borderColor: '#FECACA',
   },
   resetCartText: {
     fontSize: 10.5,
-    fontWeight: '800',
-    color: '#DC2626',
+    fontWeight: '900',
+    color: '#FFFFFF',
   },
   categoryRow: {
     paddingBottom: 12,
@@ -381,17 +387,17 @@ const styles = StyleSheet.create({
   },
   posCard: {
     width: '48.2%',
-    backgroundColor: '#FFFBEB',
+    backgroundColor: '#FFFDF9',
     borderRadius: 22,
     padding: 12,
     borderWidth: 1.5,
-    borderColor: '#FDE68A',
+    borderColor: '#FED7AA',
     borderBottomWidth: 4,
-    borderBottomColor: '#F59E0B',
+    borderBottomColor: '#FDBA74',
     alignItems: 'center',
   },
   posCardSelected: {
-    backgroundColor: '#FFF7ED',
+    backgroundColor: '#FFFBEB',
     borderColor: '#EA580C',
     borderBottomColor: '#9A3412',
   },
@@ -402,14 +408,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   stockSoftBadge: {
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 7,
+    backgroundColor: '#FEF3C7',
+    paddingHorizontal: 8,
     paddingVertical: 2.5,
     borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#FDE68A',
   },
   stockSoftText: {
     fontSize: 9.5,
-    fontWeight: '700',
+    fontWeight: '800',
     color: '#78350F',
   },
   selectedBadge: {
@@ -431,7 +439,7 @@ const styles = StyleSheet.create({
   posItemName: {
     fontSize: 13.5,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
     textAlign: 'center',
   },
   posItemPrice: {
@@ -446,7 +454,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     width: '100%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFBEB',
     borderRadius: 14,
     padding: 4,
     borderWidth: 1,
@@ -456,23 +464,27 @@ const styles = StyleSheet.create({
     width: 34,
     height: 32,
     borderRadius: 10,
-    backgroundColor: '#F4F4F5',
+    backgroundColor: '#FFFDF9',
+    borderWidth: 1,
+    borderColor: '#FED7AA',
     alignItems: 'center',
     justifyContent: 'center',
   },
   stepBtnDisabled: {
-    opacity: 0.45,
+    backgroundColor: '#FEF3C7',
+    borderColor: '#FDE68A',
   },
   stepBtnAdd: {
     backgroundColor: '#EA580C',
+    borderColor: '#C2410C',
   },
   stepBtnText: {
     fontSize: 17,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
   },
   stepBtnTextDisabled: {
-    color: '#A1A1AA',
+    color: '#B45309',
   },
   stepBtnAddText: {
     fontSize: 17,
@@ -482,17 +494,16 @@ const styles = StyleSheet.create({
   stepQtyVal: {
     fontSize: 14.5,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
   },
   stepQtyValZero: {
-    color: '#A1A1AA',
+    color: '#B45309',
   },
   floatingCheckoutDock: {
     position: 'absolute',
-    bottom: 82,
     left: 12,
     right: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFDF9',
     borderRadius: 22,
     padding: 12,
     borderWidth: 1.8,
@@ -500,7 +511,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 4.5,
     borderBottomColor: '#FDBA74',
     elevation: 10,
-    shadowColor: '#78350F',
+    shadowColor: '#431407',
     shadowOffset: { width: 0, height: -3 },
     shadowOpacity: 0.12,
     shadowRadius: 10,
@@ -513,16 +524,16 @@ const styles = StyleSheet.create({
   },
   cashChip: {
     flex: 1,
-    paddingVertical: 6,
+    paddingVertical: 7,
     borderRadius: 10,
     backgroundColor: '#FFFBEB',
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: '#FDE68A',
     alignItems: 'center',
   },
   cashChipExact: {
-    backgroundColor: '#DCFCE7',
-    borderColor: '#10B981',
+    backgroundColor: '#059669',
+    borderColor: '#047857',
   },
   cashChipActive: {
     backgroundColor: '#EA580C',
@@ -534,10 +545,12 @@ const styles = StyleSheet.create({
     color: '#78350F',
   },
   cashChipTextExact: {
-    color: '#047857',
+    color: '#FFFFFF',
+    fontWeight: '900',
   },
   cashChipTextActive: {
     color: '#FFFFFF',
+    fontWeight: '900',
   },
   billSummaryRow: {
     flexDirection: 'row',
@@ -549,17 +562,17 @@ const styles = StyleSheet.create({
   billTotalLbl: {
     fontSize: 10.5,
     fontWeight: '700',
-    color: '#71717A',
+    color: '#78350F',
   },
   billTotalAmt: {
     fontSize: 18,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
   },
   billChangeLbl: {
     fontSize: 10.5,
     fontWeight: '700',
-    color: '#71717A',
+    color: '#78350F',
   },
   billChangeAmt: {
     fontSize: 16,
@@ -578,12 +591,15 @@ const styles = StyleSheet.create({
     borderBottomColor: '#9A3412',
   },
   payBtnDisabled: {
-    backgroundColor: '#E4E4E7',
-    borderBottomColor: '#D4D4D8',
+    backgroundColor: '#FED7AA',
+    borderBottomColor: '#FDBA74',
   },
   payBtnText: {
     color: '#FFFFFF',
     fontSize: 13.5,
     fontWeight: '900',
+  },
+  payBtnTextDisabled: {
+    color: '#9A3412',
   },
 });

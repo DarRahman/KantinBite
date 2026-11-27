@@ -11,7 +11,6 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ModernBottomNav } from '../components/ModernBottomNav';
 import { ScenicBanner } from '../components/ScenicBanner';
-import AssetVisual from '../components/AssetVisual';
 import { PartnerAvatar, CanteenPodiumScene } from '../components/Mascot';
 import { AnimatedPressable, AnimatedProgressBar } from '../components/PlayfulComponents';
 import { getCanteens } from '../db/storage';
@@ -106,7 +105,7 @@ export const PartnerDirectoryScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFEDD5" />
+      <StatusBar barStyle="dark-content" backgroundColor="#FFF7ED" />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
@@ -115,7 +114,6 @@ export const PartnerDirectoryScreen = ({ navigation }) => {
         {/* 1. SCENIC CANTEEN DIRECTORY HEADER */}
         <ScenicBanner
           scene="canteen_afternoon"
-          badgeText="JARINGAN MITRA KONSINYASI"
           title="Direktori & Podium Kantin"
           subtitle="Peringkat serapan kue tertinggi & kontak pengurus kantin"
           onBackPress={() => navigation.goBack()}
@@ -124,7 +122,7 @@ export const PartnerDirectoryScreen = ({ navigation }) => {
         />
 
         <View style={styles.bodyPadding}>
-          {/* 2. PODIUM 3 MITRA KANTIN TERLARIS (TERINSPIRASI REFERENSI 2 & 5) */}
+          {/* 2. PODIUM 3 MITRA KANTIN TERLARIS */}
           <Text style={styles.sectionTitle}>Podium Mitra Serapan Tertinggi</Text>
           <CanteenPodiumScene
             topThree={[
@@ -134,7 +132,7 @@ export const PartnerDirectoryScreen = ({ navigation }) => {
             ]}
           />
 
-          {/* 3. DAFTAR KARTU MITRA DENGAN AVATAR KARAKTER PIC */}
+          {/* 3. DAFTAR KARTU MITRA DENGAN AVATAR KARAKTER PENGURUS */}
           <Text style={styles.sectionTitle}>Daftar Gerai & Pengurus Kantin</Text>
 
           {partners.map((p, idx) => (
@@ -144,7 +142,7 @@ export const PartnerDirectoryScreen = ({ navigation }) => {
                 <View style={styles.partnerHeadInfo}>
                   <Text style={styles.partnerName}>{p.name}</Text>
                   <Text style={styles.partnerPic}>
-                    PIC: {p.pic} • {p.address}
+                    Pengurus: {p.pic} • {p.address}
                   </Text>
                 </View>
                 <View style={styles.absorptionBadge}>
@@ -156,7 +154,7 @@ export const PartnerDirectoryScreen = ({ navigation }) => {
                 <AnimatedProgressBar
                   percent={p.absorption}
                   color="#059669"
-                  trackColor="#ECFDF5"
+                  trackColor="#FEF3C7"
                   height={8}
                 />
               </View>
@@ -184,7 +182,7 @@ export const PartnerDirectoryScreen = ({ navigation }) => {
                   style={styles.waBtn}
                   onPress={() => handleCallOrWhatsApp(p)}
                 >
-                  <Text style={styles.waBtnText}>Chat WhatsApp PIC</Text>
+                  <Text style={styles.waBtnText}>Chat WhatsApp Pengurus</Text>
                 </AnimatedPressable>
 
                 <AnimatedPressable
@@ -197,12 +195,10 @@ export const PartnerDirectoryScreen = ({ navigation }) => {
               </View>
             </View>
           ))}
-
-          <View style={{ height: 100 }} />
         </View>
       </ScrollView>
 
-      <ModernBottomNav activeTab="Activity" navigation={navigation} />
+      <ModernBottomNav activeTab="Consignment" navigation={navigation} />
     </SafeAreaView>
   );
 };
@@ -210,29 +206,29 @@ export const PartnerDirectoryScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FAF8F5',
   },
   scrollContent: {
-    paddingBottom: 24,
+    paddingBottom: 124,
   },
   bodyPadding: {
-    paddingHorizontal: 18,
+    paddingHorizontal: 16,
     paddingTop: 14,
   },
   sectionTitle: {
     fontSize: 16,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
     marginBottom: 10,
   },
   partnerCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFDF9',
     borderRadius: 22,
     padding: 15,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: '#FED7AA',
     borderBottomWidth: 4,
-    borderBottomColor: '#CBD5E1',
+    borderBottomColor: '#FDBA74',
     marginBottom: 14,
   },
   cardHeaderRow: {
@@ -247,24 +243,24 @@ const styles = StyleSheet.create({
   partnerName: {
     fontSize: 15,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
   },
   partnerPic: {
     fontSize: 11.5,
-    fontWeight: '600',
-    color: '#71717A',
+    fontWeight: '700',
+    color: '#78350F',
     marginTop: 2,
   },
   absorptionBadge: {
-    backgroundColor: '#DCFCE7',
+    backgroundColor: '#059669',
     paddingHorizontal: 9,
     paddingVertical: 5,
     borderRadius: 10,
   },
   absorptionBadgeText: {
-    fontSize: 11,
+    fontSize: 10.5,
     fontWeight: '900',
-    color: '#047857',
+    color: '#FFFFFF',
   },
   metaGridRow: {
     flexDirection: 'row',
@@ -273,6 +269,8 @@ const styles = StyleSheet.create({
     padding: 10,
     justifyContent: 'space-between',
     marginBottom: 12,
+    borderWidth: 1,
+    borderColor: '#FDE68A',
   },
   metaCell: {
     flex: 1,
@@ -280,13 +278,13 @@ const styles = StyleSheet.create({
   },
   metaLabel: {
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '800',
     color: '#92400E',
   },
   metaVal: {
     fontSize: 11.5,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
     marginTop: 2,
   },
   cardActionRow: {
@@ -294,21 +292,21 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   waBtn: {
-    flex: 1,
+    flex: 1.2,
     backgroundColor: '#059669',
     paddingVertical: 10,
     borderRadius: 13,
     alignItems: 'center',
     borderBottomWidth: 3,
-    borderBottomColor: '#065F46',
+    borderBottomColor: '#047857',
   },
   waBtnText: {
     color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: '800',
+    fontSize: 11.5,
+    fontWeight: '900',
   },
   dropBtn: {
-    flex: 1,
+    flex: 0.9,
     backgroundColor: '#FFF7ED',
     paddingVertical: 10,
     borderRadius: 13,

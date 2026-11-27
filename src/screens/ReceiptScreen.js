@@ -28,7 +28,6 @@ export const ReceiptScreen = ({ route, navigation }) => {
   const receiptNo = `KB-${Math.floor(100000 + (totalAmount % 899999))}`;
   const dateStr = 'Hari Ini • 15:30 WIB';
 
-  // Susun daftar item dari keranjang POS atau Konsinyasi
   let items = [];
   if (isConsignment) {
     const sold = Number(params.sold) || 25;
@@ -71,7 +70,7 @@ export const ReceiptScreen = ({ route, navigation }) => {
     msg += `No. Nota: #${receiptNo}\n`;
     msg += `Waktu: ${dateStr}\n`;
     if (isConsignment) {
-      msg += `Mitra Kantin: ${params.canteenName} (PIC: ${params.pic})\n`;
+      msg += `Mitra Kantin: ${params.canteenName} (Pengurus: ${params.pic})\n`;
       msg += `Titip Pagi: ${params.titip} pcs | Sisa Retur: ${params.retur} pcs\n`;
     }
     msg += `--------------------------------\n`;
@@ -109,7 +108,6 @@ export const ReceiptScreen = ({ route, navigation }) => {
       >
         <ScenicBanner
           scene="pos_bakery"
-          badgeText="BUKTI TRANSAKSI RESMI"
           title="Nota Digital Siap Kirim"
           subtitle="Kirim struk rincian kue langsung ke WhatsApp pelanggan atau kantin"
           onBackPress={() => navigation.goBack()}
@@ -118,9 +116,8 @@ export const ReceiptScreen = ({ route, navigation }) => {
         />
 
         <View style={styles.bodyPadding}>
-          {/* KERTAS STRUK DIGITAL DENGAN GERIGI ATAS & BAWAH */}
+          {/* KERTAS STRUK DIGITAL DENGAN GERIGI ATAS */}
           <View style={styles.receiptPaper}>
-            {/* Gerigi Kertas Atas SVG */}
             <Svg width="100%" height={12} viewBox="0 0 320 12" preserveAspectRatio="none">
               <Path
                 d="M0 12 L10 0 L20 12 L30 0 L40 12 L50 0 L60 12 L70 0 L80 12 L90 0 L100 12 L110 0 L120 12 L130 0 L140 12 L150 0 L160 12 L170 0 L180 12 L190 0 L200 12 L210 0 L220 12 L230 0 L240 12 L250 0 L260 12 L270 0 L280 12 L290 0 L300 12 L310 0 L320 12 Z"
@@ -137,25 +134,27 @@ export const ReceiptScreen = ({ route, navigation }) => {
                   Jajanan Pasar Segar & Titip Kantin Harian
                 </Text>
                 <View style={styles.metaBadgeRow}>
-                  <Text style={styles.receiptNoText}>Nota #{receiptNo}</Text>
+                  <View style={styles.receiptNoBadge}>
+                    <Text style={styles.receiptNoText}>Nota #{receiptNo}</Text>
+                  </View>
                   <Text style={styles.receiptDateText}>{dateStr}</Text>
                 </View>
               </View>
 
               <View style={styles.dashedDivider} />
 
-              {isConsignment && (
+              {isConsignment ? (
                 <View style={styles.canteenMetaBox}>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.metaLabel}>MITRA KANTIN REKANAN</Text>
                     <Text style={styles.metaVal}>{params.canteenName}</Text>
                     <Text style={styles.metaSub}>
-                      PIC: {params.pic} • Titip {params.titip} pcs | Retur {params.retur} pcs
+                      Pengurus: {params.pic} • Titip {params.titip} pcs | Retur {params.retur} pcs
                     </Text>
                   </View>
                   <AssetVisual name="canteen_shop" size={38} />
                 </View>
-              )}
+              ) : null}
 
               <Text style={styles.itemsHeaderLabel}>RINCIAN JAJANAN</Text>
               {items.map((it, idx) => (
@@ -173,13 +172,13 @@ export const ReceiptScreen = ({ route, navigation }) => {
 
               <View style={styles.dashedDivider} />
 
-              {/* Ringkasan Total & Cap Lunas */}
+              {/* Ringkasan Total & Cap Lunas Solid */}
               <View style={styles.totalRow}>
                 <Text style={styles.totalLabel}>TOTAL PEMBAYARAN</Text>
                 <Text style={styles.totalAmount}>{formatRupiah(totalAmount)}</Text>
               </View>
 
-              {!isConsignment && (
+              {!isConsignment ? (
                 <>
                   <View style={styles.subTotalRow}>
                     <Text style={styles.subTotalLabel}>Uang Tunai Diterima</Text>
@@ -192,12 +191,11 @@ export const ReceiptScreen = ({ route, navigation }) => {
                     </Text>
                   </View>
                 </>
-              )}
+              ) : null}
 
               <View style={styles.stampRow}>
                 <View style={styles.lunasStampBox}>
-                  <AssetVisual name="check_badge" size={20} />
-                  <Text style={styles.lunasStampText}>TERCATAT & SAH</Text>
+                  <Text style={styles.lunasStampText}>✓ TERCATAT & SAH</Text>
                 </View>
               </View>
             </View>
@@ -228,13 +226,13 @@ export const ReceiptScreen = ({ route, navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FAF8F5',
   },
   scrollContent: {
-    paddingBottom: 32,
+    paddingBottom: 36,
   },
   bodyPadding: {
-    paddingHorizontal: 18,
+    paddingHorizontal: 16,
     paddingTop: 14,
   },
   receiptPaper: {
@@ -256,35 +254,37 @@ const styles = StyleSheet.create({
   receiptBrandTitle: {
     fontSize: 18,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
     marginTop: 4,
     letterSpacing: 0.4,
   },
   receiptBrandSubtitle: {
     fontSize: 11.5,
-    fontWeight: '600',
+    fontWeight: '700',
     color: '#78350F',
     marginTop: 2,
   },
   metaBadgeRow: {
     flexDirection: 'row',
+    alignItems: 'center',
     gap: 10,
     marginTop: 8,
   },
+  receiptNoBadge: {
+    backgroundColor: '#EA580C',
+    paddingHorizontal: 9,
+    paddingVertical: 3.5,
+    borderRadius: 8,
+  },
   receiptNoText: {
     fontSize: 11,
-    fontWeight: '800',
-    color: '#9A3412',
-    backgroundColor: '#FFEDD5',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
+    fontWeight: '900',
+    color: '#FFFFFF',
   },
   receiptDateText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#71717A',
-    paddingVertical: 3,
+    color: '#78350F',
   },
   dashedDivider: {
     height: 1.5,
@@ -294,7 +294,7 @@ const styles = StyleSheet.create({
   canteenMetaBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFDF9',
     borderRadius: 16,
     padding: 12,
     marginBottom: 14,
@@ -303,50 +303,52 @@ const styles = StyleSheet.create({
   },
   metaLabel: {
     fontSize: 9.5,
-    fontWeight: '800',
+    fontWeight: '900',
     color: '#92400E',
   },
   metaVal: {
     fontSize: 14.5,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
     marginTop: 1,
   },
   metaSub: {
     fontSize: 11,
-    fontWeight: '600',
-    color: '#52525B',
+    fontWeight: '700',
+    color: '#78350F',
     marginTop: 2,
   },
   itemsHeaderLabel: {
     fontSize: 10.5,
-    fontWeight: '800',
+    fontWeight: '900',
     color: '#92400E',
     marginBottom: 8,
   },
   itemRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFDF9',
     borderRadius: 14,
     padding: 10,
     marginBottom: 8,
+    borderWidth: 1,
+    borderColor: '#FEF3C7',
   },
   itemRowName: {
     fontSize: 13.5,
     fontWeight: '800',
-    color: '#18181B',
+    color: '#431407',
   },
   itemRowSub: {
     fontSize: 11,
-    fontWeight: '600',
-    color: '#71717A',
+    fontWeight: '700',
+    color: '#78350F',
     marginTop: 1,
   },
   itemRowSubtotal: {
     fontSize: 13.5,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
   },
   totalRow: {
     flexDirection: 'row',
@@ -357,7 +359,7 @@ const styles = StyleSheet.create({
   totalLabel: {
     fontSize: 13,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
   },
   totalAmount: {
     fontSize: 22,
@@ -371,33 +373,28 @@ const styles = StyleSheet.create({
   },
   subTotalLabel: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#52525B',
+    fontWeight: '700',
+    color: '#78350F',
   },
   subTotalVal: {
     fontSize: 12.5,
-    fontWeight: '800',
-    color: '#18181B',
+    fontWeight: '900',
+    color: '#431407',
   },
   stampRow: {
     alignItems: 'center',
     marginTop: 16,
   },
   lunasStampBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: '#DCFCE7',
-    paddingHorizontal: 14,
-    paddingVertical: 6,
+    backgroundColor: '#059669',
+    paddingHorizontal: 16,
+    paddingVertical: 7,
     borderRadius: 12,
-    borderWidth: 1.5,
-    borderColor: '#10B981',
   },
   lunasStampText: {
     fontSize: 11.5,
     fontWeight: '900',
-    color: '#047857',
+    color: '#FFFFFF',
     letterSpacing: 0.6,
   },
   waShareBtn: {
@@ -406,7 +403,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     alignItems: 'center',
     borderBottomWidth: 4,
-    borderBottomColor: '#065F46',
+    borderBottomColor: '#047857',
     marginBottom: 10,
   },
   waShareBtnText: {

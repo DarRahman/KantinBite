@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
   ScrollView,
   StyleSheet,
   StatusBar,
@@ -78,7 +77,7 @@ export const MarketShoppingScreen = ({ navigation }) => {
       const mark = i.checked ? '[Sudah]' : '[Belum]';
       text += `${idx + 1}. ${mark} *${i.name}* - ${i.qtyNeeded} (${formatRupiah(i.estCost)})\n`;
     });
-    text += `\n*Total Estimasi Anggaran: ${formatRupiah(totalCost)}*`;
+    text += `\n*Total Perkiraan Anggaran: ${formatRupiah(totalCost)}*`;
 
     try {
       await Share.share({ message: text });
@@ -89,7 +88,7 @@ export const MarketShoppingScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
-      <StatusBar barStyle="dark-content" backgroundColor="#ECFDF5" />
+      <StatusBar barStyle="dark-content" backgroundColor="#FFF7ED" />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
@@ -98,7 +97,6 @@ export const MarketShoppingScreen = ({ navigation }) => {
         {/* 1. SCENIC DAWN MARKET HEADER */}
         <ScenicBanner
           scene="market_dawn"
-          badgeText="PASAR TRADISIONAL 04:00"
           title="Belanja Pasar Subuh"
           subtitle="Ceklis bahan baku segar untuk adonan pagi ini"
           onBackPress={() => navigation.goBack()}
@@ -120,8 +118,8 @@ export const MarketShoppingScreen = ({ navigation }) => {
             <View style={{ marginVertical: 10 }}>
               <AnimatedProgressBar
                 percent={progressPct}
-                color="#10B981"
-                trackColor="#E2E8F0"
+                color="#059669"
+                trackColor="#FEF3C7"
                 height={9}
               />
             </View>
@@ -175,11 +173,11 @@ export const MarketShoppingScreen = ({ navigation }) => {
                     item.checked ? styles.checkBoxActive : styles.checkBoxIdle,
                   ]}
                 >
-                  {item.checked && (
+                  {item.checked ? (
                     <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth={3}>
                       <Polyline points="20 6 9 17 4 12" />
                     </Svg>
-                  )}
+                  ) : null}
                 </View>
               </View>
             </AnimatedPressable>
@@ -196,8 +194,6 @@ export const MarketShoppingScreen = ({ navigation }) => {
               Catat Belanja Terbeli ({formatRupiah(boughtCost)}) ke Kas
             </Text>
           </AnimatedPressable>
-
-          <View style={{ height: 100 }} />
         </View>
       </ScrollView>
 
@@ -209,13 +205,13 @@ export const MarketShoppingScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FAF8F5',
   },
   scrollContent: {
-    paddingBottom: 24,
+    paddingBottom: 124,
   },
   bodyPadding: {
-    paddingHorizontal: 18,
+    paddingHorizontal: 16,
     paddingTop: 14,
   },
   budgetCard: {
@@ -235,14 +231,14 @@ const styles = StyleSheet.create({
   },
   budgetLabelText: {
     fontSize: 10.5,
-    fontWeight: '800',
+    fontWeight: '900',
     color: '#92400E',
     letterSpacing: 0.4,
   },
   budgetBigNum: {
     fontSize: 28,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
     marginTop: 2,
   },
   budgetSummaryStrip: {
@@ -251,49 +247,51 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   summaryPillGreen: {
-    backgroundColor: '#DCFCE7',
+    backgroundColor: '#059669',
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 10,
   },
   summaryDoneText: {
     fontSize: 11.5,
-    fontWeight: '800',
-    color: '#047857',
+    fontWeight: '900',
+    color: '#FFFFFF',
   },
   summaryRemainingText: {
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: '900',
     color: '#B45309',
   },
   sectionTitle: {
     fontSize: 16,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
     marginBottom: 10,
   },
   itemCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFDF9',
     borderRadius: 20,
     padding: 13,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: '#FED7AA',
     borderBottomWidth: 3.5,
-    borderBottomColor: '#CBD5E1',
+    borderBottomColor: '#FDBA74',
     marginBottom: 10,
   },
   itemCardChecked: {
-    backgroundColor: '#F0FDF4',
-    borderColor: '#86EFAC',
-    borderBottomColor: '#22C55E',
+    backgroundColor: '#FFFBEB',
+    borderColor: '#059669',
+    borderBottomColor: '#047857',
   },
   itemIconBox: {
     width: 48,
     height: 48,
     borderRadius: 14,
     backgroundColor: '#FFFBEB',
+    borderWidth: 1,
+    borderColor: '#FDE68A',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
@@ -305,16 +303,16 @@ const styles = StyleSheet.create({
   itemName: {
     fontSize: 14,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
   },
   itemNameChecked: {
     textDecorationLine: 'line-through',
-    color: '#15803D',
+    color: '#059669',
   },
   itemSub: {
     fontSize: 11,
-    fontWeight: '600',
-    color: '#71717A',
+    fontWeight: '700',
+    color: '#78350F',
     marginTop: 2,
   },
   itemRightCol: {
@@ -338,11 +336,11 @@ const styles = StyleSheet.create({
   },
   checkBoxIdle: {
     borderWidth: 2,
-    borderColor: '#CBD5E1',
-    backgroundColor: '#F8FAFC',
+    borderColor: '#FDBA74',
+    backgroundColor: '#FFFBEB',
   },
   checkBoxActive: {
-    backgroundColor: '#10B981',
+    backgroundColor: '#059669',
   },
   recordExpenseBtn: {
     marginTop: 8,

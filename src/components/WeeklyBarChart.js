@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import Svg, { Rect, Line, Text as SvgText, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { formatRupiah } from '../utils/formatters';
 import AssetVisual from './AssetVisual';
 
@@ -80,7 +79,7 @@ export const WeeklyBarChart = ({ data = [] }) => {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFDF9',
     borderRadius: 22,
     padding: 16,
     borderWidth: 1.5,
@@ -102,12 +101,12 @@ const styles = StyleSheet.create({
   chartTitle: {
     fontSize: 14,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
   },
   chartLegend: {
     fontSize: 11,
-    fontWeight: '600',
-    color: '#71717A',
+    fontWeight: '700',
+    color: '#78350F',
     marginTop: 1,
   },
   activeCallout: {
@@ -116,12 +115,12 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 12,
     alignItems: 'flex-end',
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: '#FED7AA',
   },
   activeDayText: {
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '800',
     color: '#9A3412',
   },
   activeAmountText: {
@@ -142,7 +141,7 @@ const styles = StyleSheet.create({
   barTopLabel: {
     fontSize: 9.5,
     fontWeight: '700',
-    color: '#A1A1AA',
+    color: '#9A3412',
     marginBottom: 4,
   },
   barTopLabelActive: {
@@ -173,8 +172,8 @@ const styles = StyleSheet.create({
   },
   dayText: {
     fontSize: 10.5,
-    fontWeight: '700',
-    color: '#52525B',
+    fontWeight: '800',
+    color: '#78350F',
   },
   dayTextActive: {
     color: '#FFFFFF',

@@ -39,7 +39,7 @@ export const SettingsScreen = ({ navigation }) => {
   const [editAddress, setEditAddress] = useState('');
 
   const [isRestoreOpen, setIsRestoreOpen] = useState(false);
-  const [restoreJsonText, setRestoreJsonText] = useState('');
+  const [restoreBackupText, setRestoreBackupText] = useState('');
 
   useEffect(() => {
     loadProfile();
@@ -70,10 +70,10 @@ export const SettingsScreen = ({ navigation }) => {
 
   const handleExportBackup = async () => {
     try {
-      const jsonStr = await exportBackupJSON();
+      const backupStr = await exportBackupJSON();
       await Share.share({
-        title: 'Cadangan Data Pembukuan KantinBite',
-        message: jsonStr,
+        title: 'Salinan Catatan Usaha KantinBite',
+        message: backupStr,
       });
     } catch (e) {
       Alert.alert('Gagal Mencadangkan', e.message);
@@ -81,18 +81,18 @@ export const SettingsScreen = ({ navigation }) => {
   };
 
   const handleRestoreData = async () => {
-    if (!restoreJsonText.trim()) {
-      Alert.alert('Data Kosong', 'Tempelkan teks JSON cadangan terlebih dahulu.');
+    if (!restoreBackupText.trim()) {
+      Alert.alert('Data Kosong', 'Tempelkan salinan catatan usaha terlebih dahulu.');
       return;
     }
     try {
-      await restoreBackupJSON(restoreJsonText.trim());
+      await restoreBackupJSON(restoreBackupText.trim());
       setIsRestoreOpen(false);
-      setRestoreJsonText('');
+      setRestoreBackupText('');
       await loadProfile();
       Alert.alert('Berhasil Dipulihkan', 'Seluruh resep, stok, dan kas telah dikembalikan.');
     } catch (e) {
-      Alert.alert('Format Tidak Valid', 'Pastikan teks salinan cadangan lengkap dan benar.');
+      Alert.alert('Salinan Tidak Valid', 'Pastikan teks salinan catatan usaha lengkap dan benar.');
     }
   };
 
@@ -107,7 +107,6 @@ export const SettingsScreen = ({ navigation }) => {
         {/* 1. SCENIC PROFILE & KITCHEN HEADER */}
         <ScenicBanner
           scene="kitchen_morning"
-          badgeText="PROFIL & PENGATURAN TOKO"
           title={profile.businessName}
           subtitle={`Pemilik: ${profile.ownerName} • ${profile.phone}`}
           actionLabel="Ubah Profil"
@@ -121,7 +120,7 @@ export const SettingsScreen = ({ navigation }) => {
               <View style={styles.storeBadgeWrap}>
                 <AssetVisual name="canteen_shop" size={42} />
               </View>
-              <View style={{ flex: 1, marginLeft: 12 }}>
+              <View style={{ flex: 1, marginLeft: 12, paddingRight: 8 }}>
                 <Text style={styles.storeNameText}>{profile.businessName}</Text>
                 <Text style={styles.storeSubText}>
                   {profile.ownerName} • {profile.address}
@@ -132,13 +131,13 @@ export const SettingsScreen = ({ navigation }) => {
                 style={styles.editPillBtn}
                 onPress={() => setIsEditOpen(true)}
               >
-                <Text style={styles.editPillText}>Edit</Text>
+                <Text style={styles.editPillText}>Ubah</Text>
               </TouchableOpacity>
             </View>
           </View>
 
-          {/* 3. PUSAT MANAJEMEN & LAPORAN USAHA */}
-          <Text style={styles.sectionTitle}>Pusat Rekapitulasi & Jaringan Mitra</Text>
+          {/* 3. CATATAN USAHA & MITRA KANTIN */}
+          <Text style={styles.sectionTitle}>Catatan Usaha & Mitra Kantin</Text>
           <View style={styles.bentoGrid}>
             <AnimatedPressable
               scaleTo={0.96}
@@ -147,7 +146,7 @@ export const SettingsScreen = ({ navigation }) => {
             >
               <PastelReferenceIcon type="partner" size={56} />
               <Text style={styles.bentoTileTitle}>Direktori Mitra</Text>
-              <Text style={styles.bentoTileSub}>Podium & Kontak PIC</Text>
+              <Text style={styles.bentoTileSub}>Podium & Pengurus Kantin</Text>
             </AnimatedPressable>
 
             <AnimatedPressable
@@ -157,7 +156,7 @@ export const SettingsScreen = ({ navigation }) => {
             >
               <PastelReferenceIcon type="report" size={56} />
               <Text style={styles.bentoTileTitle}>Laporan Laba</Text>
-              <Text style={styles.bentoTileSub}>Analisis Untung Bersih</Text>
+              <Text style={styles.bentoTileSub}>Ringkasan Untung Bersih</Text>
             </AnimatedPressable>
           </View>
 
@@ -183,9 +182,9 @@ export const SettingsScreen = ({ navigation }) => {
             </AnimatedPressable>
           </View>
 
-          {/* 4. CADANGAN DATA PEMBUKUAN MANDIRI */}
+          {/* 4. SALINAN CATATAN USAHA */}
           <Text style={[styles.sectionTitle, { marginTop: 18 }]}>
-            Cadangan Data Pembukuan
+            Salinan Data Usaha
           </Text>
           <View style={styles.backupCard}>
             <View style={styles.backupTopRow}>
@@ -193,7 +192,7 @@ export const SettingsScreen = ({ navigation }) => {
               <View style={{ flex: 1, marginLeft: 12 }}>
                 <Text style={styles.backupTitle}>Simpan Salinan Buku Kas & Resep</Text>
                 <Text style={styles.backupSub}>
-                  Seluruh data tersimpan aman di perangkat Anda tanpa perlu kuota internet.
+                  Seluruh catatan tersimpan rapi di HP Anda dan bisa dikirim ke WhatsApp pribadi sebagai cadangan.
                 </Text>
               </View>
             </View>
@@ -204,7 +203,7 @@ export const SettingsScreen = ({ navigation }) => {
                 style={styles.exportBtn}
                 onPress={handleExportBackup}
               >
-                <Text style={styles.exportBtnText}>Bagikan Salinan Data</Text>
+                <Text style={styles.exportBtnText}>Kirim Salinan Data</Text>
               </AnimatedPressable>
 
               <AnimatedPressable
@@ -223,19 +222,19 @@ export const SettingsScreen = ({ navigation }) => {
             style={styles.lockPinCard}
             onPress={() => navigation.navigate('Auth')}
           >
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, paddingRight: 8 }}>
               <AssetVisual name="check_badge" size={32} />
-              <View>
+              <View style={{ flex: 1 }}>
                 <Text style={styles.lockPinTitle}>Buka Layar Kunci PIN Kasir</Text>
                 <Text style={styles.lockPinSub}>
                   Kunci buku kas saat HP dipinjam asisten lapak
                 </Text>
               </View>
             </View>
-            <Text style={styles.lockPinAction}>Kunci ›</Text>
+            <View style={styles.lockPinPill}>
+              <Text style={styles.lockPinAction}>Kunci ›</Text>
+            </View>
           </AnimatedPressable>
-
-          <View style={{ height: 100 }} />
         </View>
       </ScrollView>
 
@@ -292,17 +291,18 @@ export const SettingsScreen = ({ navigation }) => {
         </View>
       </Modal>
 
-      {/* MODAL PULIHKAN DATA JSON */}
+      {/* MODAL PULIHKAN SALINAN CATATAN */}
       <Modal visible={isRestoreOpen} transparent animationType="fade">
         <View style={styles.modalBackdrop}>
           <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Pulihkan Salinan Pembukuan</Text>
+            <Text style={styles.modalTitle}>Pulihkan Salinan Usaha</Text>
             <TextInput
               style={[styles.modalInput, { height: 100, textAlignVertical: 'top', marginTop: 10 }]}
               multiline
-              placeholder="Tempelkan teks JSON cadangan KantinBite di sini..."
-              value={restoreJsonText}
-              onChangeText={setRestoreJsonText}
+              placeholder="Tempelkan salinan catatan usaha KantinBite di sini..."
+              placeholderTextColor="#B45309"
+              value={restoreBackupText}
+              onChangeText={setRestoreBackupText}
             />
             <View style={styles.modalBtnRow}>
               <TouchableOpacity
@@ -322,7 +322,7 @@ export const SettingsScreen = ({ navigation }) => {
         </View>
       </Modal>
 
-      <ModernBottomNav activeTab="Me" navigation={navigation} />
+      <ModernBottomNav activeTab="Settings" navigation={navigation} />
     </SafeAreaView>
   );
 };
@@ -330,20 +330,20 @@ export const SettingsScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FAF8F5',
   },
   scrollContent: {
-    paddingBottom: 24,
+    paddingBottom: 124,
   },
   bodyPadding: {
-    paddingHorizontal: 18,
+    paddingHorizontal: 16,
     paddingTop: 14,
   },
   profileCard: {
     backgroundColor: '#FFFBEB',
     borderRadius: 22,
     padding: 15,
-    borderWidth: 1.5,
+    borderWidth: 1.8,
     borderColor: '#FDE68A',
     borderBottomWidth: 4,
     borderBottomColor: '#F59E0B',
@@ -357,7 +357,7 @@ const styles = StyleSheet.create({
     width: 54,
     height: 54,
     borderRadius: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFDF9',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -366,11 +366,11 @@ const styles = StyleSheet.create({
   storeNameText: {
     fontSize: 15.5,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
   },
   storeSubText: {
     fontSize: 11.5,
-    fontWeight: '600',
+    fontWeight: '700',
     color: '#78350F',
     marginTop: 2,
   },
@@ -389,12 +389,12 @@ const styles = StyleSheet.create({
   editPillText: {
     color: '#FFFFFF',
     fontSize: 11.5,
-    fontWeight: '800',
+    fontWeight: '900',
   },
   sectionTitle: {
     fontSize: 15.5,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
     marginBottom: 10,
   },
   bentoGrid: {
@@ -403,29 +403,30 @@ const styles = StyleSheet.create({
   },
   bentoTile: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFDF9',
     borderRadius: 22,
     padding: 14,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: '#FED7AA',
     borderBottomWidth: 4,
-    borderBottomColor: '#CBD5E1',
+    borderBottomColor: '#FDBA74',
     alignItems: 'center',
   },
   bentoTileTitle: {
     fontSize: 13.5,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
     marginTop: 8,
   },
   bentoTileSub: {
     fontSize: 11,
-    fontWeight: '600',
-    color: '#71717A',
+    fontWeight: '700',
+    color: '#78350F',
     marginTop: 2,
+    textAlign: 'center',
   },
   backupCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFDF9',
     borderRadius: 22,
     padding: 16,
     borderWidth: 1.5,
@@ -442,13 +443,14 @@ const styles = StyleSheet.create({
   backupTitle: {
     fontSize: 14,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
   },
   backupSub: {
     fontSize: 11.5,
     fontWeight: '600',
-    color: '#71717A',
+    color: '#78350F',
     marginTop: 2,
+    lineHeight: 16,
   },
   backupBtnRow: {
     flexDirection: 'row',
@@ -486,31 +488,39 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFFBEB',
     borderRadius: 18,
     padding: 14,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: '#FDE68A',
+    borderBottomWidth: 3.5,
+    borderBottomColor: '#F59E0B',
   },
   lockPinTitle: {
     fontSize: 13.5,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
   },
   lockPinSub: {
     fontSize: 11,
-    fontWeight: '600',
-    color: '#71717A',
+    fontWeight: '700',
+    color: '#78350F',
     marginTop: 1,
   },
+  lockPinPill: {
+    backgroundColor: '#EA580C',
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: 10,
+  },
   lockPinAction: {
-    fontSize: 12.5,
+    fontSize: 11.5,
     fontWeight: '900',
-    color: '#EA580C',
+    color: '#FFFFFF',
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(24, 24, 27, 0.55)',
+    backgroundColor: 'rgba(67, 20, 7, 0.55)',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20,
@@ -518,33 +528,35 @@ const styles = StyleSheet.create({
   modalCard: {
     width: '100%',
     maxWidth: 380,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFDF9',
     borderRadius: 24,
     padding: 20,
+    borderWidth: 1.8,
+    borderColor: '#FDE68A',
   },
   modalTitle: {
     fontSize: 17,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
     marginBottom: 8,
   },
   inputLbl: {
     fontSize: 11.5,
     fontWeight: '800',
-    color: '#52525B',
+    color: '#78350F',
     marginTop: 8,
     marginBottom: 4,
   },
   modalInput: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFFBEB',
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: '#FED7AA',
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 9,
     fontSize: 13.5,
     fontWeight: '700',
-    color: '#18181B',
+    color: '#431407',
   },
   modalBtnRow: {
     flexDirection: 'row',
@@ -555,19 +567,23 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 11,
     borderRadius: 12,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#FFF7ED',
+    borderWidth: 1.5,
+    borderColor: '#FED7AA',
     alignItems: 'center',
   },
   modalCancelText: {
     fontSize: 13,
     fontWeight: '800',
-    color: '#475569',
+    color: '#9A3412',
   },
   modalSaveBtn: {
     flex: 1,
     paddingVertical: 11,
     borderRadius: 12,
     backgroundColor: '#EA580C',
+    borderBottomWidth: 3,
+    borderBottomColor: '#9A3412',
     alignItems: 'center',
   },
   modalSaveText: {

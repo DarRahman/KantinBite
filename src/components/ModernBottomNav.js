@@ -26,7 +26,7 @@ const NavSvgIcon = ({ name, active }) => {
       );
     case 'Pos':
       return (
-        <Svg width={25} height={25} viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+        <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
           <Rect x="3" y="6" width="18" height="14" rx="3" fill="#EA580C" stroke="#FFFFFF" />
           <Path d="M7 10h10M7 14h4M15 14h2" stroke="#FFFFFF" />
           <Path d="M8 3h8v3H8z" />
@@ -54,7 +54,7 @@ const NavSvgIcon = ({ name, active }) => {
 
 export const ModernBottomNav = ({ activeTab, navigation }) => {
   const insets = useSafeAreaInsets();
-  const bottomInset = Math.max(insets.bottom, 8);
+  const bottomInset = Math.max(insets.bottom, 10);
 
   const leftItems = [
     { key: 'Home', label: 'Beranda', route: 'Dashboard' },
@@ -67,92 +67,88 @@ export const ModernBottomNav = ({ activeTab, navigation }) => {
   ];
 
   return (
-    <View style={[styles.outerWrap, { paddingBottom: bottomInset }]} pointerEvents="box-none">
-      <View style={styles.navBar}>
-        {/* 2 Tab Kiri */}
-        {leftItems.map((item) => {
-          const isActive = activeTab === item.key;
-          return (
-            <AnimatedPressable
-              key={item.key}
-              scaleTo={0.9}
-              onPress={() => navigation.navigate(item.route)}
-              style={[styles.tabButton, isActive && styles.tabButtonActive]}
-            >
-              <NavSvgIcon name={item.key} active={isActive} />
-              <Text style={[styles.tabLabel, isActive && styles.tabLabelActive]} numberOfLines={1}>
-                {item.label}
-              </Text>
-            </AnimatedPressable>
-          );
-        })}
-
-        {/* TOMBOL TENGAH KASIR POS MENONJOL */}
-        <View style={styles.centerCashierWrap}>
+    <View style={[styles.dockBar, { paddingBottom: bottomInset }]}>
+      {/* 2 Tab Kiri */}
+      {leftItems.map((item) => {
+        const isActive = activeTab === item.key;
+        return (
           <AnimatedPressable
+            key={item.key}
             scaleTo={0.92}
-            onPress={() => navigation.navigate('Pos')}
-            style={[
-              styles.centerCashierBtn,
-              activeTab === 'Pos' && styles.centerCashierBtnActive,
-            ]}
+            onPress={() => navigation.navigate(item.route)}
+            style={[styles.tabButton, isActive && styles.tabButtonActive]}
           >
-            <NavSvgIcon name="Pos" active />
-            <Text style={styles.centerCashierLabel}>KASIR</Text>
+            <NavSvgIcon name={item.key} active={isActive} />
+            <Text style={[styles.tabLabel, isActive && styles.tabLabelActive]} numberOfLines={1}>
+              {item.label}
+            </Text>
           </AnimatedPressable>
-        </View>
+        );
+      })}
 
-        {/* 2 Tab Kanan */}
-        {rightItems.map((item) => {
-          const isActive = activeTab === item.key;
-          return (
-            <AnimatedPressable
-              key={item.key}
-              scaleTo={0.9}
-              onPress={() => navigation.navigate(item.route)}
-              style={[styles.tabButton, isActive && styles.tabButtonActive]}
-            >
-              <NavSvgIcon name={item.key} active={isActive} />
-              <Text style={[styles.tabLabel, isActive && styles.tabLabelActive]} numberOfLines={1}>
-                {item.label}
-              </Text>
-            </AnimatedPressable>
-          );
-        })}
+      {/* TOMBOL TENGAH KASIR POS MENONJOL */}
+      <View style={styles.centerCashierWrap}>
+        <AnimatedPressable
+          scaleTo={0.92}
+          onPress={() => navigation.navigate('Pos')}
+          style={[
+            styles.centerCashierBtn,
+            activeTab === 'Pos' && styles.centerCashierBtnActive,
+          ]}
+        >
+          <NavSvgIcon name="Pos" active />
+          <Text style={styles.centerCashierLabel}>KASIR</Text>
+        </AnimatedPressable>
       </View>
+
+      {/* 2 Tab Kanan */}
+      {rightItems.map((item) => {
+        const isActive = activeTab === item.key;
+        return (
+          <AnimatedPressable
+            key={item.key}
+            scaleTo={0.92}
+            onPress={() => navigation.navigate(item.route)}
+            style={[styles.tabButton, isActive && styles.tabButtonActive]}
+          >
+            <NavSvgIcon name={item.key} active={isActive} />
+            <Text style={[styles.tabLabel, isActive && styles.tabLabelActive]} numberOfLines={1}>
+              {item.label}
+            </Text>
+          </AnimatedPressable>
+        );
+      })}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  outerWrap: {
+  dockBar: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
-    paddingHorizontal: 12,
-    paddingTop: 6,
-  },
-  navBar: {
     flexDirection: 'row',
     backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    paddingVertical: 7,
-    paddingHorizontal: 6,
+    borderTopWidth: 2,
+    borderTopColor: '#FDE68A',
+    paddingTop: 8,
+    paddingHorizontal: 8,
     justifyContent: 'space-between',
     alignItems: 'center',
-    borderWidth: 1.8,
-    borderColor: '#FDE68A',
-    borderBottomWidth: 4.5,
-    borderBottomColor: '#F59E0B',
-    elevation: 10,
+    elevation: 16,
+    shadowColor: '#431407',
+    shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
   },
   tabButton: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 5,
-    borderRadius: 15,
+    paddingVertical: 6,
+    borderRadius: 14,
+    minHeight: 48,
   },
   tabButtonActive: {
     backgroundColor: '#FFF7ED',
@@ -168,8 +164,8 @@ const styles = StyleSheet.create({
     fontWeight: '900',
   },
   centerCashierWrap: {
-    marginTop: -22,
-    paddingHorizontal: 4,
+    marginTop: -24,
+    paddingHorizontal: 6,
   },
   centerCashierBtn: {
     width: 60,
@@ -182,10 +178,11 @@ const styles = StyleSheet.create({
     borderColor: '#FFFBEB',
     borderBottomWidth: 5,
     borderBottomColor: '#9A3412',
-    elevation: 8,
+    elevation: 10,
   },
   centerCashierBtnActive: {
     backgroundColor: '#C2410C',
+    borderColor: '#FDE68A',
   },
   centerCashierLabel: {
     fontSize: 9,

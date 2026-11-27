@@ -15,11 +15,9 @@ import { Mascot } from './Mascot';
 
 /**
  * ScenicBanner — Header Pemandangan Dapur & Kantin Hangat (100% Kompatibel Android SVG)
- * - Menghapus kapsul teks "Dapur & Konsinyasi Kantin" di sudut kiri atas
- * - Menggunakan viewBox="0 0 400 220" dengan preserveAspectRatio="none" untuk latar & kanopi
- *   sehingga kanopi bergelombang (scalloped awning) di puncak TIDAK PERNAH terpotong di HP Android
- * - Menampilkan suasana Dapur & Kantin Hangat: jendela dapur bercahaya, siluet stoples/etalase kue,
- *   meja saji hangat, dan kepulan uap kue di sekitar Chef Bitey.
+ * - Mempertahankan fixed height: 220 pada wrapper & svgBackdrop agar aman di Yoga Flexbox Android ScrollView
+ * - Menata dekorasi jendela dapur & stoples agar tidak pernah bertabrakan dengan tombol kanan atas
+ * - Menampilkan suasana Dapur & Kantin Hangat beserta maskot Chef Bitey multi-pose
  */
 export const ScenicBanner = ({
   scene = 'kitchen_morning',
@@ -99,10 +97,11 @@ export const ScenicBanner = ({
 
   const theme = getScenePalette();
   const hasTopNav = Boolean(onBackPress || actionLabel || rightAvatarOnPress);
+  const hasSlot = Boolean(children);
 
   return (
     <View style={styles.wrapper}>
-      {/* LAPISAN 1: LATAR DINDING DAPUR & MEJA KANTIN HANGAT (ANDROID-SAFE SVG) */}
+      {/* LAPISAN 1: LATAR DINDING DAPUR & MEJA KANTIN HANGAT (FIXED HEIGHT 220 ANDROID-SAFE) */}
       <View style={styles.svgBackdrop}>
         <Svg width="100%" height="100%" viewBox="0 0 400 220" preserveAspectRatio="none">
           <Defs>
@@ -115,72 +114,71 @@ export const ScenicBanner = ({
           {/* Dinding Krem Dapur Hangat */}
           <Rect x="0" y="0" width="400" height="220" fill="url(#bgWallGrad)" />
 
-          {/* Gelombang Meja & Lantai Dapur Hangat di Dasar (Menggunakan Kurva Bezier C Eksplisit untuk Android) */}
+          {/* Gelombang Meja & Lantai Dapur Hangat (Kurva Bezier C Eksplisit untuk Android) */}
           <Path
-            d="M0 168 C110 148, 260 182, 400 156 L400 220 L0 220 Z"
+            d="M0 166 C110 148, 260 180, 400 156 L400 220 L0 220 Z"
             fill={theme.wallShade}
           />
           <Path
-            d="M0 184 C140 168, 270 196, 400 174 L400 220 L0 220 Z"
+            d="M0 184 C140 168, 270 194, 400 174 L400 220 L0 220 Z"
             fill={theme.counterTop}
           />
         </Svg>
       </View>
 
-      {/* LAPISAN 2: ILUSTRASI JENDELA DAPUR, RAK STOPLES & UAP KUE (PROPORSIONAL TANPA DISTORSI) */}
+      {/* LAPISAN 2: ILUSTRASI JENDELA DAPUR, RAK STOPLES & UAP KUE (BEBAS TABRAKAN TOMBOL ATAS) */}
       <View style={styles.scenicDecorLayer} pointerEvents="none">
-        <Svg width={220} height={150} viewBox="0 0 220 150">
-          {/* Jendela Dapur Bercahaya Hangat di Sisi Kanan */}
+        <Svg width={190} height={116} viewBox="0 0 190 116">
+          {/* Jendela Dapur Bercahaya Hangat */}
           <Rect
-            x="92"
-            y="18"
-            width="64"
-            height="58"
-            rx="10"
+            x="68"
+            y="14"
+            width="54"
+            height="48"
+            rx="9"
             fill="#FFFBEB"
             stroke="#F59E0B"
-            strokeWidth="2.5"
+            strokeWidth="2.4"
           />
           {/* Kisi Jendela Dapur */}
-          <Line x1="124" y1="18" x2="124" y2="76" stroke="#F59E0B" strokeWidth="2" />
-          <Line x1="92" y1="47" x2="156" y2="47" stroke="#F59E0B" strokeWidth="2" />
+          <Line x1="95" y1="14" x2="95" y2="62" stroke="#F59E0B" strokeWidth="1.8" />
+          <Line x1="68" y1="38" x2="122" y2="38" stroke="#F59E0B" strokeWidth="1.8" />
           {/* Kusen Bawah Jendela */}
-          <Rect x="87" y="74" width="74" height="6" rx="3" fill="#D97706" />
+          <Rect x="64" y="60" width="62" height="5" rx="2.5" fill="#D97706" />
 
-          {/* Cahaya Pagi Hangat di Sudut Kanan Atas */}
-          <Circle cx="188" cy="40" r="26" fill="#FDE047" />
-          <Circle cx="188" cy="40" r="17" fill="#FACC15" />
+          {/* Cahaya Pagi Hangat di Belakang Chef Bitey */}
+          <Circle cx="156" cy="40" r="22" fill="#FDE047" />
+          <Circle cx="156" cy="40" r="14" fill="#FACC15" />
 
-          {/* Rak Dapur & Stoples Kue di Kiri Jendela */}
-          <Rect x="20" y="54" width="56" height="5" rx="2.5" fill="#D97706" />
-          {/* Stoples Tepung & Toples Kue */}
-          <Rect x="26" y="34" width="16" height="20" rx="4" fill="#FFFBEB" stroke="#D97706" strokeWidth="1.8" />
-          <Rect x="28" y="30" width="12" height="4" rx="2" fill="#EA580C" />
-          <Rect x="48" y="38" width="18" height="16" rx="5" fill="#FED7AA" stroke="#C2410C" strokeWidth="1.8" />
-          <Rect x="50" y="34" width="14" height="4" rx="2" fill="#9A3412" />
+          {/* Rak Dapur & Stoples Kue */}
+          <Rect x="8" y="46" width="48" height="4.5" rx="2" fill="#D97706" />
+          <Rect x="13" y="29" width="14" height="17" rx="3.5" fill="#FFFBEB" stroke="#D97706" strokeWidth="1.6" />
+          <Rect x="15" y="25" width="10" height="4" rx="2" fill="#EA580C" />
+          <Rect x="32" y="33" width="16" height="13" rx="4" fill="#FED7AA" stroke="#C2410C" strokeWidth="1.6" />
+          <Rect x="34" y="29" width="12" height="4" rx="2" fill="#9A3412" />
 
-          {/* Kepulan Uap Kue Hangat (Steam Swirls) */}
+          {/* Kepulan Uap Kue Hangat */}
           <Path
-            d="M150 112 C146 102, 156 96, 151 86"
+            d="M126 92 C123 84, 131 79, 127 71"
             stroke="#FFFFFF"
-            strokeWidth="3"
+            strokeWidth="2.6"
             strokeLinecap="round"
             fill="none"
           />
           <Path
-            d="M164 118 C160 108, 170 102, 165 92"
+            d="M138 97 C135 89, 143 84, 139 76"
             stroke="#FFFFFF"
-            strokeWidth="2.5"
+            strokeWidth="2.2"
             strokeLinecap="round"
             fill="none"
           />
-          <Ellipse cx="64" cy="96" rx="18" ry="6" fill="#FDE68A" />
+          <Ellipse cx="44" cy="80" rx="16" ry="5" fill="#FDE68A" />
         </Svg>
       </View>
 
-      {/* LAPISAN 3: KANOPI TOKO KUE / KANTIN DI PUNCAK ATAS (100% UTUH DARI KIRI KE KANAN DI ANDROID) */}
+      {/* LAPISAN 3: KANOPI TOKO KUE / KANTIN DI PUNCAK ATAS */}
       <View style={styles.awningTopBar} pointerEvents="none">
-        <Svg width="100%" height={18} viewBox="0 0 400 18" preserveAspectRatio="none">
+        <Svg width="100%" height={16} viewBox="0 0 400 16" preserveAspectRatio="none">
           {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => {
             const x1 = i * 40;
             const x2 = x1 + 20;
@@ -188,11 +186,11 @@ export const ScenicBanner = ({
             return (
               <G key={i}>
                 <Path
-                  d={`M${x1} 0 L${x2} 0 L${x2} 10 C${x2} 16, ${x1} 16, ${x1} 10 Z`}
+                  d={`M${x1} 0 L${x2} 0 L${x2} 9 C${x2} 14.5, ${x1} 14.5, ${x1} 9 Z`}
                   fill={theme.awningA}
                 />
                 <Path
-                  d={`M${x2} 0 L${x3} 0 L${x3} 10 C${x3} 16, ${x2} 16, ${x2} 10 Z`}
+                  d={`M${x2} 0 L${x3} 0 L${x3} 9 C${x3} 14.5, ${x2} 14.5, ${x2} 9 Z`}
                   fill={theme.awningB}
                 />
               </G>
@@ -202,9 +200,9 @@ export const ScenicBanner = ({
       </View>
 
       {/* LAPISAN 4: KONTEN UTAMA HEADER */}
-      <View style={styles.contentWrap}>
-        {/* Baris Navigasi Atas: HANYA tombol Back (jika sub-screen) dan tombol Aksi/Profil di kanan */}
-        {hasTopNav && (
+      <View style={[styles.contentWrap, hasSlot ? styles.contentWrapWithSlot : styles.contentWrapCompact]}>
+        {/* Baris Navigasi Atas */}
+        {hasTopNav ? (
           <View style={styles.topNavRow}>
             <View style={styles.leftRow}>
               {onBackPress ? (
@@ -248,22 +246,28 @@ export const ScenicBanner = ({
               </TouchableOpacity>
             ) : null}
           </View>
-        )}
+        ) : null}
 
         {/* Baris Hero Judul + Maskot Chef Bitey */}
-        <View style={[styles.heroRow, !onBackPress && styles.heroRowHome]}>
+        <View style={[styles.heroRow, !hasTopNav && styles.heroRowNoTopNav]}>
           <View style={styles.titleColumn}>
-            <Text style={styles.heroTitle}>{title}</Text>
-            {subtitle ? <Text style={styles.heroSubtitle}>{subtitle}</Text> : null}
+            <Text style={styles.heroTitle} numberOfLines={1} adjustsFontSizeToFit>
+              {title}
+            </Text>
+            {subtitle ? (
+              <Text style={styles.heroSubtitle} numberOfLines={2}>
+                {subtitle}
+              </Text>
+            ) : null}
           </View>
 
           <View style={styles.mascotBox}>
-            <Mascot size={84} pose={theme.mascotPose} animated />
+            <Mascot size={hasSlot ? 74 : 84} pose={theme.mascotPose} animated />
           </View>
         </View>
 
         {/* Slot Tambahan (Search Bar / Switcher Sesi) */}
-        {children ? <View style={styles.slotWrap}>{children}</View> : null}
+        {hasSlot ? <View style={styles.slotWrap}>{children}</View> : null}
       </View>
     </View>
   );
@@ -272,13 +276,14 @@ export const ScenicBanner = ({
 const styles = StyleSheet.create({
   wrapper: {
     position: 'relative',
+    width: '100%',
+    height: 220,
     overflow: 'hidden',
     borderBottomLeftRadius: 28,
     borderBottomRightRadius: 28,
     backgroundColor: '#FEF3C7',
     borderBottomWidth: 2.5,
     borderBottomColor: '#FDBA74',
-    height: 220,
   },
   svgBackdrop: {
     position: 'absolute',
@@ -289,28 +294,35 @@ const styles = StyleSheet.create({
   },
   scenicDecorLayer: {
     position: 'absolute',
-    top: 10,
-    right: 6,
-    width: 220,
-    height: 150,
+    top: 52,
+    right: 68,
+    width: 190,
+    height: 116,
   },
   awningTopBar: {
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
-    height: 18,
+    height: 16,
   },
   contentWrap: {
+    flex: 1,
     paddingTop: 22,
     paddingHorizontal: 18,
-    paddingBottom: 16,
+    paddingBottom: 14,
+  },
+  contentWrapWithSlot: {
+    justifyContent: 'space-between',
+  },
+  contentWrapCompact: {
+    justifyContent: 'center',
   },
   topNavRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 4,
+    minHeight: 36,
   },
   leftRow: {
     flexDirection: 'row',
@@ -332,7 +344,7 @@ const styles = StyleSheet.create({
   actionCtaBtn: {
     backgroundColor: '#EA580C',
     paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingVertical: 7,
     borderRadius: 13,
     borderWidth: 1.5,
     borderColor: '#C2410C',
@@ -365,8 +377,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginTop: 2,
   },
-  heroRowHome: {
-    marginTop: -4,
+  heroRowNoTopNav: {
+    marginTop: 14,
   },
   titleColumn: {
     flex: 1,
@@ -377,22 +389,22 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     color: '#431407',
     letterSpacing: -0.5,
-    lineHeight: 27,
+    lineHeight: 26,
   },
   heroSubtitle: {
     fontSize: 12.5,
     fontWeight: '700',
     color: '#78350F',
-    marginTop: 4,
+    marginTop: 3,
     lineHeight: 17,
   },
   mascotBox: {
-    width: 86,
-    height: 84,
+    width: 82,
+    height: 76,
     alignItems: 'center',
     justifyContent: 'center',
   },
   slotWrap: {
-    marginTop: 12,
+    marginTop: 4,
   },
 });

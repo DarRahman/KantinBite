@@ -3,7 +3,6 @@ import {
   View,
   Text,
   TextInput,
-  TouchableOpacity,
   StyleSheet,
   StatusBar,
   ScrollView,
@@ -38,32 +37,36 @@ export const AuthScreen = ({ navigation }) => {
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFF7ED" />
       <ScrollView contentContainerStyle={styles.scrollWrap} showsVerticalScrollIndicator={false}>
-        {/* ILUSTRASI KANVAS KAFE PAGI GAYA JUJULY CAFE */}
+        {/* ILUSTRASI KANVAS DAPUR PAGI HANGAT (ANDROID-SAFE FIXED HEIGHT BACKDROP) */}
         <View style={styles.scenicHero}>
-          <Svg width="100%" height="100%" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" style={StyleSheet.absoluteFill}>
-            <Defs>
-              <LinearGradient id="authSky" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0%" stopColor="#FFF7ED" />
-                <Stop offset="100%" stopColor="#FDE68A" />
-              </LinearGradient>
-            </Defs>
-            <Rect x="0" y="0" width="400" height="220" fill="url(#authSky)" />
-            <Circle cx="330" cy="52" r="32" fill="#FACC15" opacity="0.45" />
-            <Path d="M0 170 Q110 140 230 168 T400 155 L400 220 L0 220 Z" fill="#FCD34D" opacity="0.6" />
-          </Svg>
+          <View style={styles.heroSvgBackdrop} pointerEvents="none">
+            <Svg width="100%" height="100%" viewBox="0 0 400 264" preserveAspectRatio="none">
+              <Defs>
+                <LinearGradient id="authSky" x1="0" y1="0" x2="0" y2="1">
+                  <Stop offset="0%" stopColor="#FFF7ED" />
+                  <Stop offset="100%" stopColor="#FEF3C7" />
+                </LinearGradient>
+              </Defs>
+              <Rect x="0" y="0" width="400" height="264" fill="url(#authSky)" />
+              <Circle cx="332" cy="54" r="34" fill="#FDE047" />
+              <Circle cx="332" cy="54" r="22" fill="#FACC15" />
+              <Path d="M0 198 C120 172, 260 212, 400 184 L400 264 L0 264 Z" fill="#FDE68A" />
+              <Path d="M0 220 C140 202, 270 232, 400 208 L400 264 L0 264 Z" fill="#FCD34D" />
+            </Svg>
+          </View>
 
           <View style={styles.heroContent}>
-            <Mascot size={112} pose="baker_box" animated />
+            <Mascot size={106} pose="baker_box" animated />
             <Text style={styles.appTitle}>KantinBite</Text>
             <Text style={styles.appTagline}>
-              Sahabat Dapur Produksi, HPP & Konsinyasi Jajanan Kantin
+              Sahabat Dapur Produksi, HPP & Titip Jual Kantin
             </Text>
 
             <View style={styles.snackPreviewRow}>
-              <AssetVisual name="risoles_rogout" size={40} />
-              <AssetVisual name="pastel_telur" size={40} />
-              <AssetVisual name="dadar_gulung" size={40} />
-              <AssetVisual name="lemper_ayam" size={40} />
+              <AssetVisual name="risoles_rogout" size={38} />
+              <AssetVisual name="pastel_telur" size={38} />
+              <AssetVisual name="dadar_gulung" size={38} />
+              <AssetVisual name="lemper_ayam" size={38} />
             </View>
           </View>
         </View>
@@ -76,7 +79,7 @@ export const AuthScreen = ({ navigation }) => {
             value={businessName}
             onChangeText={setBusinessName}
             placeholder="Contoh: Dapur Berkah Bunda"
-            placeholderTextColor="#A1A1AA"
+            placeholderTextColor="#B45309"
           />
 
           <Text style={styles.inputLabel}>PIN KEAMANAN KASIR (6 ANGKA)</Text>
@@ -131,21 +134,31 @@ export const AuthScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FAF8F5',
   },
   scrollWrap: {
     paddingBottom: 28,
   },
   scenicHero: {
     position: 'relative',
-    paddingTop: 20,
-    paddingBottom: 18,
+    width: '100%',
+    height: 264,
+    paddingTop: 18,
+    paddingBottom: 16,
     paddingHorizontal: 20,
     borderBottomLeftRadius: 32,
     borderBottomRightRadius: 32,
     overflow: 'hidden',
-    borderBottomWidth: 2,
-    borderBottomColor: '#FDE68A',
+    borderBottomWidth: 2.5,
+    borderBottomColor: '#FDBA74',
+    justifyContent: 'center',
+  },
+  heroSvgBackdrop: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 264,
   },
   heroContent: {
     alignItems: 'center',
@@ -153,28 +166,30 @@ const styles = StyleSheet.create({
   appTitle: {
     fontSize: 26,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
     letterSpacing: -0.6,
-    marginTop: 6,
+    marginTop: 4,
   },
   appTagline: {
     fontSize: 12.5,
-    fontWeight: '600',
+    fontWeight: '700',
     color: '#78350F',
     textAlign: 'center',
-    marginTop: 3,
+    marginTop: 2,
   },
   snackPreviewRow: {
     flexDirection: 'row',
     gap: 10,
-    marginTop: 12,
-    backgroundColor: 'rgba(255,255,255,0.75)',
+    marginTop: 10,
+    backgroundColor: '#FFFDF9',
     paddingHorizontal: 14,
     paddingVertical: 6,
     borderRadius: 16,
+    borderWidth: 1.5,
+    borderColor: '#FDE68A',
   },
   formContainer: {
-    paddingHorizontal: 22,
+    paddingHorizontal: 20,
     paddingTop: 18,
   },
   inputLabel: {
@@ -193,7 +208,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: '#FDE68A',
     fontSize: 14,
-    color: '#18181B',
+    color: '#431407',
     fontWeight: '800',
     marginBottom: 14,
   },
@@ -206,9 +221,9 @@ const styles = StyleSheet.create({
     width: 46,
     height: 46,
     borderRadius: 14,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFFDF9',
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: '#FED7AA',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -220,7 +235,7 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: '#CBD5E1',
+    backgroundColor: '#FDBA74',
   },
   pinDotActive: {
     backgroundColor: '#EA580C',
@@ -234,31 +249,31 @@ const styles = StyleSheet.create({
   },
   numpadKey: {
     width: '31%',
-    height: 44,
+    height: 46,
     borderRadius: 13,
     backgroundColor: '#FFFBEB',
     borderWidth: 1.5,
     borderColor: '#FDE68A',
-    borderBottomWidth: 3,
+    borderBottomWidth: 3.5,
     borderBottomColor: '#F59E0B',
     alignItems: 'center',
     justifyContent: 'center',
   },
   numpadKeyText: {
-    fontSize: 16,
+    fontSize: 17,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
   },
   numpadClearKey: {
     width: '65%',
-    backgroundColor: '#FEF2F2',
-    borderColor: '#FECACA',
-    borderBottomColor: '#F87171',
+    backgroundColor: '#DC2626',
+    borderColor: '#B91C1C',
+    borderBottomColor: '#991B1B',
   },
   numpadClearText: {
-    fontSize: 13,
+    fontSize: 13.5,
     fontWeight: '900',
-    color: '#DC2626',
+    color: '#FFFFFF',
   },
   btnPrimary: {
     backgroundColor: '#EA580C',

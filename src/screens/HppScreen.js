@@ -10,6 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ModernBottomNav } from '../components/ModernBottomNav';
 import { ScenicBanner } from '../components/ScenicBanner';
 import AssetVisual from '../components/AssetVisual';
+import { EmptyChefState } from '../components/Mascot';
 import { AnimatedPressable, TactilePill } from '../components/PlayfulComponents';
 import { getProducts } from '../db/storage';
 import { formatRupiah } from '../utils/formatters';
@@ -118,16 +119,15 @@ export const HppScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFBEB" />
+      <StatusBar barStyle="dark-content" backgroundColor="#FFF7ED" />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* 1. SCENIC HPP KITCHEN BANNER DENGAN CHEF BITEY MEMBAWA BUKU RESEP */}
+        {/* 1. SCENIC HPP KITCHEN BANNER */}
         <ScenicBanner
           scene="hpp_kitchen"
-          badgeText="KALKULATOR RESEP DAPUR"
           title="Katalog Resep & HPP"
           subtitle="Rincian modal adonan, komisi kantin & untung bersih per butir"
           actionLabel="+ Resep Baru"
@@ -151,120 +151,127 @@ export const HppScreen = ({ navigation }) => {
             ))}
           </ScrollView>
 
-          {/* 3. KARTU RESEP JAJANAN DENGAN IKON BAHAN BAKU & VISUAL MARGIN BAR */}
-          {filteredList.map((item) => {
-            const portions = Math.max(1, Number(item.portions || item.batchPortions || 50));
-            const batchCost = Math.round(Number(item.totalBatchCost || 30000));
-            const hpp = Math.round(Number(item.cost || item.unitHpp || batchCost / portions));
-            const price = Math.round(Number(item.price || item.retailPrice || 1200));
-            const cut = Math.round(Number(item.canteenCut || 400));
-            const profit = Math.round(price - cut - hpp);
+          {/* 3. KARTU RESEP JAJANAN */}
+          {filteredList.length === 0 ? (
+            <EmptyChefState
+              title={`Belum ada resep di kategori ${filterCat}`}
+              subtitle="Sentuh tombol + Resep Baru di kanan atas untuk mulai meracik."
+              pose="notebook"
+            />
+          ) : (
+            filteredList.map((item) => {
+              const portions = Math.max(1, Number(item.portions || item.batchPortions || 50));
+              const batchCost = Math.round(Number(item.totalBatchCost || 30000));
+              const hpp = Math.round(Number(item.cost || item.unitHpp || batchCost / portions));
+              const price = Math.round(Number(item.price || item.retailPrice || 1200));
+              const cut = Math.round(Number(item.canteenCut || 400));
+              const profit = Math.round(price - cut - hpp);
 
-            const hppPct = Math.max(15, Math.round((hpp / Math.max(1, price)) * 100));
-            const cutPct = Math.max(15, Math.round((cut / Math.max(1, price)) * 100));
-            const profitPct = Math.max(15, 100 - hppPct - cutPct);
+              const hppPct = Math.max(15, Math.round((hpp / Math.max(1, price)) * 100));
+              const cutPct = Math.max(15, Math.round((cut / Math.max(1, price)) * 100));
+              const profitPct = Math.max(15, 100 - hppPct - cutPct);
 
-            const ingList = item.ingredients || [
-              { name: 'Tepung Segitiga 500g', cost: 6000, icon: 'wheat_flour' },
-              { name: 'Minyak Goreng & Telur', cost: 8000, icon: 'egg_raw' },
-              { name: 'Ayam Suwir & Sayuran', cost: 10000, icon: 'meat_chicken' },
-              { name: 'Gas LPG & Mika Plastik', cost: 6000, icon: 'gas_cylinder' },
-            ];
+              const ingList = item.ingredients || [
+                { name: 'Tepung Segitiga 500g', cost: 6000, icon: 'wheat_flour' },
+                { name: 'Minyak Goreng & Telur', cost: 8000, icon: 'egg_raw' },
+                { name: 'Ayam Suwir & Sayuran', cost: 10000, icon: 'meat_chicken' },
+                { name: 'Gas LPG & Mika Plastik', cost: 6000, icon: 'gas_cylinder' },
+              ];
 
-            return (
-              <AnimatedPressable
-                key={item.id}
-                scaleTo={0.98}
-                onPress={() => navigation.navigate('RecipeEditor', { recipeId: item.id })}
-                style={styles.recipeCard}
-              >
-                {/* Header Kartu: Ilustrasi Piring Kue Besar + Harga Jual */}
-                <View style={styles.cardHeaderRow}>
-                  <View style={styles.foodThumbBox}>
-                    <AssetVisual
-                      name={item.icon || item.type || 'risoles_rogout'}
-                      size={66}
-                    />
-                  </View>
-
-                  <View style={styles.headerInfoCol}>
-                    <View style={styles.titleEditRow}>
-                      <Text style={styles.foodName} numberOfLines={1}>
-                        {item.name}
-                      </Text>
-                      <View style={styles.editPill}>
-                        <AssetVisual name="cooking_pan" size={14} />
-                        <Text style={styles.editPillText}>Racik</Text>
-                      </View>
+              return (
+                <AnimatedPressable
+                  key={item.id}
+                  scaleTo={0.98}
+                  onPress={() => navigation.navigate('RecipeEditor', { recipeId: item.id })}
+                  style={styles.recipeCard}
+                >
+                  {/* Header Kartu */}
+                  <View style={styles.cardHeaderRow}>
+                    <View style={styles.foodThumbBox}>
+                      <AssetVisual
+                        name={item.icon || item.type || 'risoles_rogout'}
+                        size={64}
+                      />
                     </View>
 
-                    <View style={styles.pricePortionRow}>
-                      <Text style={styles.sellingPriceText}>
-                        Jual Eceran:{' '}
-                        <Text style={styles.sellingPriceBold}>{formatRupiah(price)}</Text>
-                      </Text>
-                      <View style={styles.portionBadge}>
-                        <Text style={styles.portionBadgeText}>1 Adonan = {portions} Kue</Text>
+                    <View style={styles.headerInfoCol}>
+                      <View style={styles.titleEditRow}>
+                        <Text style={styles.foodName} numberOfLines={1}>
+                          {item.name}
+                        </Text>
+                        <View style={styles.editPill}>
+                          <Text style={styles.editPillText}>Racik ›</Text>
+                        </View>
+                      </View>
+
+                      <View style={styles.pricePortionRow}>
+                        <Text style={styles.sellingPriceText}>
+                          Jual:{' '}
+                          <Text style={styles.sellingPriceBold}>{formatRupiah(price)}</Text>
+                        </Text>
+                        <View style={styles.portionBadge}>
+                          <Text style={styles.portionBadgeText}>1 Adonan = {portions} Kue</Text>
+                        </View>
                       </View>
                     </View>
                   </View>
-                </View>
 
-                {/* Daftar Bahan Baku dengan Ikon Visual Masing-Masing Bahan */}
-                <View style={styles.ingredientsBox}>
-                  <Text style={styles.ingSecTitle}>KOMPOSISI BAHAN 1 ADONAN ({portions} PCS)</Text>
-                  {ingList.map((ing, iIdx) => (
-                    <View key={iIdx} style={styles.ingRow}>
-                      <View style={styles.ingNameWrap}>
-                        <AssetVisual
-                          name={ing.icon || (iIdx === 0 ? 'wheat_flour' : iIdx === 1 ? 'egg_raw' : iIdx === 2 ? 'meat_chicken' : 'gas_cylinder')}
-                          size={22}
-                        />
-                        <Text style={styles.ingName}>{ing.name}</Text>
+                  <View style={styles.warmDivider} />
+
+                  {/* Komposisi Bahan Tanpa Kotak Berlapis */}
+                  <View style={styles.ingredientsSection}>
+                    <Text style={styles.ingSecTitle}>KOMPOSISI BAHAN 1 ADONAN ({portions} PCS)</Text>
+                    {ingList.map((ing, iIdx) => (
+                      <View key={iIdx} style={styles.ingRow}>
+                        <View style={styles.ingNameWrap}>
+                          <AssetVisual
+                            name={ing.icon || (iIdx === 0 ? 'wheat_flour' : iIdx === 1 ? 'egg_raw' : iIdx === 2 ? 'meat_chicken' : 'gas_cylinder')}
+                            size={22}
+                          />
+                          <Text style={styles.ingName}>{ing.name}</Text>
+                        </View>
+                        <Text style={styles.ingCost}>{formatRupiah(ing.cost)}</Text>
                       </View>
-                      <Text style={styles.ingCost}>{formatRupiah(ing.cost)}</Text>
+                    ))}
+
+                    <View style={styles.batchTotalDivider} />
+
+                    <View style={styles.batchTotalRow}>
+                      <Text style={styles.batchTotalLbl}>Total Belanja Bahan ({portions} Kue):</Text>
+                      <Text style={styles.batchTotalVal}>{formatRupiah(batchCost)}</Text>
                     </View>
-                  ))}
-
-                  <View style={styles.batchTotalDivider} />
-
-                  <View style={styles.batchTotalRow}>
-                    <Text style={styles.batchTotalLbl}>Total Belanja Bahan ({portions} Kue):</Text>
-                    <Text style={styles.batchTotalVal}>{formatRupiah(batchCost)}</Text>
                   </View>
-                </View>
 
-                {/* Bar Proporsi Pembagian Harga per 1 Kue */}
-                <View style={styles.marginBarTrack}>
-                  <View style={{ flex: hppPct, backgroundColor: '#F59E0B', height: '100%' }} />
-                  <View style={{ flex: cutPct, backgroundColor: '#FB7185', height: '100%' }} />
-                  <View style={{ flex: profitPct, backgroundColor: '#10B981', height: '100%' }} />
-                </View>
+                  {/* Bar Proporsi Pembagian Harga per 1 Kue */}
+                  <View style={styles.marginBarTrack}>
+                    <View style={{ flex: hppPct, backgroundColor: '#F59E0B', height: '100%' }} />
+                    <View style={{ flex: cutPct, backgroundColor: '#EA580C', height: '100%' }} />
+                    <View style={{ flex: profitPct, backgroundColor: '#059669', height: '100%' }} />
+                  </View>
 
-                {/* Strip 3 Kolom Finansial per Pcs */}
-                <View style={styles.financialStrip3Col}>
-                  <View style={styles.finCol}>
-                    <Text style={styles.finLabel}>Modal HPP / Pcs</Text>
-                    <Text style={styles.valAmber}>{formatRupiah(hpp)}</Text>
+                  {/* Strip 3 Kolom Finansial Hangat */}
+                  <View style={styles.financialStrip3Col}>
+                    <View style={styles.finCol}>
+                      <Text style={styles.finLabel}>Modal HPP / Pcs</Text>
+                      <Text style={styles.valAmber}>{formatRupiah(hpp)}</Text>
+                    </View>
+                    <View style={[styles.finCol, styles.finColCenter]}>
+                      <Text style={styles.finLabel}>Komisi Kantin</Text>
+                      <Text style={styles.valOrange}>{formatRupiah(cut)}</Text>
+                    </View>
+                    <View style={[styles.finCol, styles.finColRight]}>
+                      <Text style={styles.finLabel}>Untung Bersih</Text>
+                      <Text style={styles.valGreen}>+{formatRupiah(profit)}</Text>
+                    </View>
                   </View>
-                  <View style={[styles.finCol, styles.finColCenter]}>
-                    <Text style={styles.finLabel}>Komisi Kantin</Text>
-                    <Text style={styles.valRed}>{formatRupiah(cut)}</Text>
-                  </View>
-                  <View style={[styles.finCol, styles.finColRight]}>
-                    <Text style={styles.finLabel}>Untung Bersih</Text>
-                    <Text style={styles.valGreen}>+{formatRupiah(profit)}</Text>
-                  </View>
-                </View>
-              </AnimatedPressable>
-            );
-          })}
-
-          <View style={{ height: 100 }} />
+                </AnimatedPressable>
+              );
+            })
+          )}
         </View>
       </ScrollView>
 
-      <ModernBottomNav activeTab="Wallet" navigation={navigation} />
+      <ModernBottomNav activeTab="Hpp" navigation={navigation} />
     </SafeAreaView>
   );
 };
@@ -272,20 +279,20 @@ export const HppScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FAF8F5',
   },
   scrollContent: {
-    paddingBottom: 24,
+    paddingBottom: 124,
   },
   bodyPadding: {
-    paddingHorizontal: 18,
+    paddingHorizontal: 16,
     paddingTop: 14,
   },
   categoryRow: {
     paddingBottom: 14,
   },
   recipeCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFDF9',
     borderRadius: 24,
     padding: 16,
     borderWidth: 1.8,
@@ -297,7 +304,6 @@ const styles = StyleSheet.create({
   cardHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 12,
   },
   foodThumbBox: {
     width: 72,
@@ -321,25 +327,20 @@ const styles = StyleSheet.create({
   foodName: {
     fontSize: 16,
     fontWeight: '900',
-    color: '#18181B',
+    color: '#431407',
     flex: 1,
     marginRight: 8,
   },
   editPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFF7ED',
-    paddingHorizontal: 9,
+    backgroundColor: '#EA580C',
+    paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#FDBA74',
-    gap: 4,
   },
   editPillText: {
     fontSize: 10.5,
-    fontWeight: '800',
-    color: '#EA580C',
+    fontWeight: '900',
+    color: '#FFFFFF',
   },
   pricePortionRow: {
     flexDirection: 'row',
@@ -350,7 +351,7 @@ const styles = StyleSheet.create({
   sellingPriceText: {
     fontSize: 12.5,
     fontWeight: '700',
-    color: '#52525B',
+    color: '#78350F',
   },
   sellingPriceBold: {
     fontWeight: '900',
@@ -362,22 +363,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#FDE68A',
   },
   portionBadgeText: {
     fontSize: 10.5,
     fontWeight: '800',
-    color: '#92400E',
+    color: '#78350F',
   },
-  ingredientsBox: {
-    backgroundColor: '#FFFBEB',
-    borderRadius: 16,
-    padding: 12,
+  warmDivider: {
+    height: 1.5,
+    backgroundColor: '#FEF3C7',
+    marginVertical: 12,
+  },
+  ingredientsSection: {
     marginBottom: 12,
   },
   ingSecTitle: {
     fontSize: 10,
-    fontWeight: '800',
-    color: '#92400E',
+    fontWeight: '900',
+    color: '#9A3412',
     marginBottom: 8,
     letterSpacing: 0.3,
   },
@@ -391,16 +396,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    flex: 1,
+    paddingRight: 8,
   },
   ingName: {
     fontSize: 12.5,
     fontWeight: '700',
-    color: '#27272A',
+    color: '#431407',
   },
   ingCost: {
     fontSize: 12.5,
-    fontWeight: '800',
-    color: '#18181B',
+    fontWeight: '900',
+    color: '#78350F',
   },
   batchTotalDivider: {
     height: 1,
@@ -423,7 +430,7 @@ const styles = StyleSheet.create({
     color: '#EA580C',
   },
   marginBarTrack: {
-    height: 7,
+    height: 8,
     borderRadius: 4,
     overflow: 'hidden',
     flexDirection: 'row',
@@ -432,10 +439,12 @@ const styles = StyleSheet.create({
   financialStrip3Col: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFF7ED',
     borderRadius: 14,
     paddingVertical: 10,
     paddingHorizontal: 12,
+    borderWidth: 1,
+    borderColor: '#FED7AA',
   },
   finCol: {
     flex: 1,
@@ -448,19 +457,19 @@ const styles = StyleSheet.create({
   },
   finLabel: {
     fontSize: 10,
-    fontWeight: '700',
-    color: '#71717A',
+    fontWeight: '800',
+    color: '#78350F',
   },
   valAmber: {
     fontSize: 13.5,
     fontWeight: '900',
-    color: '#D97706',
+    color: '#B45309',
     marginTop: 2,
   },
-  valRed: {
+  valOrange: {
     fontSize: 13.5,
     fontWeight: '900',
-    color: '#E11D48',
+    color: '#EA580C',
     marginTop: 2,
   },
   valGreen: {

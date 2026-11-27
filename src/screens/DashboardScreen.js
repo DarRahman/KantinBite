@@ -17,6 +17,7 @@ import AssetVisual from '../components/AssetVisual';
 import { PastelReferenceIcon } from '../components/PastelReferenceIcon';
 import { WeeklyBarChart } from '../components/WeeklyBarChart';
 import { DonutIncomeRatio } from '../components/DonutIncomeRatio';
+import { EmptyChefState } from '../components/Mascot';
 import { AnimatedPressable, AnimatedProgressBar } from '../components/PlayfulComponents';
 import { getCashflow, getProfile, getProducts, getDebts } from '../db/storage';
 import { formatRupiah } from '../utils/formatters';
@@ -120,7 +121,7 @@ export const DashboardScreen = ({ navigation }) => {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* 1. SCENIC MORNING KITCHEN BANNER (SOLID, TANPA KAPSUL KIRI ATAS) */}
+        {/* 1. SCENIC MORNING KITCHEN BANNER */}
         <ScenicBanner
           scene="kitchen_morning"
           title={profile.businessName || 'Dapur Berkah Bunda'}
@@ -128,13 +129,13 @@ export const DashboardScreen = ({ navigation }) => {
           rightAvatarOnPress={() => navigation.navigate('Settings')}
         >
           <View style={styles.floatingSearchBox}>
-            <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="#9A3412" strokeWidth={2.2}>
+            <Svg width={17} height={17} viewBox="0 0 24 24" fill="none" stroke="#9A3412" strokeWidth={2.3}>
               <Circle cx="11" cy="11" r="8" />
               <Path d="M21 21l-4.35-4.35" />
             </Svg>
             <TextInput
-              placeholder="Cari kue jajanan, resep HPP, atau kantin..."
-              placeholderTextColor="#A1A1AA"
+              placeholder="Cari kue, resep HPP, atau kantin..."
+              placeholderTextColor="#B45309"
               style={styles.searchInput}
               value={searchQuery}
               onChangeText={setSearchQuery}
@@ -150,7 +151,7 @@ export const DashboardScreen = ({ navigation }) => {
         </ScenicBanner>
 
         <View style={styles.bodyPadding}>
-          {/* 2. HERO DOMPET KAS HARIAN BERVOLUME DENGAN 2 KARTU SEJAJAR 50-50 PROPORSIONAL */}
+          {/* 2. HERO DOMPET KAS HARIAN */}
           <View style={styles.heroWalletCard}>
             <View style={styles.walletHeaderRow}>
               <View style={styles.walletLabelBox}>
@@ -186,7 +187,7 @@ export const DashboardScreen = ({ navigation }) => {
               <AssetVisual name="wallet_purse" size={50} />
             </View>
 
-            {/* DUA KARTU MINI SEJAJAR 50-50 PROPORSIONAL (RESPONSIF DI SEMUA UKURAN LAYAR HP ANDROID) */}
+            {/* DUA KARTU MINI SEJAJAR 50-50 */}
             <View style={styles.walletDualCardsRow}>
               <AnimatedPressable
                 scaleTo={0.97}
@@ -245,14 +246,18 @@ export const DashboardScreen = ({ navigation }) => {
               }
             >
               <AssetVisual name="check_badge" size={18} />
-              <Text style={styles.dailyClosingBtnText} numberOfLines={1}>
-                Cek Laci Sore: Uang Fisik {formatRupiah(cashflow.walletBalance)} (Cocok)
+              <Text
+                style={styles.dailyClosingBtnText}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+              >
+                Cek Laci Sore: {formatRupiah(cashflow.walletBalance)} • Cocok
               </Text>
               <Text style={styles.closingArrow}>Rekap ›</Text>
             </AnimatedPressable>
           </View>
 
-          {/* 3. MENU PINTASAN SQUIRCLE SERAGAM (WARM CREAM & TERRACOTTA) */}
+          {/* 3. MENU PINTASAN SQUIRCLE SERAGAM */}
           <View style={styles.sectionHeaderRow}>
             <Text style={styles.sectionTitle}>Operasional Dapur & Lapak</Text>
             <TouchableOpacity onPress={() => navigation.navigate('FinanceReport')}>
@@ -363,44 +368,56 @@ export const DashboardScreen = ({ navigation }) => {
             </TouchableOpacity>
           </View>
 
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.foodCarouselScroll}
-          >
-            {filteredSnacks.map((item, index) => {
-              const soldCount = [28, 22, 34, 19][index % 4];
-              return (
-                <AnimatedPressable
-                  key={item.id}
-                  scaleTo={0.95}
-                  onPress={() => navigation.navigate('Hpp')}
-                  style={styles.foodCardPlated}
-                >
-                  <View style={styles.foodCardTopTag}>
-                    <Text style={styles.foodCardLakuBadge}>{soldCount} laku</Text>
-                  </View>
-
-                  <View style={styles.foodImageCenter}>
-                    <AssetVisual name={item.icon || item.type || 'risoles_rogout'} size={76} />
-                  </View>
-
-                  <Text style={styles.foodCardName} numberOfLines={1}>
-                    {item.name}
-                  </Text>
-
-                  <View style={styles.foodPriceRow}>
-                    <Text style={styles.foodPriceText}>{formatRupiah(item.price)}</Text>
-                    <View style={styles.profitMiniTag}>
-                      <Text style={styles.profitMiniText}>
-                        +{formatRupiah(item.netProfit || 200)}
-                      </Text>
+          {filteredSnacks.length === 0 ? (
+            <View style={{ marginBottom: 14 }}>
+              <EmptyChefState
+                title={`Kue "${searchQuery}" belum ada`}
+                subtitle="Coba kata kunci lain atau tambah resep baru di menu Hitung HPP."
+                pose="notebook"
+              />
+            </View>
+          ) : (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.foodCarouselScroll}
+            >
+              {filteredSnacks.map((item, index) => {
+                const soldCount = [28, 22, 34, 19][index % 4];
+                return (
+                  <AnimatedPressable
+                    key={item.id}
+                    scaleTo={0.95}
+                    onPress={() => navigation.navigate('Hpp')}
+                    style={styles.foodCardPlated}
+                  >
+                    <View style={styles.foodCardTopTag}>
+                      <View style={styles.foodCardLakuBadge}>
+                        <Text style={styles.foodCardLakuText}>{soldCount} laku</Text>
+                      </View>
                     </View>
-                  </View>
-                </AnimatedPressable>
-              );
-            })}
-          </ScrollView>
+
+                    <View style={styles.foodImageCenter}>
+                      <AssetVisual name={item.icon || item.type || 'risoles_rogout'} size={76} />
+                    </View>
+
+                    <Text style={styles.foodCardName} numberOfLines={1}>
+                      {item.name}
+                    </Text>
+
+                    <View style={styles.foodPriceRow}>
+                      <Text style={styles.foodPriceText}>{formatRupiah(item.price)}</Text>
+                      <View style={styles.profitMiniTag}>
+                        <Text style={styles.profitMiniText}>
+                          +{formatRupiah(item.netProfit || 200)}
+                        </Text>
+                      </View>
+                    </View>
+                  </AnimatedPressable>
+                );
+              })}
+            </ScrollView>
+          )}
 
           {/* 5. TARGET SERAPAN HARIAN */}
           <AnimatedPressable
@@ -419,7 +436,7 @@ export const DashboardScreen = ({ navigation }) => {
             </View>
 
             <View style={{ marginVertical: 10 }}>
-              <AnimatedProgressBar percent={86} color="#EA580C" trackColor="#FFEDD5" height={10} />
+              <AnimatedProgressBar percent={86} color="#EA580C" trackColor="#FEF3C7" height={10} />
             </View>
 
             <View style={styles.targetMetricsRow}>
@@ -433,7 +450,7 @@ export const DashboardScreen = ({ navigation }) => {
               </View>
               <View style={styles.targetMetricChip}>
                 <Text style={styles.metricLabel}>Setoran Sore</Text>
-                <Text style={[styles.metricVal, { color: '#9A3412' }]}>Rp 175.000</Text>
+                <Text style={[styles.metricVal, { color: '#059669' }]}>Rp 175.000</Text>
               </View>
             </View>
           </AnimatedPressable>
@@ -505,7 +522,7 @@ export const DashboardScreen = ({ navigation }) => {
                     <Text
                       style={[
                         styles.actAmountText,
-                        { color: isIncome ? '#15803D' : '#C2410C' },
+                        { color: isIncome ? '#059669' : '#DC2626' },
                       ]}
                     >
                       {isIncome ? '+' : '-'}
@@ -516,8 +533,6 @@ export const DashboardScreen = ({ navigation }) => {
               );
             })}
           </View>
-
-          <View style={{ height: 104 }} />
         </View>
       </ScrollView>
 
@@ -529,10 +544,10 @@ export const DashboardScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FAF8F5',
   },
   scrollContent: {
-    paddingBottom: 24,
+    paddingBottom: 124,
   },
   bodyPadding: {
     paddingHorizontal: 16,
@@ -541,35 +556,33 @@ const styles = StyleSheet.create({
   floatingSearchBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
-    paddingHorizontal: 13,
-    paddingVertical: 8,
+    backgroundColor: '#FFFDF9',
+    borderRadius: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
     borderWidth: 1.5,
     borderColor: '#FDBA74',
-    borderBottomWidth: 3.5,
+    borderBottomWidth: 3,
     borderBottomColor: '#EA580C',
   },
   searchInput: {
     flex: 1,
     marginLeft: 8,
     fontSize: 12.5,
-    color: '#18181B',
+    color: '#431407',
     fontWeight: '700',
     paddingVertical: 2,
   },
   searchShortcutBtn: {
-    backgroundColor: '#FFF7ED',
-    paddingHorizontal: 10,
+    backgroundColor: '#EA580C',
+    paddingHorizontal: 11,
     paddingVertical: 5,
     borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#FDBA74',
   },
   searchShortcutText: {
     fontSize: 11,
-    fontWeight: '800',
-    color: '#EA580C',
+    fontWeight: '900',
+    color: '#FFFFFF',
   },
   heroWalletCard: {
     backgroundColor: '#FFFBEB',
@@ -598,12 +611,14 @@ const styles = StyleSheet.create({
     color: '#92400E',
   },
   eyeBtn: {
-    width: 34,
-    height: 34,
+    width: 36,
+    height: 36,
     borderRadius: 11,
     backgroundColor: '#FEF3C7',
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#FDE68A',
   },
   walletBalanceRow: {
     flexDirection: 'row',
@@ -660,7 +675,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 9,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFDF9',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -675,13 +690,13 @@ const styles = StyleSheet.create({
   statItemValWarmIncome: {
     fontSize: 16,
     fontWeight: '900',
-    color: '#431407',
+    color: '#059669',
     letterSpacing: -0.3,
   },
   statItemValWarmExpense: {
     fontSize: 16,
     fontWeight: '900',
-    color: '#9A3412',
+    color: '#DC2626',
     letterSpacing: -0.3,
   },
   dailyClosingBtn: {
@@ -698,12 +713,12 @@ const styles = StyleSheet.create({
   },
   dailyClosingBtnText: {
     flex: 1,
-    fontSize: 11,
+    fontSize: 11.5,
     fontWeight: '800',
-    color: '#9A3412',
+    color: '#78350F',
   },
   closingArrow: {
-    fontSize: 11,
+    fontSize: 11.5,
     fontWeight: '900',
     color: '#EA580C',
   },
@@ -754,28 +769,30 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   foodCardPlated: {
-    width: 148,
-    backgroundColor: '#FFFBEB',
+    width: 150,
+    backgroundColor: '#FFFDF9',
     borderRadius: 20,
     padding: 12,
     marginRight: 12,
     borderWidth: 1.5,
-    borderColor: '#FDE68A',
+    borderColor: '#FED7AA',
     borderBottomWidth: 4,
-    borderBottomColor: '#F59E0B',
+    borderBottomColor: '#FDBA74',
   },
   foodCardTopTag: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
   },
   foodCardLakuBadge: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: '#9A3412',
-    backgroundColor: '#FFEDD5',
-    paddingHorizontal: 7,
-    paddingVertical: 2.5,
+    backgroundColor: '#EA580C',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
     borderRadius: 8,
+  },
+  foodCardLakuText: {
+    fontSize: 10,
+    fontWeight: '900',
+    color: '#FFFFFF',
   },
   foodImageCenter: {
     alignItems: 'center',
@@ -786,7 +803,7 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
     fontWeight: '900',
     color: '#431407',
-    marginBottom: 5,
+    marginBottom: 6,
   },
   foodPriceRow: {
     flexDirection: 'row',
@@ -799,17 +816,15 @@ const styles = StyleSheet.create({
     color: '#EA580C',
   },
   profitMiniTag: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: '#059669',
     paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: '#FDE68A',
+    paddingVertical: 2.5,
+    borderRadius: 7,
   },
   profitMiniText: {
     fontSize: 9.5,
-    fontWeight: '800',
-    color: '#92400E',
+    fontWeight: '900',
+    color: '#FFFFFF',
   },
   targetBentoCard: {
     backgroundColor: '#FFF7ED',
@@ -857,9 +872,9 @@ const styles = StyleSheet.create({
   },
   targetMetricChip: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFDF9',
     borderRadius: 12,
-    paddingVertical: 7,
+    paddingVertical: 8,
     paddingHorizontal: 9,
     borderWidth: 1,
     borderColor: '#FED7AA',
@@ -876,7 +891,7 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   debtBannerCard: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: '#FFFBEB',
     borderRadius: 18,
     padding: 13,
     marginBottom: 18,
@@ -897,17 +912,17 @@ const styles = StyleSheet.create({
   debtBannerTitle: {
     fontSize: 12.5,
     fontWeight: '900',
-    color: '#78350F',
+    color: '#431407',
   },
   debtBannerSub: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#92400E',
+    color: '#78350F',
     marginTop: 1,
   },
   debtActionPill: {
-    backgroundColor: '#EA580C',
-    paddingHorizontal: 11,
+    backgroundColor: '#DC2626',
+    paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 11,
   },
@@ -917,14 +932,14 @@ const styles = StyleSheet.create({
     fontWeight: '900',
   },
   activityListWrap: {
-    backgroundColor: '#FFFBEB',
+    backgroundColor: '#FFFDF9',
     borderRadius: 20,
     paddingHorizontal: 14,
     paddingVertical: 6,
     borderWidth: 1.5,
-    borderColor: '#FDE68A',
+    borderColor: '#FED7AA',
     borderBottomWidth: 3.5,
-    borderBottomColor: '#F59E0B',
+    borderBottomColor: '#FDBA74',
   },
   activityRow: {
     flexDirection: 'row',

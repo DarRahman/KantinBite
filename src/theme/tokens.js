@@ -1,33 +1,46 @@
 export const colors = {
-  primary: '#EA580C',        // Deep Culinary Orange
-  primaryDark: '#C2410C',    // Roasted Orange
-  primaryLight: '#FFF7ED',   // Soft Orange Wash
-  secondary: '#F59E0B',      // Warm Honey / Amber
-  secondaryLight: '#FEF3C7', // Butter Cream Pastel
+  // Brand & Warm Culinary Accents
+  primary: '#EA580C',          // Roasted Terracotta Orange
+  primaryDark: '#C2410C',      // Deep Roasted Terracotta
+  primaryDeep: '#9A3412',      // Tactile Ledge Terracotta
+  primaryLight: '#FFF7ED',     // Soft Warm Cream Orange
+  secondary: '#F59E0B',        // Warm Honey Gold
+  secondaryDark: '#B45309',    // Deep Honey Amber
+  secondaryLight: '#FEF3C7',   // Butter Cream
 
-  // Crisp Outlines & Hard Borders
-  borderDark: '#1E293B',     // Slate-800 Crisp Outline (2px)
-  borderSubtle: '#E2E8F0',   // Segmented Border
+  // Warm Culinary Surfaces & Unified Container System
+  canvas: '#FAF8F5',           // Warm Linen Canvas
+  cardHero: '#FFFBEB',         // Hero / Active Butter Cream
+  cardWarmCream: '#FFFDF9',    // Secondary / List Card Surface
+  cardSoftOrange: '#FFF7ED',   // Accent / Sub-section Surface
+  cardHoneyYellow: '#FFFBEB',  // Hero Wallet & Active Card
+  cardMintFresh: '#FFFBEB',    // Harmonized Warm Cream Surface
+  cardPeachRose: '#FFF7ED',    // Harmonized Warm Terracotta Surface
+  cardLavender: '#FFFDF9',     // Harmonized Warm Cream Surface
+  cardSkyBlue: '#FFFDF9',      // Harmonized Warm Cream Surface
 
-  // Pastel Card Backgrounds (Zero Dead Space)
-  canvas: '#FAF8F5',         // Warm Off-White Canvas
-  cardWarmCream: '#FFFDF9',  // Base Card
-  cardHoneyYellow: '#FFFBEB',// Hero Wallet & Promo Tint
-  cardMintFresh: '#F0FDF4',  // Profit & Success Tint
-  cardPeachRose: '#FFF1F2',  // Expense Tint
-  cardLavender: '#F5F3FF',   // Partner & Category Tint
-  cardSkyBlue: '#EFF6FF',    // Analytics Tint
+  // Crisp Warm Borders & Tactile Ledges
+  borderHero: '#FDE68A',       // Hero Card Border
+  borderHeroLedge: '#F59E0B',  // Hero Card Tactile Bottom (4px)
+  borderWarm: '#FED7AA',       // Secondary Card Border
+  borderWarmLedge: '#FDBA74',  // Secondary Card Tactile Bottom (3px)
+  borderDark: '#431407',       // Deep Espresso Outline
+  borderSubtle: '#FED7AA',     // Warm Segmented Border
+  borderHairline: '#FEF3C7',   // Warm Inner Divider
 
-  textPrimary: '#0F172A',    // Slate-900 (High Legibility)
-  textSecondary: '#475569',  // Slate-600
-  textMuted: '#64748B',      // Slate-500
-  textPlaceholder: '#94A3B8',// Slate-400
-  borderHairline: '#F1EFEA', // Divider Native
-  statusSuccess: '#059669',  // Emerald-600 (Lunas / Masuk)
-  statusSuccessBg: '#ECFDF5',// Emerald-50
-  statusDanger: '#DC2626',   // Red-600 (Retur / Belanja)
-  statusDangerBg: '#FEF2F2', // Red-50
-  whatsapp: '#22C55E'        // WhatsApp Green
+  // Deep Espresso Typography Hierarchy (Zero Cold Slate)
+  textPrimary: '#431407',      // Deep Espresso (High Legibility)
+  textSecondary: '#78350F',    // Warm Cinnamon Brown
+  textMuted: '#9A3412',        // Muted Terracotta Brown
+  textPlaceholder: '#B45309',  // Warm Amber Placeholder
+
+  // High-Contrast Solid Semantic Statuses (White Text Ready)
+  statusSuccess: '#059669',    // Crisp Solid Emerald
+  statusSuccessDark: '#047857',// Emerald Tactile Ledge
+  statusDanger: '#DC2626',     // Solid Brick Red
+  statusDangerDark: '#991B1B', // Red Tactile Ledge
+  statusWarning: '#B45309',    // Solid Deep Honey
+  whatsapp: '#059669',         // Crisp Emerald WhatsApp Action
 };
 
 export const typography = {
@@ -38,7 +51,7 @@ export const typography = {
   subtitle: 14,
   body: 13,
   caption: 11,
-  badge: 10
+  badge: 10,
 };
 
 export const spacing = {
@@ -47,13 +60,13 @@ export const spacing = {
   md: 12,
   lg: 16,
   xl: 20,
-  xxl: 24
+  xxl: 24,
 };
 
 export const radius = {
-  sm: 6,
-  md: 10,
-  lg: 14,
-  xl: 18,
-  full: 9999
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 22,
+  full: 9999,
 };
