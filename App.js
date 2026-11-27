@@ -1,58 +1,59 @@
-import React, { useEffect } from 'react';
-import { NavigationContainer } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import React, { useEffect, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 
 import { initStorage } from './src/db/storage';
-import { AuthScreen } from './src/screens/AuthScreen';
-import { DashboardScreen } from './src/screens/DashboardScreen';
-import { HppScreen } from './src/screens/HppScreen';
-import { RecipeEditorScreen } from './src/screens/RecipeEditorScreen';
-import { PosScreen } from './src/screens/PosScreen';
-import { ConsignmentScreen } from './src/screens/ConsignmentScreen';
-import { StockScreen } from './src/screens/StockScreen';
-import { MarketShoppingScreen } from './src/screens/MarketShoppingScreen';
-import { PartnerDirectoryScreen } from './src/screens/PartnerDirectoryScreen';
-import { DebtLedgerScreen } from './src/screens/DebtLedgerScreen';
-import { FinanceReportScreen } from './src/screens/FinanceReportScreen';
-import { ReceiptScreen } from './src/screens/ReceiptScreen';
-import { SettingsScreen } from './src/screens/SettingsScreen';
-
-const Stack = createNativeStackNavigator();
 
 export default function App() {
+  const [ready, setReady] = useState(false);
+
   useEffect(() => {
-    initStorage();
+    let active = true;
+    initStorage().finally(() => {
+      if (active) setReady(true);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (
     <SafeAreaProvider>
-      <StatusBar style="dark" backgroundColor="#FFF7ED" />
-      <NavigationContainer>
-        <Stack.Navigator
-          initialRouteName="Dashboard"
-          screenOptions={{
-            headerShown: false,
-            animation: 'fade_from_bottom',
-            contentStyle: { backgroundColor: '#FFFBEB' },
-          }}
-        >
-          <Stack.Screen name="Auth" component={AuthScreen} />
-          <Stack.Screen name="Dashboard" component={DashboardScreen} />
-          <Stack.Screen name="Hpp" component={HppScreen} />
-          <Stack.Screen name="RecipeEditor" component={RecipeEditorScreen} />
-          <Stack.Screen name="Pos" component={PosScreen} />
-          <Stack.Screen name="Consignment" component={ConsignmentScreen} />
-          <Stack.Screen name="Stock" component={StockScreen} />
-          <Stack.Screen name="MarketShopping" component={MarketShoppingScreen} />
-          <Stack.Screen name="PartnerDirectory" component={PartnerDirectoryScreen} />
-          <Stack.Screen name="DebtLedger" component={DebtLedgerScreen} />
-          <Stack.Screen name="FinanceReport" component={FinanceReportScreen} />
-          <Stack.Screen name="Receipt" component={ReceiptScreen} />
-          <Stack.Screen name="Settings" component={SettingsScreen} />
-        </Stack.Navigator>
-      </NavigationContainer>
+      <StatusBar style="dark" backgroundColor="#FFFFFF" />
+      <SafeAreaView style={styles.container}>
+        <View style={styles.content}>
+          <Text style={styles.title}>KantinBite</Text>
+          <Text style={styles.subtitle}>
+            {ready ? 'Fondasi data lokal aktif dan siap dirancang ulang.' : 'Menyiapkan data lokal...'}
+          </Text>
+        </View>
+      </SafeAreaView>
     </SafeAreaProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+  },
+  content: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: '700',
+    color: '#1A1A1A',
+    marginBottom: 8,
+  },
+  subtitle: {
+    fontSize: 14,
+    color: '#666666',
+    textAlign: 'center',
+    lineHeight: 20,
+  },
+});
