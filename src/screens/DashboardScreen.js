@@ -44,12 +44,13 @@ const getInitials = (name = 'Dapur Bunda') => {
   return (parts[0][0] + parts[1][0]).toUpperCase();
 };
 
-const getCompactGreeting = () => {
+const getCompactGreeting = (ownerName = 'Bunda') => {
+  const firstWord = String(ownerName).trim().split(/\s+/)[0] || 'Bunda';
   const h = new Date().getHours();
-  if (h < 11) return 'Selamat pagi • Kas & Setoran';
-  if (h < 15) return 'Selamat siang • Kas & Setoran';
-  if (h < 18) return 'Selamat sore • Kas & Setoran';
-  return 'Selamat malam • Kas & Setoran';
+  if (h < 11) return `Selamat pagi, ${firstWord}`;
+  if (h < 15) return `Selamat siang, ${firstWord}`;
+  if (h < 18) return `Selamat sore, ${firstWord}`;
+  return `Selamat malam, ${firstWord}`;
 };
 
 export const DashboardScreen = ({ navigation }) => {
@@ -212,7 +213,7 @@ export const DashboardScreen = ({ navigation }) => {
         </View>
 
         <Text style={styles.compactGreeting} numberOfLines={1}>
-          {getCompactGreeting()}
+          {getCompactGreeting(profile.ownerName)}
         </Text>
 
         <View style={styles.searchBar}>

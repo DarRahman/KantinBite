@@ -39,7 +39,7 @@ const MENU_GROUPS = [
     items: [
       { key: 'FinanceReport', label: 'Laporan\nLaba', icon: 'laporan' },
       { key: 'ACTION_DRAWER', label: 'Cek Laci\nSore', icon: 'laci' },
-      { key: 'Settings', label: 'Pengaturan\nToko', icon: 'pengaturan' },
+      { key: 'Settings', label: 'Akun\nToko', icon: 'pengaturan' },
       { key: 'ACTION_LOCK', label: 'Kunci\nLayar', icon: 'kunci' },
     ],
   },
@@ -169,7 +169,7 @@ export const AllMenuSheet = ({
                     >
                       <View style={styles.cellInner}>
                         <View style={styles.iconStage}>
-                          <MenuDuotoneIcon name={item.icon} size={34} />
+                          <MenuDuotoneIcon name={item.icon} size={21} containerSize={46} />
                         </View>
                         <Text style={styles.cellLabel} numberOfLines={2}>
                           {item.label}
@@ -275,11 +275,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   iconStage: {
-    width: 44,
-    height: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 6,
+    marginBottom: 7,
   },
   cellLabel: {
     fontFamily: FONT.semiBold,

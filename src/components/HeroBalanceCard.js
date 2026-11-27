@@ -6,14 +6,16 @@ import { AppIcon } from './AppIcon';
 import { ScalePressable } from './UiPrimitives';
 
 const formatCompactTime = (checkedAt) => {
-  if (!checkedAt) return 'Belum dicek';
-  const cleaned = String(checkedAt).replace(/^Hari ini\s*•\s*/i, '').trim();
-  return cleaned || 'Belum dicek';
+  if (!checkedAt) return '';
+  return String(checkedAt)
+    .replace(/^Hari ini\s*•\s*/i, '')
+    .replace(':', '.')
+    .trim();
 };
 
 /**
  * HeroBalanceCard — Kartu Saldo Uang Kas di Laci putih murni bersih di bagian atas Beranda.
- * Ringkas, jelas, dan bebas teks terpotong di layar HP 360dp.
+ * Status laci tampil ringkas tanpa titik online hijau agar terlihat dewasa & bersih.
  */
 export const HeroBalanceCard = ({
   balance = 0,
@@ -26,10 +28,12 @@ export const HeroBalanceCard = ({
   const diffVal = Math.abs(Number(drawerCheck?.diff) || 0);
   const compactTime = formatCompactTime(drawerCheck?.checkedAt);
   const statusText = isMatched
-    ? `Laci cocok • ${compactTime}`
+    ? compactTime
+      ? `Laci cocok (${compactTime})`
+      : 'Laci belum dicek'
     : drawerCheck.diff > 0
-    ? `Lebih ${formatRupiah(diffVal)}`
-    : `Kurang ${formatRupiah(diffVal)}`;
+    ? `Laci lebih ${formatRupiah(diffVal)}`
+    : `Laci kurang ${formatRupiah(diffVal)}`;
 
   return (
     <View style={styles.card}>
@@ -63,21 +67,15 @@ export const HeroBalanceCard = ({
       <View style={styles.divider} />
 
       <View style={styles.bottomRow}>
-        <View style={styles.statusWrap}>
-          <View
-            style={[
-              styles.statusDot,
-              {
-                backgroundColor: isMatched
-                  ? COLORS.accentEmerald
-                  : COLORS.accentAmber,
-              },
-            ]}
-          />
-          <Text style={styles.statusText} numberOfLines={1}>
-            {statusText}
-          </Text>
-        </View>
+        <Text
+          style={[
+            styles.statusText,
+            !isMatched && { color: COLORS.accentAmber },
+          ]}
+          numberOfLines={1}
+        >
+          {statusText}
+        </Text>
 
         <ScalePressable
           onPress={onOpenDrawerCheck}
@@ -152,18 +150,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 8,
-  },
-  statusWrap: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-  },
-  statusDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    gap: 10,
   },
   statusText: {
     flex: 1,

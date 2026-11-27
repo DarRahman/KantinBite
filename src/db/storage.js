@@ -39,7 +39,7 @@ const DEFAULT_CANTEENS = [
     dropSchedule: '06:30 Pagi',
     fee: 400,
     avgSold: '42 pcs / hari',
-    favoriteMenu: 'Risoles Rogout Ayam',
+    favoriteMenu: 'Risol Ayam',
     absorption: 92,
     debt: 0,
     avatarVariant: 0,
@@ -53,7 +53,7 @@ const DEFAULT_CANTEENS = [
     dropSchedule: '06:45 Pagi',
     fee: 500,
     avgSold: '35 pcs / hari',
-    favoriteMenu: 'Pastel Sayur Telur',
+    favoriteMenu: 'Pastel Sayur',
     absorption: 85,
     debt: 35000,
     avatarVariant: 1,
@@ -67,7 +67,7 @@ const DEFAULT_CANTEENS = [
     dropSchedule: '07:00 Pagi',
     fee: 300,
     avgSold: '26 pcs / hari',
-    favoriteMenu: 'Dadar Gulung Pandan',
+    favoriteMenu: 'Dadar Gulung',
     absorption: 88,
     debt: 15000,
     avatarVariant: 2,
@@ -77,7 +77,7 @@ const DEFAULT_CANTEENS = [
 const DEFAULT_PRODUCTS = [
   {
     id: 'p1',
-    name: 'Risoles Rogout Ayam',
+    name: 'Risol Ayam',
     price: 1200,
     retailPrice: 1200,
     cost: 600,
@@ -100,7 +100,7 @@ const DEFAULT_PRODUCTS = [
   },
   {
     id: 'p2',
-    name: 'Pastel Sayur Telur',
+    name: 'Pastel Sayur',
     price: 1500,
     retailPrice: 1500,
     cost: 750,
@@ -123,7 +123,7 @@ const DEFAULT_PRODUCTS = [
   },
   {
     id: 'p3',
-    name: 'Dadar Gulung Pandan',
+    name: 'Dadar Gulung',
     price: 1000,
     retailPrice: 1000,
     cost: 500,
@@ -146,7 +146,7 @@ const DEFAULT_PRODUCTS = [
   },
   {
     id: 'p4',
-    name: 'Lemper Ayam Ketan',
+    name: 'Lemper Ayam',
     price: 1500,
     retailPrice: 1500,
     cost: 700,
@@ -334,7 +334,7 @@ const DEFAULT_CONSIGNMENT = {
     items: [
       {
         productId: 'p1',
-        name: 'Risoles Rogout Ayam',
+        name: 'Risol Ayam',
         icon: 'risoles_rogout',
         unitNetPrice: 1000,
         initialQty: 30,
@@ -344,7 +344,7 @@ const DEFAULT_CONSIGNMENT = {
       },
       {
         productId: 'p2',
-        name: 'Pastel Sayur Telur',
+        name: 'Pastel Sayur',
         icon: 'pastel_telur',
         unitNetPrice: 1200,
         initialQty: 20,
@@ -370,7 +370,7 @@ const DEFAULT_CONSIGNMENT = {
     items: [
       {
         productId: 'p2',
-        name: 'Pastel Sayur Telur',
+        name: 'Pastel Sayur',
         icon: 'pastel_telur',
         unitNetPrice: 1200,
         initialQty: 25,
@@ -380,7 +380,7 @@ const DEFAULT_CONSIGNMENT = {
       },
       {
         productId: 'p4',
-        name: 'Lemper Ayam Ketan',
+        name: 'Lemper Ayam',
         icon: 'lemper_ayam',
         unitNetPrice: 1200,
         initialQty: 15,
@@ -406,7 +406,7 @@ const DEFAULT_CONSIGNMENT = {
     items: [
       {
         productId: 'p3',
-        name: 'Dadar Gulung Pandan',
+        name: 'Dadar Gulung',
         icon: 'dadar_gulung',
         unitNetPrice: 800,
         initialQty: 30,
@@ -474,7 +474,7 @@ const DEFAULT_DRAWER_CHECK = {
   physicalAmount: 888000,
   diff: 0,
   status: 'matched',
-  checkedAt: 'Hari ini • 16:15',
+  checkedAt: '16.15',
 };
 
 const normalizeConsignmentSession = (session, partnerId) => {
@@ -714,10 +714,21 @@ export const addExpenseTransaction = async (
   }
 };
 
+const LEGACY_SNACK_NAMES = {
+  'Risoles Rogout Ayam': 'Risol Ayam',
+  'Pastel Sayur Telur': 'Pastel Sayur',
+  'Dadar Gulung Pandan': 'Dadar Gulung',
+  'Lemper Ayam Ketan': 'Lemper Ayam',
+};
+
 export const getProducts = async () => {
   try {
     const data = await AsyncStorage.getItem(KEYS.PRODUCTS);
-    return data ? JSON.parse(data) : DEFAULT_PRODUCTS;
+    if (!data) return DEFAULT_PRODUCTS;
+    const parsed = JSON.parse(data);
+    return parsed.map((p) =>
+      LEGACY_SNACK_NAMES[p.name] ? { ...p, name: LEGACY_SNACK_NAMES[p.name] } : p
+    );
   } catch {
     return DEFAULT_PRODUCTS;
   }
@@ -936,13 +947,15 @@ export const saveDrawerCheck = async (systemBalance, physicalAmount) => {
     const phys = Math.round(Number(physicalAmount) || 0);
     const diff = phys - sys;
     const now = new Date();
-    const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const timeStr = now
+      .toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })
+      .replace(':', '.');
     const record = {
       systemBalance: sys,
       physicalAmount: phys,
       diff,
       status: diff === 0 ? 'matched' : diff > 0 ? 'surplus' : 'shortage',
-      checkedAt: `Hari ini • ${timeStr}`,
+      checkedAt: timeStr,
     };
     await AsyncStorage.setItem(KEYS.DRAWER_CHECK, JSON.stringify(record));
     return record;

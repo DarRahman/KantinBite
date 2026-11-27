@@ -7,7 +7,7 @@ Dokumen ini adalah **aturan wajib (Single Source of Truth)** yang harus dipatuhi
 ## 1. Sumber Kebenaran Proyek
 Sebelum membuat atau mengubah layar/komponen apa pun, selalu rujuk dokumen berikut:
 - `docs/PRD.md` — Spesifikasi produk, 14 layar wajib (termasuk `WelcomeScreen`), 4 fitur peningkatan v2.0, bahasa pasar, dan skema data.
-- `docs/DESIGN.md` — Sistem desain *Clean Commercial POS & Modern Sales Dashboard* (palet putih bersih + Charcoal `#121212` + kartu tonal hidup, tipografi terkunci *Plus Jakarta Sans*, grid menu 4×2 duotone + `Semua Menu`, dan animasi navigasi 60fps).
+- `docs/DESIGN.md` — Sistem desain *Clean Commercial POS & Modern Sales Dashboard* (palet putih bersih + Charcoal `#121212` + kartu tonal hidup, tipografi terkunci *Plus Jakarta Sans*, grid menu 4×2 ikon garis monokrom + `Semua Menu`, dan animasi navigasi 60fps).
 - `docs/WORKFLOW_FLOWCHART.md` — Peta alur harian Subuh–Sore, navigasi 5 tab + 14 layar, dan *flowchart* state setiap modul.
 - `docs/ASSET_PLAN.md` — Strategi paket 4 ilustrasi editorial tinta hitam di atas putih murni `#FFFFFF` dan visual studio 4 jajanan utama.
 - `docs/ROADMAP.md` — Urutan pengerjaan bertahap dari fondasi hingga audit akhir.
@@ -36,9 +36,9 @@ Sebelum membuat atau mengubah layar/komponen apa pun, selalu rujuk dokumen berik
    - **Warna Nominal Arus Kas (WAJIB):** Pemasukan positif (`+Rp ...`) selalu **hijau emerald (`#15803D`)** dan pengeluaran negatif (`-Rp ...`) selalu **merah semantik tegas (`#DC2626`)** di Catatan Kas maupun seluruh riwayat transaksi.
    - **Kartu Metrik Tonal Hidup (2×2 Grid):** Sage (`#ECF5EC`), Rose (`#FBECEB`), Sand (`#F7F1E8`), Lilac (`#EFEDF8`), serta batang grafik Soft Coral (`#F29C96`) + Periwinkle (`#B9B6F8`).
    - **DILARANG** membuat hero hijau tua pekat raksasa, pil horizontal terpotong di tepi kanan Beranda, kotak abu-abu kaku ber-border pada ikon menu, tombol tengah navbar lonjong gendut, border 3D tekan bawah, 12 kotak keypad PIN ber-border kaku, atau teks kecil di bawah tombol CTA `WelcomeScreen`.
-2. **Grid Menu 4×2 Duotone + Lembar "Semua Menu" (`HomeMenuGrid` & `AllMenuSheet`):**
-   - Beranda memakai 1 kartu putih bersih berformat **grid 4×2** (7 fitur utama + tombol ke-8 **Semua Menu** berikon 4 titik membulat), menggunakan `MenuDuotoneIcon` bernuansa tonal KantinBite 2.0 (bukan biru DANA, tanpa kotak border kaku).
-   - Mengetuk **Semua Menu** membuka `AllMenuSheet` meluncur dari bawah yang mengelompokkan seluruh fitur ke dalam 3 kartu kategori: *Jualan & Konsinyasi*, *Dapur & Modal HPP*, dan *Keuangan & Toko*.
+2. **Grid Menu 4×2 Ikon Garis Monokrom + Lembar "Semua Menu" (`HomeMenuGrid` & `AllMenuSheet`):**
+   - Beranda memakai 1 kartu putih bersih berformat **grid 4×2** (7 fitur utama + tombol ke-8 **Semua Menu** berikon 4 titik membulat), menggunakan ikon garis hitam monokrom **Charcoal `#121212`** di atas lingkaran netral tipis **`#F3F3F5`** (`MenuLineIcon` / `MenuDuotoneIcon`) agar selaras dengan nuansa minimalis *Sogee POS*.
+   - Mengetuk **Semua Menu** membuka `AllMenuSheet` meluncur dari bawah yang mengelompokkan seluruh fitur ke dalam 3 kartu kategori: *Jualan & Konsinyasi*, *Dapur & Modal HPP*, dan *Keuangan & Toko* (label pendek anti-terpotong seperti `Akun Toko`).
 3. **Navigasi & Animasi 60fps (`BottomDockNav`, `App.js`, `ScalePressable`):**
    - `BottomDockNav` dipasang persisten di tingkat root `App.js` pada 5 tab utama dengan **indikator lingkaran putih meluncur halus (*spring sliding indicator*)** `useNativeDriver: true`.
    - Perpindahan antar 5 tab utama memakai transisi geser kontekstual (`slide_from_right` saat menuju tab kanan, `slide_from_left` saat kembali ke tab kiri).
@@ -46,7 +46,7 @@ Sebelum membuat atau mengubah layar/komponen apa pun, selalu rujuk dokumen berik
    - Gunakan `ScalePressable` untuk umpan balik sentuh *scale* ringan 60fps pada kartu, tombol, dan ikon interaktif.
 4. **Tipografi Finansial & Nol Teks Terpotong di 360dp:**
    - Wajib `fontVariant: ['tabular-nums']`, nominal Rupiah bulat bersih, dan ukuran teks minimum **`12px`**.
-   - Ringkas label pendukung (`Laci cocok • 16:15`, `+Rp 400/pcs`) dan beri ruang `flex: 1` lega agar nama jajanan dan nama kantin tidak terpotong (`...`) pada layar 360dp.
+   - Hindari simbol `•` yang tidak perlu pada sapaan Beranda (`Selamat pagi, Bunda`) maupun titik hijau ala status online pada status laci (`Laci cocok (16.15)`), ringkas label pendukung (`+Rp 400/pcs`), dan pakai nama jajanan pasar yang alami (*Risol Ayam*, *Pastel Sayur*, *Dadar Gulung*, *Lemper Ayam*) agar terbaca utuh tanpa terpotong (`...`) di layar 360dp.
 5. **Aset Visual:**
    - 4 ilustrasi editorial tinta hitam `#121212` di latar `#FFFFFF` murni (`welcomeEditorial`, `emptyLedger`, `emptySearch`, `partnerHandshake`).
    - 4 foto studio kuliner bersih (`img_snack_risoles`, `img_snack_pastel`, `img_snack_dadar`, `img_snack_lemper`) di atas permukaan `#F5F4F1` untuk Etalase & Kasir.

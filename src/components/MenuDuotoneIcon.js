@@ -1,157 +1,171 @@
 import React from 'react';
+import { View, StyleSheet } from 'react-native';
 import Svg, { Path, Circle, Rect, Line, Polyline, G } from 'react-native-svg';
+import { COLORS, RADIUS } from '../theme/tokens';
 
 /**
- * MenuDuotoneIcon — Ikon duotone bersih bergaya modern tanpa kotak kaku,
- * diselaraskan dengan palet tonal KantinBite 2.0 agar tiap menu mudah dibedakan sekilas.
+ * MenuDuotoneIcon — Ikon garis hitam monokrom (Charcoal #121212) yang bersih dan presisi
+ * di atas lingkaran netral tipis (#F3F3F5), selaras dengan nuansa minimalis Sogee POS.
  */
-export const MenuDuotoneIcon = ({ name = 'kasir', size = 34 }) => {
+export const MenuDuotoneIcon = ({ name = 'kasir', size = 21, containerSize = 46 }) => {
+  const stroke = COLORS.inkPrimary;
+  const common = {
+    stroke,
+    strokeWidth: 1.85,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    fill: 'none',
+  };
+
   const renderArt = () => {
     switch (name) {
       case 'kasir':
         return (
           <G>
-            <Rect x="4" y="10" width="28" height="20" rx="5.5" fill="#C9ECD9" />
-            <Rect x="9" y="5" width="18" height="7" rx="3" fill="#115E48" />
-            <Line x1="4" y1="16.5" x2="32" y2="16.5" stroke="#115E48" strokeWidth="2.2" />
-            <Rect x="9" y="20.5" width="7" height="4.5" rx="2" fill="#115E48" />
-            <Circle cx="24.5" cy="22.8" r="2.2" fill="#115E48" />
+            <Rect x="3.5" y="6.5" width="17" height="13" rx="2.5" {...common} />
+            <Line x1="3.5" y1="11.2" x2="20.5" y2="11.2" {...common} />
+            <Line x1="7.5" y1="15.3" x2="11" y2="15.3" {...common} />
+            <Path d="M8 6.5V5A1.5 1.5 0 0 1 9.5 3.5h5A1.5 1.5 0 0 1 16 5v1.5" {...common} />
           </G>
         );
       case 'titip':
         return (
           <G>
-            <Path d="M6 15.5V28a3 3 0 0 0 3 3h18a3 3 0 0 0 3-3V15.5Z" fill="#FADFC1" />
+            <Path d="M3.5 9.5L5 4.5h14l1.5 5" {...common} />
             <Path
-              d="M5 12.5L7.6 6.2A2 2 0 0 1 9.4 5h17.2a2 2 0 0 1 1.8 1.2L31 12.5a3.5 3.5 0 0 1-6.5 1.8 3.5 3.5 0 0 1-6.5 0 3.5 3.5 0 0 1-6.5 0A3.5 3.5 0 0 1 5 12.5Z"
-              fill="#C2641A"
+              d="M3.5 9.5a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 2-0.5"
+              {...common}
             />
-            <Rect x="14" y="21" width="8" height="10" rx="2.5" fill="#C2641A" />
+            <Path d="M5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12" {...common} />
+            <Path d="M9.5 21v-5h5v5" {...common} />
           </G>
         );
       case 'belanja':
         return (
           <G>
-            <Path d="M5 14h26l-2.6 13.4a3.2 3.2 0 0 1-3.1 2.6H10.7a3.2 3.2 0 0 1-3.1-2.6L5 14Z" fill="#FAD6D3" />
-            <Rect x="4" y="12" width="28" height="4.5" rx="2.2" fill="#C9453E" />
-            <Path d="M12 12L15 5.5" stroke="#C9453E" strokeWidth="2.5" strokeLinecap="round" />
-            <Path d="M24 12L21 5.5" stroke="#C9453E" strokeWidth="2.5" strokeLinecap="round" />
-            <Line x1="13.5" y1="20.5" x2="13.5" y2="25.5" stroke="#C9453E" strokeWidth="2.4" strokeLinecap="round" />
-            <Line x1="18" y1="20.5" x2="18" y2="25.5" stroke="#C9453E" strokeWidth="2.4" strokeLinecap="round" />
-            <Line x1="22.5" y1="20.5" x2="22.5" y2="25.5" stroke="#C9453E" strokeWidth="2.4" strokeLinecap="round" />
+            <Path d="M4 10h16l-1.5 8.8A2 2 0 0 1 16.5 20.5h-9a2 2 0 0 1-2-1.7L4 10Z" {...common} />
+            <Line x1="9" y1="10" x2="11" y2="4.5" {...common} />
+            <Line x1="15" y1="10" x2="13" y2="4.5" {...common} />
+            <Line x1="9.5" y1="14" x2="9.5" y2="17" {...common} />
+            <Line x1="14.5" y1="14" x2="14.5" y2="17" {...common} />
           </G>
         );
       case 'hpp':
         return (
           <G>
-            <Rect x="7" y="4.5" width="22" height="27" rx="5" fill="#E0DDFB" />
-            <Rect x="11.5" y="9.5" width="13" height="5.5" rx="2.2" fill="#5A52D5" />
-            <Circle cx="13" cy="20" r="2" fill="#5A52D5" />
-            <Circle cx="18" cy="20" r="2" fill="#5A52D5" />
-            <Circle cx="23" cy="20" r="2" fill="#5A52D5" />
-            <Circle cx="13" cy="25.5" r="2" fill="#5A52D5" />
-            <Rect x="16.5" y="23.5" width="8.5" height="4" rx="2" fill="#5A52D5" />
+            <Rect x="5" y="3.5" width="14" height="17" rx="2.5" {...common} />
+            <Line x1="8.5" y1="8" x2="15.5" y2="8" {...common} />
+            <Circle cx="9" cy="12.5" r="0.9" fill={stroke} stroke="none" />
+            <Circle cx="12" cy="12.5" r="0.9" fill={stroke} stroke="none" />
+            <Circle cx="15" cy="12.5" r="0.9" fill={stroke} stroke="none" />
+            <Circle cx="9" cy="16" r="0.9" fill={stroke} stroke="none" />
+            <Line x1="12" y1="16" x2="15.5" y2="16" {...common} />
           </G>
         );
       case 'stok':
         return (
           <G>
-            <Path d="M18 4.5L30.5 11.2v13.6L18 31.5 5.5 24.8V11.2L18 4.5Z" fill="#F4DFC8" />
-            <Path d="M18 4.5L30.5 11.2 18 18 5.5 11.2 18 4.5Z" fill="#AD6223" />
-            <Line x1="18" y1="18" x2="18" y2="31.5" stroke="#AD6223" strokeWidth="2.4" strokeLinecap="round" />
-            <Line x1="11.8" y1="7.8" x2="24.2" y2="14.5" stroke="#FFF6EC" strokeWidth="2" strokeLinecap="round" />
+            <Path d="M12 3.5L4.5 7.7v8.6L12 20.5l7.5-4.2V7.7L12 3.5Z" {...common} />
+            <Polyline points="4.5 7.7 12 12 19.5 7.7" {...common} />
+            <Line x1="12" y1="12" x2="12" y2="20.5" {...common} />
           </G>
         );
       case 'piutang':
         return (
           <G>
-            <Path
-              d="M8 5h20a2.5 2.5 0 0 1 2.5 2.5v22.2l-3.8-2.4-3.7 2.4-3.8-2.4-3.7 2.4-3.8-2.4-3.7 2.4V7.5A2.5 2.5 0 0 1 8 5Z"
-              fill="#F8D6DC"
-            />
-            <Line x1="12.5" y1="12" x2="23.5" y2="12" stroke="#C2324F" strokeWidth="2.5" strokeLinecap="round" />
-            <Line x1="12.5" y1="17.5" x2="20" y2="17.5" stroke="#C2324F" strokeWidth="2.5" strokeLinecap="round" />
-            <Circle cx="23.5" cy="22" r="3" fill="#C2324F" />
+            <Rect x="4.5" y="3.5" width="15" height="17" rx="2.2" {...common} />
+            <Line x1="8.5" y1="9" x2="15.5" y2="9" {...common} />
+            <Line x1="8.5" y1="13" x2="15.5" y2="13" {...common} />
+            <Line x1="8.5" y1="16.5" x2="12.5" y2="16.5" {...common} />
           </G>
         );
       case 'laporan':
         return (
           <G>
-            <Rect x="5.5" y="19" width="6.5" height="11.5" rx="2.8" fill="#BCE8DA" />
-            <Rect x="14.8" y="13.5" width="6.5" height="17" rx="2.8" fill="#6EC7AE" />
-            <Rect x="24" y="7.5" width="6.5" height="23" rx="2.8" fill="#0F6B56" />
-            <Polyline
-              points="8 13.5 15.5 8.5 21 10.5 27.5 5"
-              stroke="#0F6B56"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              fill="none"
-            />
+            <Line x1="4" y1="19.5" x2="20" y2="19.5" {...common} />
+            <Rect x="5.5" y="13" width="3" height="6.5" rx="1" {...common} />
+            <Rect x="10.5" y="9" width="3" height="10.5" rx="1" {...common} />
+            <Rect x="15.5" y="5" width="3" height="14.5" rx="1" {...common} />
           </G>
         );
       case 'mitra':
         return (
           <G>
-            <Circle cx="24" cy="13.5" r="4.5" fill="#DAD7FA" />
-            <Path d="M18.5 28.5c0-3.8 2.8-6.5 6.5-6.5s6 2.7 6 6.5" fill="#DAD7FA" />
-            <Circle cx="14.5" cy="12" r="5.2" fill="#4E46BA" />
-            <Path d="M5.5 29c0-5 4-8.5 9-8.5s9 3.5 9 8.5Z" fill="#4E46BA" />
+            <Circle cx="9.2" cy="8.5" r="3" {...common} />
+            <Path d="M3.5 19.5a5.8 5.8 0 0 1 11.4 0" {...common} />
+            <Circle cx="16.5" cy="9.2" r="2.2" {...common} />
+            <Path d="M16.5 14.5a4.2 4.2 0 0 1 4 4.5" {...common} />
           </G>
         );
       case 'racik':
         return (
           <G>
-            <Rect x="6" y="6" width="24" height="24" rx="7" fill="#CBEFDE" />
-            <Line x1="18" y1="12" x2="18" y2="24" stroke="#115E48" strokeWidth="3" strokeLinecap="round" />
-            <Line x1="12" y1="18" x2="24" y2="18" stroke="#115E48" strokeWidth="3" strokeLinecap="round" />
+            <Circle cx="12" cy="12" r="8.5" {...common} />
+            <Line x1="12" y1="8.5" x2="12" y2="15.5" {...common} />
+            <Line x1="8.5" y1="12" x2="15.5" y2="12" {...common} />
           </G>
         );
       case 'laci':
         return (
           <G>
-            <Rect x="4.5" y="8" width="27" height="20" rx="5.5" fill="#E3E5EC" />
-            <Path d="M22 15h9.5v6H22a3 3 0 0 1 0-6Z" fill="#1F2229" />
-            <Circle cx="22.8" cy="18" r="1.4" fill="#FFFFFF" />
-            <Line x1="9.5" y1="14" x2="16.5" y2="14" stroke="#1F2229" strokeWidth="2.3" strokeLinecap="round" />
+            <Rect x="3.5" y="5.5" width="17" height="13" rx="2.5" {...common} />
+            <Path d="M15 10.5h5.5v3.5H15a1.75 1.75 0 0 1 0-3.5Z" {...common} />
           </G>
         );
       case 'pengaturan':
         return (
           <G>
-            <Circle cx="18" cy="18" r="11" fill="#E4E6EE" />
-            <Circle cx="18" cy="18" r="4.8" fill="#2A2E37" />
-            <Line x1="18" y1="4.5" x2="18" y2="8.5" stroke="#2A2E37" strokeWidth="3" strokeLinecap="round" />
-            <Line x1="18" y1="27.5" x2="18" y2="31.5" stroke="#2A2E37" strokeWidth="3" strokeLinecap="round" />
-            <Line x1="4.5" y1="18" x2="8.5" y2="18" stroke="#2A2E37" strokeWidth="3" strokeLinecap="round" />
-            <Line x1="27.5" y1="18" x2="31.5" y2="18" stroke="#2A2E37" strokeWidth="3" strokeLinecap="round" />
+            <Circle cx="12" cy="12" r="3" {...common} />
+            <Path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"
+              {...common}
+            />
           </G>
         );
       case 'kunci':
         return (
           <G>
-            <Path d="M12.5 15.5V12a5.5 5.5 0 0 1 11 0v3.5" stroke="#26282F" strokeWidth="2.8" strokeLinecap="round" fill="none" />
-            <Rect x="7.5" y="15" width="21" height="15.5" rx="5" fill="#E4E5EC" />
-            <Circle cx="18" cy="22" r="2.6" fill="#26282F" />
-            <Line x1="18" y1="24" x2="18" y2="26.5" stroke="#26282F" strokeWidth="2.4" strokeLinecap="round" />
+            <Rect x="5.5" y="10.5" width="13" height="9.5" rx="2.5" {...common} />
+            <Path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" {...common} />
           </G>
         );
       case 'semua':
       default:
         return (
           <G>
-            <Circle cx="12.5" cy="12.5" r="4.5" fill="#6E727C" />
-            <Circle cx="23.5" cy="12.5" r="4.5" fill="#6E727C" />
-            <Circle cx="12.5" cy="23.5" r="4.5" fill="#6E727C" />
-            <Circle cx="23.5" cy="23.5" r="4.5" fill="#6E727C" />
+            <Circle cx="8.5" cy="8.5" r="2.2" fill={stroke} />
+            <Circle cx="15.5" cy="8.5" r="2.2" fill={stroke} />
+            <Circle cx="8.5" cy="15.5" r="2.2" fill={stroke} />
+            <Circle cx="15.5" cy="15.5" r="2.2" fill={stroke} />
           </G>
         );
     }
   };
 
   return (
-    <Svg width={size} height={size} viewBox="0 0 36 36">
-      {renderArt()}
-    </Svg>
+    <View
+      style={[
+        styles.circleWrap,
+        {
+          width: containerSize,
+          height: containerSize,
+          borderRadius: RADIUS.pill,
+        },
+      ]}
+    >
+      <Svg width={size} height={size} viewBox="0 0 24 24">
+        {renderArt()}
+      </Svg>
+    </View>
   );
 };
+
+export const MenuLineIcon = MenuDuotoneIcon;
+
+const styles = StyleSheet.create({
+  circleWrap: {
+    backgroundColor: '#F3F3F5',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

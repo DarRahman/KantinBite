@@ -43,7 +43,7 @@ Sistem desain ini memadukan ketajaman komersial **`ref_01_onigakari_pos.png` (*S
 Seluruh teks dikunci menggunakan `@expo-google-fonts/plus-jakarta-sans` yang dimuat di `App.js`:
 - `FONT.regular` (`PlusJakartaSans_400Regular`), `FONT.medium` (`500Medium`), `FONT.semiBold` (`600SemiBold`), `FONT.bold` (`700Bold`), `FONT.extraBold` (`800ExtraBold`).
 - **Aturan Wajib Android:** Jangan pernah menambahkan properti `fontWeight` bersama `PlusJakartaSans_*` agar Android tidak kembali ke font sistem HP.
-- Ukuran minimum seluruh teks **`12px`**, semua nominal memakai `tabular-nums`, dan teks pendukung wajib ringkas agar **nol teks terpotong (`...`)** di layar 360dp (mis. `Laci cocok • 16:15`, `+Rp 400/pcs`).
+- Ukuran minimum seluruh teks **`12px`**, semua nominal memakai `tabular-nums`, dan teks pendukung wajib ringkas tanpa simbol titik yang tidak perlu agar **nol teks terpotong (`...`)** di layar 360dp (mis. sapaan `Selamat pagi, Bunda`, status `Laci cocok (16.15)`, untung `+Rp 400/pcs`).
 
 ---
 
@@ -66,10 +66,10 @@ Seluruh animasi wajib memakai `useNativeDriver: true` agar mulus 60fps di Androi
 
 1. **`WelcomeScreen`:** Putih murni `#FFFFFF`, headline editorial rata kiri, ilustrasi tinta hitam `welcomeEditorial` menyatu penuh, dan bagian bawah bersih hanya berisi 1 tombol kapsul Charcoal `Mulai Sekarang →` (tanpa teks tambahan di bawah tombol).
 2. **`AuthScreen`:** Putih murni `#FFFFFF`, 6 titik lingkaran minimal, dan keypad angka `28px` tanpa 12 border kotak kaku.
-3. **`HeroBalanceCard`:** Kartu putih bersih di atas Beranda dengan nominal `32px`, tombol mata, status ringkas `Laci cocok • 16:15`, dan pil `Cek Laci Sore` (membuka `DrawerCheckModal`).
-4. **`HomeMenuGrid` + `MenuDuotoneIcon` + `AllMenuSheet`:**
+3. **`HeroBalanceCard`:** Kartu putih bersih di atas Beranda dengan nominal `32px`, tombol mata, status ringkas tanpa titik online (`Laci cocok (16.15)`), dan pil `Cek Laci Sore` (membuka `DrawerCheckModal`).
+4. **`HomeMenuGrid` + `MenuLineIcon` + `AllMenuSheet`:**
    - 1 kartu putih bersih berformat **grid 4×2** (7 fitur utama + tombol ke-8 **Semua Menu** berikon 4 titik bersih).
-   - Ikon duotone halus (`MenuDuotoneIcon`) serasi dengan palet tonal KantinBite (hijau pandan, amber hangat, coral lembut, periwinkle, charcoal) — tanpa kotak abu-abu kaku dan tanpa biru DANA.
-   - `AllMenuSheet` mengelompokkan fitur dalam 3 kartu putih di atas `#F5F5F7`: **Jualan & Konsinyasi**, **Dapur & Modal HPP**, dan **Keuangan & Toko**.
-5. **`SnackThumbnail`:** Foto studio kuliner bersih di atas `#F5F4F1` untuk 4 jajanan utama (*Risoles Rogout Ayam*, *Pastel Sayur Telur*, *Dadar Gulung Pandan*, *Lemper Ayam Ketan*) + dukungan foto asli pedagang & vektor fallback.
+   - Ikon garis hitam monokrom **Charcoal `#121212`** (`strokeWidth: 1.85`) di atas lingkaran netral tipis **`#F3F3F5`** (`46×46`) agar menyatu seragam dengan estetika minimalis *Sogee POS*.
+   - `AllMenuSheet` mengelompokkan fitur dalam 3 kartu putih di atas `#F5F5F7`: **Jualan & Konsinyasi**, **Dapur & Modal HPP**, dan **Keuangan & Toko** (dengan label ringkas seperti `Akun Toko`).
+5. **`SnackThumbnail`:** Foto studio kuliner bersih di atas `#F5F4F1` untuk 4 jajanan utama (*Risol Ayam*, *Pastel Sayur*, *Dadar Gulung*, *Lemper Ayam*) + dukungan foto asli pedagang & vektor fallback.
 6. **`DrawerCheckModal` & `AllMenuSheet`:** Dipisah ke `src/components/` agar `DashboardScreen.js` tetap ramping dan modular.

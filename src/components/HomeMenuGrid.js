@@ -39,7 +39,7 @@ export const HomeMenuGrid = ({ onSelectRoute, onOpenAllMenu }) => {
           >
             <View style={styles.cellInner}>
               <View style={styles.iconStage}>
-                <MenuDuotoneIcon name={item.icon} size={34} />
+                <MenuDuotoneIcon name={item.icon} size={21} containerSize={46} />
               </View>
               <Text style={styles.cellLabel} numberOfLines={2}>
                 {item.label}
@@ -72,14 +72,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'flex-start',
     paddingHorizontal: 4,
-    minHeight: 74,
+    minHeight: 82,
   },
   iconStage: {
-    width: 44,
-    height: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 6,
+    marginBottom: 7,
   },
   cellLabel: {
     fontFamily: FONT.semiBold,
