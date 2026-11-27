@@ -1,12 +1,19 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
 import { formatRupiah } from '../utils/formatters';
 import { AppIcon } from './AppIcon';
+import { ScalePressable } from './UiPrimitives';
+
+const formatCompactTime = (checkedAt) => {
+  if (!checkedAt) return 'Belum dicek';
+  const cleaned = String(checkedAt).replace(/^Hari ini\s*•\s*/i, '').trim();
+  return cleaned || 'Belum dicek';
+};
 
 /**
  * HeroBalanceCard — Kartu Saldo Uang Kas di Laci putih murni bersih di bagian atas Beranda.
- * Menggantikan hero gelap lama agar serasi dengan kompas Sales Management & Sogee POS.
+ * Ringkas, jelas, dan bebas teks terpotong di layar HP 360dp.
  */
 export const HeroBalanceCard = ({
   balance = 0,
@@ -17,11 +24,12 @@ export const HeroBalanceCard = ({
 }) => {
   const isMatched = !drawerCheck || drawerCheck.status === 'matched';
   const diffVal = Math.abs(Number(drawerCheck?.diff) || 0);
+  const compactTime = formatCompactTime(drawerCheck?.checkedAt);
   const statusText = isMatched
-    ? `Laci cocok • ${drawerCheck?.checkedAt || 'Belum dicek'}`
+    ? `Laci cocok • ${compactTime}`
     : drawerCheck.diff > 0
     ? `Lebih ${formatRupiah(diffVal)}`
-    : `Selisih kurang ${formatRupiah(diffVal)}`;
+    : `Kurang ${formatRupiah(diffVal)}`;
 
   return (
     <View style={styles.card}>
@@ -33,19 +41,19 @@ export const HeroBalanceCard = ({
           <Text style={styles.labelText}>Uang Kas di Laci</Text>
         </View>
 
-        <TouchableOpacity
+        <ScalePressable
           onPress={onToggleHide}
-          activeOpacity={0.75}
-          style={styles.eyeBtn}
-          accessibilityRole="button"
+          scaleTo={0.92}
           accessibilityLabel={hideBalance ? 'Tampilkan saldo kas' : 'Sembunyikan saldo kas'}
         >
-          <AppIcon
-            name={hideBalance ? 'eye-off' : 'eye'}
-            size={18}
-            color={COLORS.inkSecondary}
-          />
-        </TouchableOpacity>
+          <View style={styles.eyeBtn}>
+            <AppIcon
+              name={hideBalance ? 'eye-off' : 'eye'}
+              size={18}
+              color={COLORS.inkSecondary}
+            />
+          </View>
+        </ScalePressable>
       </View>
 
       <Text style={styles.balanceValue} numberOfLines={1} adjustsFontSizeToFit>
@@ -71,16 +79,16 @@ export const HeroBalanceCard = ({
           </Text>
         </View>
 
-        <TouchableOpacity
+        <ScalePressable
           onPress={onOpenDrawerCheck}
-          activeOpacity={0.8}
-          style={styles.checkPill}
-          accessibilityRole="button"
+          scaleTo={0.95}
           accessibilityLabel="Cek Laci Sore"
         >
-          <Text style={styles.checkPillText}>Cek Laci Sore</Text>
-          <AppIcon name="chevron-right" size={15} color={COLORS.inkPrimary} />
-        </TouchableOpacity>
+          <View style={styles.checkPill}>
+            <Text style={styles.checkPillText}>Cek Laci Sore</Text>
+            <AppIcon name="chevron-right" size={14} color={COLORS.inkPrimary} />
+          </View>
+        </ScalePressable>
       </View>
     </View>
   );
@@ -97,7 +105,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 8,
+    marginBottom: 6,
   },
   labelRow: {
     flexDirection: 'row',
@@ -144,7 +152,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 10,
+    gap: 8,
   },
   statusWrap: {
     flex: 1,
@@ -161,15 +169,16 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: FONT.medium,
     fontSize: 12,
-    lineHeight: 17,
+    lineHeight: 16,
     color: COLORS.inkSecondary,
+    fontVariant: ['tabular-nums'],
   },
   checkPill: {
     minHeight: 36,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 13,
+    gap: 3,
+    paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.bgSurfaceSubtle,

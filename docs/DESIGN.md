@@ -1,83 +1,75 @@
 # Sistem Desain — KantinBite 2.0 (*Clean Commercial POS & Modern Sales Dashboard*)
 
-Sistem desain ini terinspirasi langsung dari dua kompas visual utama di `docs/references/`:
-1. **`ref_01_onigakari_pos.png` (*Sogee POS*)** — Layar sambutan editorial putih murni, daftar produk vertikal lega berpemisah garis putus/halus, dan tombol kapsul Charcoal hitam pekat.
-2. **`ref_02_sales_tracking.png` (*Sales Management*)** — Kanvas off-white terang (`#F5F5F7`), kartu putih murni tanpa border berat, kartu metrik tonal lembut, grafik batang membulat *soft coral* + *highlight periwinkle* dengan kartu *callout*, dan **Floating Pill Dock** melayang khusus ikon.
+Sistem desain ini memadukan ketajaman komersial **`ref_01_onigakari_pos.png` (*Sogee POS*)**, kesegaran **`ref_02_sales_tracking.png` (*Sales Management*)**, dan kejelasan akses fitur grid 4×2 + lembar *Semua Menu* yang 100% diselaraskan ke palet tonal **KantinBite 2.0**.
 
 ---
 
-## 1. Palet Warna & Permukaan
+## 1. Palet Warna & Semantik Finansial
 
 ### Permukaan & Kanvas
 | Token | Hex | Peran |
 |---|---|---|
 | `bgPure` | `#FFFFFF` | Latar penuh `WelcomeScreen`, `AuthScreen`, dan seluruh kartu utama |
-| `bgCanvas` | `#F5F5F7` | Latar bersih `DashboardScreen` dan layar operasional |
-| `bgSurfaceSubtle` | `#F1F1F4` | Kolom pencarian tanpa border, track chip non-aktif, bingkai thumbnail |
-| `borderSubtle` | `#EAEAEF` | Garis pemisah super halus (hairline / dashed) |
+| `bgCanvas` | `#F5F5F7` | Latar bersih `DashboardScreen`, `AllMenuSheet`, dan layar operasional |
+| `bgSurfaceSubtle` | `#EFEFF3` | Track chip, tombol bulat sekunder, input modal |
+| `borderSubtle` | `#EAEAEF` | Garis pemisah super halus antar baris daftar |
 
-### Tinta & Aksi Primer
+### Tinta, Aksi Primer & Semantik Arus Kas
 | Token | Hex | Peran |
 |---|---|---|
-| `inkPrimary` | `#121212` | Tipografi utama, tombol CTA kapsul hitam pekat, ikon aktif |
+| `inkPrimary` | `#121212` | Tipografi utama, tombol CTA kapsul hitam pekat, ikon tab aktif |
 | `inkSecondary` | `#5F6368` | Subjudul, metadata, label sekunder |
-| `inkMuted` | `#8E929B` | Placeholder pencarian, label sumbu grafik, waktu |
+| `inkMuted` | `#8E929B` | Placeholder pencarian, sumbu grafik, waktu |
 | `accentPandan` | `#115E48` | Aksen segar dapur/kuliner yang terukur |
-| `accentEmerald` | `#15803D` | Nominal pemasukan, status Lunas, chip pertumbuhan positif |
-| `accentDanger` | `#DC2626` | Pengeluaran, piutang tertunda, stok menipis |
-| `accentAmber` | `#B45309` | Peringatan ringan & status menunggu |
+| `accentEmerald` | `#15803D` | **WAJIB** untuk seluruh angka pemasukan positif (`+Rp ...`), untung, dan status Lunas |
+| `accentDanger` | `#DC2626` | **WAJIB** untuk seluruh angka pengeluaran negatif (`-Rp ...`), piutang tertunda, dan stok menipis |
+| `accentAmber` | `#B45309` | Peringatan ringan & status selisih lebih |
 
-### Kartu Metrik Tonal Hidup & Grafik (*Sales Management*)
+### Kartu Metrik Tonal Hidup & Grafik
 | Token | Hex | Peran |
 |---|---|---|
 | `tileSage` | `#ECF5EC` | Kartu metrik **Masuk Hari Ini** |
 | `tileRose` | `#FBECEB` | Kartu metrik **Belanja Subuh** |
-| `tileSand` | `#F7F1E8` | Kartu metrik **Kue Laku Hari Ini** |
+| `tileSand` | `#F7F1E8` | Kartu metrik **Kue Laku** |
 | `tileLilac` | `#EFEDF8` | Kartu metrik **Piutang Kantin** |
-| `chartCoral` | `#F29C96` | Batang grafik tren harian standar |
-| `chartActive` | `#B9B6F8` | Batang grafik hari aktif / puncak terpilih |
-| `pillDockBg` | `#ECECE9` | Wadah kapsul melayang *Floating Pill Dock* |
+| `chartCoral` | `#F29C96` | Batang grafik harian standar |
+| `chartActive` | `#B9B6F8` | Batang grafik hari aktif terpilih |
+| `pillDockBg` | `#EBEAE6` | Wadah melayang *Floating Pill Dock* |
 
 ---
 
 ## 2. Tipografi Terkunci (*Plus Jakarta Sans*)
 
-Seluruh teks di aplikasi **dikunci** memakai `@expo-google-fonts/plus-jakarta-sans` yang dimuat melalui `useFonts` di `App.js`:
-
-| Token | Font Family | Ukuran | Line Height | Pemakaian |
-|---|---|---|---|---|
-| `FONT.regular` | `PlusJakartaSans_400Regular` | 13–15px | 20–22px | Paragraf tenang, subteks, keterangan |
-| `FONT.medium` | `PlusJakartaSans_500Medium` | 12–14px | 18–20px | Label kolom, chip, input teks |
-| `FONT.semiBold` | `PlusJakartaSans_600SemiBold` | 14–16px | 20–22px | Nama kue, nama kantin, tombol sekunder |
-| `FONT.bold` | `PlusJakartaSans_700Bold` | 16–24px | 22–30px | Judul seksi, tombol primer, nominal KPI |
-| `FONT.extraBold` | `PlusJakartaSans_800ExtraBold` | 28–34px | 34–40px | Headline editorial `WelcomeScreen`, saldo utama |
-
-**Aturan Wajib:**
-- Ukuran minimum seluruh teks adalah **`12px`**.
-- Semua angka Rupiah, qty, dan persentase memakai `fontVariant: ['tabular-nums']`.
-- Jangan mencampur `fontWeight` dengan nama font `PlusJakartaSans_*` di Android agar tidak jatuh ke font sistem HP.
+Seluruh teks dikunci menggunakan `@expo-google-fonts/plus-jakarta-sans` yang dimuat di `App.js`:
+- `FONT.regular` (`PlusJakartaSans_400Regular`), `FONT.medium` (`500Medium`), `FONT.semiBold` (`600SemiBold`), `FONT.bold` (`700Bold`), `FONT.extraBold` (`800ExtraBold`).
+- **Aturan Wajib Android:** Jangan pernah menambahkan properti `fontWeight` bersama `PlusJakartaSans_*` agar Android tidak kembali ke font sistem HP.
+- Ukuran minimum seluruh teks **`12px`**, semua nominal memakai `tabular-nums`, dan teks pendukung wajib ringkas agar **nol teks terpotong (`...`)** di layar 360dp (mis. `Laci cocok • 16:15`, `+Rp 400/pcs`).
 
 ---
 
-## 3. Komponen Baku Utama
+## 3. Sistem Animasi & Umpan Balik Sentuh (60fps)
 
-1. **`WelcomeScreen` (Onboarding Perdana — *Sogee POS Screen 1*):**
-   - Latar `#FFFFFF` murni.
-   - Judul editorial besar rata kiri (*"Kelola Kue & Setoran Kantin Jadi Rapi"*) + subjudul abu-abu tenang.
-   - Ilustrasi `welcomeEditorial` berukuran lega yang menyatu tanpa bingkai kotak ke `#FFFFFF`.
-   - Satu tombol kapsul `#121212` penuh di bawah: `Mulai Sekarang` + ikon panah kanan.
-2. **`AuthScreen` (Kunci PIN Modern Tanpa Kotak Border):**
-   - Latar `#FFFFFF` murni dengan tombol kembali lembut ke Layar Sambutan.
-   - 6 indikator lingkaran halus (terisi `#121212` saat diketik, bergetar/merah halus saat salah).
-   - Keypad angka besar `28px` (*Plus Jakarta Sans*) **tanpa 12 border kotak kaku**, dengan efek lingkaran sentuh lembut `#F3F3F5`.
-3. **`HeroBalanceCard` (Kartu Saldo Putih Bersih di Atas Beranda):**
-   - Kartu putih murni `#FFFFFF` ber-radius `24px`, bayangan sangat halus, menampilkan label `Uang Kas di Laci`, tombol mata (sembunyikan/tampilkan), nominal `32px` `#121212` `tabular-nums`, dan pil aksi `Cek Laci Sore` + status kecocokan uang fisik.
-4. **Grid Metrik 2×2 Tonal Hidup + Grafik *Sales Management*:**
-   - 4 kartu tonal lembut (`#ECF5EC`, `#FBECEB`, `#F7F1E8`, `#EFEDF8`) tanpa border kasar untuk *Masuk Hari Ini*, *Belanja Subuh*, *Kue Laku*, dan *Piutang Kantin*.
-   - Grafik batang membulat *Soft Coral* (`#F29C96`) + batang aktif *Periwinkle* (`#B9B6F8`) dengan kartu *callout* melayang interaktif (bisa diketuk tiap hari!).
-5. **Daftar Etalase Jajanan Vertikal (*Sogee POS*):**
-   - Kartu putih berisi baris-baris produk vertikal yang bersih berpemisah garis halus putus-putus, thumbnail jajanan besar (`56×56`) yang penuh & menggugah selera, nama kue + kategori, harga jual tegas, dan untung bersih dalam teks tenang tanpa badge pastel pudar.
-6. **`BottomDockNav` (*Floating Pill Dock* Melayang — Khusus Ikon):**
-   - Melayang di tengah bawah layar (`bottom: insets.bottom + 14`), bentuk kapsul penuh (`height: 64`, `borderRadius: 32`), wadah `#ECECE9` dengan bayangan halus.
-   - 5 tombol ikon bersih tanpa teks label: **Beranda**, **Titip Kantin**, **Kasir**, **Resep & HPP**, **Toko**.
-   - Tab aktif memakai lingkaran penuh `#FFFFFF` (`48×48`) dengan ikon `#121212` tegas dan elevasi halus.
+Seluruh animasi wajib memakai `useNativeDriver: true` agar mulus 60fps di Android:
+1. **Spring Sliding Indicator pada `BottomDockNav`:**
+   - `BottomDockNav` dipasang persisten di tingkat root `App.js` untuk 5 tab utama (`Dashboard`, `Consignment`, `Pos`, `Hpp`, `Settings`).
+   - Lingkaran putih aktif (`50×50`, `#FFFFFF`) meluncur mulus kiri/kanan memakai `Animated.spring` (`damping: 18`, `stiffness: 220`, `mass: 0.85`).
+2. **Transisi Layar Kontekstual (`App.js`):**
+   - **Antar 5 Tab Utama:** `slide_from_right` saat menuju tab di sebelah kanan, `slide_from_left` saat kembali ke tab di sebelah kiri.
+   - **Layar Detail & Operasional Sekunder:** `slide_from_bottom` (meluncur naik halus dari bawah).
+   - **Bottom Sheet & Modal (`AllMenuSheet`, `DrawerCheckModal`):** `Animated.parallel` antara `opacity` latar belakang + `spring translateY` meluncur naik dari bawah.
+3. **Umpan Balik Sentuh `ScalePressable`:**
+   - Kartu interaktif, tombol CTA, item menu 4×2, dan ikon dock memakai `ScalePressable` (`scaleTo: 0.92–0.98`, spring responsif).
+
+---
+
+## 4. Komponen Baku & Struktur Modular
+
+1. **`WelcomeScreen`:** Putih murni `#FFFFFF`, headline editorial rata kiri, ilustrasi tinta hitam `welcomeEditorial` menyatu penuh, dan bagian bawah bersih hanya berisi 1 tombol kapsul Charcoal `Mulai Sekarang →` (tanpa teks tambahan di bawah tombol).
+2. **`AuthScreen`:** Putih murni `#FFFFFF`, 6 titik lingkaran minimal, dan keypad angka `28px` tanpa 12 border kotak kaku.
+3. **`HeroBalanceCard`:** Kartu putih bersih di atas Beranda dengan nominal `32px`, tombol mata, status ringkas `Laci cocok • 16:15`, dan pil `Cek Laci Sore` (membuka `DrawerCheckModal`).
+4. **`HomeMenuGrid` + `MenuDuotoneIcon` + `AllMenuSheet`:**
+   - 1 kartu putih bersih berformat **grid 4×2** (7 fitur utama + tombol ke-8 **Semua Menu** berikon 4 titik bersih).
+   - Ikon duotone halus (`MenuDuotoneIcon`) serasi dengan palet tonal KantinBite (hijau pandan, amber hangat, coral lembut, periwinkle, charcoal) — tanpa kotak abu-abu kaku dan tanpa biru DANA.
+   - `AllMenuSheet` mengelompokkan fitur dalam 3 kartu putih di atas `#F5F5F7`: **Jualan & Konsinyasi**, **Dapur & Modal HPP**, dan **Keuangan & Toko**.
+5. **`SnackThumbnail`:** Foto studio kuliner bersih di atas `#F5F4F1` untuk 4 jajanan utama (*Risoles Rogout Ayam*, *Pastel Sayur Telur*, *Dadar Gulung Pandan*, *Lemper Ayam Ketan*) + dukungan foto asli pedagang & vektor fallback.
+6. **`DrawerCheckModal` & `AllMenuSheet`:** Dipisah ke `src/components/` agar `DashboardScreen.js` tetap ramping dan modular.

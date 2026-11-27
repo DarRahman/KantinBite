@@ -1,0 +1,291 @@
+import React, { useEffect, useRef } from 'react';
+import {
+  View,
+  Text,
+  Modal,
+  ScrollView,
+  TouchableOpacity,
+  Animated,
+  StyleSheet,
+  Pressable,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
+import { AppIcon } from './AppIcon';
+import { MenuDuotoneIcon } from './MenuDuotoneIcon';
+import { ScalePressable } from './UiPrimitives';
+
+const MENU_GROUPS = [
+  {
+    title: 'Jualan & Konsinyasi',
+    items: [
+      { key: 'Pos', label: 'Kasir\nLapak', icon: 'kasir' },
+      { key: 'Consignment', label: 'Titip\nKantin', icon: 'titip' },
+      { key: 'PartnerDirectory', label: 'Mitra\nKantin', icon: 'mitra' },
+      { key: 'DebtLedger', label: 'Buku\nPiutang', icon: 'piutang' },
+    ],
+  },
+  {
+    title: 'Dapur & Modal HPP',
+    items: [
+      { key: 'Hpp', label: 'Katalog\nResep', icon: 'hpp' },
+      { key: 'RecipeEditor', label: 'Racik\nResep', icon: 'racik' },
+      { key: 'Stock', label: 'Gudang\nStok', icon: 'stok' },
+      { key: 'MarketShopping', label: 'Belanja\nSubuh', icon: 'belanja' },
+    ],
+  },
+  {
+    title: 'Keuangan & Toko',
+    items: [
+      { key: 'FinanceReport', label: 'Laporan\nLaba', icon: 'laporan' },
+      { key: 'ACTION_DRAWER', label: 'Cek Laci\nSore', icon: 'laci' },
+      { key: 'Settings', label: 'Pengaturan\nToko', icon: 'pengaturan' },
+      { key: 'ACTION_LOCK', label: 'Kunci\nLayar', icon: 'kunci' },
+    ],
+  },
+];
+
+/**
+ * AllMenuSheet — Lembar bawah "Semua Menu Dapur" yang meluncur naik 60fps,
+ * mengelompokkan seluruh fitur aplikasi dalam 3 kartu kategori bersih.
+ */
+export const AllMenuSheet = ({
+  visible,
+  onClose,
+  onSelectRoute,
+  onOpenDrawerCheck,
+  onLockScreen,
+}) => {
+  const insets = useSafeAreaInsets();
+  const backdropOpacity = useRef(new Animated.Value(0)).current;
+  const sheetTranslateY = useRef(new Animated.Value(420)).current;
+
+  useEffect(() => {
+    if (visible) {
+      backdropOpacity.setValue(0);
+      sheetTranslateY.setValue(420);
+      Animated.parallel([
+        Animated.timing(backdropOpacity, {
+          toValue: 1,
+          duration: 210,
+          useNativeDriver: true,
+        }),
+        Animated.spring(sheetTranslateY, {
+          toValue: 0,
+          useNativeDriver: true,
+          damping: 22,
+          stiffness: 230,
+          mass: 0.9,
+        }),
+      ]).start();
+    }
+  }, [visible, backdropOpacity, sheetTranslateY]);
+
+  const handleClose = (afterClose) => {
+    Animated.parallel([
+      Animated.timing(backdropOpacity, {
+        toValue: 0,
+        duration: 160,
+        useNativeDriver: true,
+      }),
+      Animated.timing(sheetTranslateY, {
+        toValue: 440,
+        duration: 180,
+        useNativeDriver: true,
+      }),
+    ]).start(() => {
+      onClose && onClose();
+      if (afterClose) afterClose();
+    });
+  };
+
+  const handleItemPress = (key) => {
+    handleClose(() => {
+      if (key === 'ACTION_DRAWER') {
+        onOpenDrawerCheck && onOpenDrawerCheck();
+      } else if (key === 'ACTION_LOCK') {
+        onLockScreen && onLockScreen();
+      } else {
+        onSelectRoute && onSelectRoute(key);
+      }
+    });
+  };
+
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="none"
+      statusBarTranslucent
+      onRequestClose={() => handleClose()}
+    >
+      <View style={styles.root}>
+        <Animated.View style={[styles.backdrop, { opacity: backdropOpacity }]}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => handleClose()} />
+        </Animated.View>
+
+        <Animated.View
+          style={[
+            styles.sheet,
+            {
+              paddingBottom: Math.max(insets.bottom, 18) + 12,
+              transform: [{ translateY: sheetTranslateY }],
+            },
+          ]}
+        >
+          <View style={styles.handle} />
+
+          <View style={styles.header}>
+            <View>
+              <Text style={styles.title}>Semua Menu Dapur</Text>
+              <Text style={styles.subtitle}>Pilih fitur usaha harian Anda</Text>
+            </View>
+            <TouchableOpacity
+              onPress={() => handleClose()}
+              activeOpacity={0.75}
+              style={styles.closeBtn}
+              accessibilityRole="button"
+              accessibilityLabel="Tutup semua menu"
+            >
+              <AppIcon name="x" size={18} color={COLORS.inkPrimary} />
+            </TouchableOpacity>
+          </View>
+
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.scrollContent}
+          >
+            {MENU_GROUPS.map((group) => (
+              <View key={group.title} style={styles.groupCard}>
+                <Text style={styles.groupTitle}>{group.title}</Text>
+                <View style={styles.groupGrid}>
+                  {group.items.map((item) => (
+                    <ScalePressable
+                      key={item.key}
+                      scaleTo={0.92}
+                      onPress={() => handleItemPress(item.key)}
+                      style={styles.cellWrap}
+                      accessibilityLabel={item.label.replace('\n', ' ')}
+                    >
+                      <View style={styles.cellInner}>
+                        <View style={styles.iconStage}>
+                          <MenuDuotoneIcon name={item.icon} size={34} />
+                        </View>
+                        <Text style={styles.cellLabel} numberOfLines={2}>
+                          {item.label}
+                        </Text>
+                      </View>
+                    </ScalePressable>
+                  ))}
+                </View>
+              </View>
+            ))}
+          </ScrollView>
+        </Animated.View>
+      </View>
+    </Modal>
+  );
+};
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    justifyContent: 'flex-end',
+  },
+  backdrop: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(18, 18, 18, 0.44)',
+  },
+  sheet: {
+    backgroundColor: COLORS.bgCanvas,
+    borderTopLeftRadius: RADIUS.xxl,
+    borderTopRightRadius: RADIUS.xxl,
+    paddingTop: 10,
+    maxHeight: '84%',
+  },
+  handle: {
+    width: 42,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: COLORS.borderStrong,
+    alignSelf: 'center',
+    marginBottom: 14,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: SPACING.lg,
+    marginBottom: 14,
+  },
+  title: {
+    fontFamily: FONT.bold,
+    fontSize: 19,
+    lineHeight: 24,
+    letterSpacing: -0.3,
+    color: COLORS.inkPrimary,
+  },
+  subtitle: {
+    fontFamily: FONT.regular,
+    fontSize: 12,
+    lineHeight: 17,
+    color: COLORS.inkSecondary,
+    marginTop: 2,
+  },
+  closeBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.bgPure,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...SHADOWS.subtle,
+  },
+  scrollContent: {
+    paddingHorizontal: SPACING.base,
+    gap: 12,
+    paddingBottom: 6,
+  },
+  groupCard: {
+    backgroundColor: COLORS.bgPure,
+    borderRadius: RADIUS.xl,
+    paddingHorizontal: SPACING.sm,
+    paddingTop: 15,
+    paddingBottom: 16,
+    ...SHADOWS.subtle,
+  },
+  groupTitle: {
+    fontFamily: FONT.bold,
+    fontSize: 14,
+    lineHeight: 19,
+    color: COLORS.inkPrimary,
+    paddingHorizontal: 10,
+    marginBottom: 14,
+  },
+  groupGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    rowGap: 14,
+  },
+  cellWrap: {
+    width: '25%',
+  },
+  cellInner: {
+    alignItems: 'center',
+    paddingHorizontal: 4,
+  },
+  iconStage: {
+    width: 44,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 6,
+  },
+  cellLabel: {
+    fontFamily: FONT.semiBold,
+    fontSize: 12,
+    lineHeight: 16,
+    color: COLORS.inkPrimary,
+    textAlign: 'center',
+  },
+});

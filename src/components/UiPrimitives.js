@@ -1,7 +1,55 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, Image, StyleSheet } from 'react-native';
+import React, { useRef } from 'react';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  Pressable,
+  Animated,
+  Image,
+  StyleSheet,
+} from 'react-native';
 import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
 import { AppIcon } from './AppIcon';
+
+/**
+ * ScalePressable — Umpan balik sentuh scale 60fps ringan (0.97) untuk tombol, kartu, dan item menu.
+ */
+export const ScalePressable = ({
+  children,
+  onPress,
+  disabled = false,
+  scaleTo = 0.965,
+  style,
+  accessibilityRole = 'button',
+  accessibilityLabel,
+}) => {
+  const scaleAnim = useRef(new Animated.Value(1)).current;
+
+  const animateTo = (val) => {
+    Animated.spring(scaleAnim, {
+      toValue: val,
+      useNativeDriver: true,
+      speed: 38,
+      bounciness: 4,
+    }).start();
+  };
+
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      onPressIn={() => !disabled && animateTo(scaleTo)}
+      onPressOut={() => animateTo(1)}
+      accessibilityRole={accessibilityRole}
+      accessibilityLabel={accessibilityLabel}
+      style={style}
+    >
+      <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
+        {children}
+      </Animated.View>
+    </Pressable>
+  );
+};
 
 export const Card = ({ children, style, padded = true, flat = false }) => (
   <View
@@ -23,15 +71,16 @@ export const SectionHeader = ({ title, subtitle, actionLabel, onAction, style })
       {subtitle ? <Text style={styles.sectionSub}>{subtitle}</Text> : null}
     </View>
     {actionLabel && onAction ? (
-      <TouchableOpacity
+      <ScalePressable
         onPress={onAction}
-        activeOpacity={0.7}
-        style={styles.sectionActionBtn}
-        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+        scaleTo={0.95}
+        accessibilityLabel={actionLabel}
       >
-        <Text style={styles.sectionActionText}>{actionLabel}</Text>
-        <AppIcon name="chevron-right" size={16} color={COLORS.inkPrimary} />
-      </TouchableOpacity>
+        <View style={styles.sectionActionBtn}>
+          <Text style={styles.sectionActionText}>{actionLabel}</Text>
+          <AppIcon name="chevron-right" size={16} color={COLORS.inkPrimary} />
+        </View>
+      </ScalePressable>
     ) : null}
   </View>
 );
@@ -63,26 +112,30 @@ export const PrimaryButton = ({
   const textColor = isOutline || isSoft ? COLORS.inkPrimary : COLORS.inkInverse;
 
   return (
-    <TouchableOpacity
+    <ScalePressable
       onPress={onPress}
       disabled={disabled}
-      activeOpacity={0.84}
-      style={[
-        styles.button,
-        { backgroundColor: bgColor },
-        isOutline && styles.buttonOutline,
-        disabled && styles.buttonDisabled,
-        style,
-      ]}
+      scaleTo={0.97}
+      accessibilityLabel={label}
     >
-      {icon && iconPosition === 'left' ? (
-        <AppIcon name={icon} size={18} color={textColor} />
-      ) : null}
-      <Text style={[styles.buttonText, { color: textColor }]}>{label}</Text>
-      {icon && iconPosition === 'right' ? (
-        <AppIcon name={icon} size={18} color={textColor} />
-      ) : null}
-    </TouchableOpacity>
+      <View
+        style={[
+          styles.button,
+          { backgroundColor: bgColor },
+          isOutline && styles.buttonOutline,
+          disabled && styles.buttonDisabled,
+          style,
+        ]}
+      >
+        {icon && iconPosition === 'left' ? (
+          <AppIcon name={icon} size={18} color={textColor} />
+        ) : null}
+        <Text style={[styles.buttonText, { color: textColor }]}>{label}</Text>
+        {icon && iconPosition === 'right' ? (
+          <AppIcon name={icon} size={18} color={textColor} />
+        ) : null}
+      </View>
+    </ScalePressable>
   );
 };
 

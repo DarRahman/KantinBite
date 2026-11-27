@@ -5,25 +5,24 @@ import {
   ScrollView,
   TouchableOpacity,
   TextInput,
-  Modal,
   StyleSheet,
-  KeyboardAvoidingView,
-  Platform,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import { EDITORIAL_ASSETS } from '../assets';
+import { AllMenuSheet } from '../components/AllMenuSheet';
 import { AppIcon } from '../components/AppIcon';
-import { BottomDockNav } from '../components/BottomDockNav';
 import { PeriodBarChart } from '../components/Charts';
+import { DrawerCheckModal } from '../components/DrawerCheckModal';
+import { GlobalSearchResults } from '../components/GlobalSearchResults';
 import { HeroBalanceCard } from '../components/HeroBalanceCard';
-import { SnackThumbnail } from '../components/SnackThumbnail';
 import {
-  EmptyStateView,
-  PrimaryButton,
-  SectionHeader,
-} from '../components/UiPrimitives';
+  RecentCashflowSection,
+  SnackShowcaseSection,
+} from '../components/HomeFeedCards';
+import { HomeKpiGrid } from '../components/HomeKpiGrid';
+import { HomeMenuGrid } from '../components/HomeMenuGrid';
+import { ScalePressable } from '../components/UiPrimitives';
 import {
   getCanteens,
   getCashflow,
@@ -35,18 +34,8 @@ import {
   saveDrawerCheck,
 } from '../db/storage';
 import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
-import { formatRupiah } from '../utils/formatters';
 
-const QUICK_PILLS = [
-  { key: 'Pos', label: 'Kasir Lapak', icon: 'cashier', primary: true },
-  { key: 'Consignment', label: 'Titip Kantin', icon: 'store' },
-  { key: 'MarketShopping', label: 'Belanja Subuh', icon: 'shopping-basket' },
-  { key: 'Hpp', label: 'Hitung HPP', icon: 'recipe' },
-  { key: 'Stock', label: 'Gudang Stok', icon: 'package' },
-  { key: 'DebtLedger', label: 'Buku Piutang', icon: 'file-text' },
-  { key: 'PartnerDirectory', label: 'Mitra Kantin', icon: 'users' },
-  { key: 'FinanceReport', label: 'Laporan Laba', icon: 'bar-chart' },
-];
+const TAB_ROUTES = new Set(['Dashboard', 'Consignment', 'Pos', 'Hpp', 'Settings']);
 
 const getInitials = (name = 'Dapur Bunda') => {
   const parts = String(name).trim().split(/\s+/).filter(Boolean);
@@ -55,12 +44,12 @@ const getInitials = (name = 'Dapur Bunda') => {
   return (parts[0][0] + parts[1][0]).toUpperCase();
 };
 
-const getGreeting = () => {
+const getCompactGreeting = () => {
   const h = new Date().getHours();
-  if (h < 11) return 'Selamat pagi';
-  if (h < 15) return 'Selamat siang';
-  if (h < 18) return 'Selamat sore';
-  return 'Selamat malam';
+  if (h < 11) return 'Selamat pagi • Kas & Setoran';
+  if (h < 15) return 'Selamat siang • Kas & Setoran';
+  if (h < 18) return 'Selamat sore • Kas & Setoran';
+  return 'Selamat malam • Kas & Setoran';
 };
 
 export const DashboardScreen = ({ navigation }) => {
@@ -85,7 +74,7 @@ export const DashboardScreen = ({ navigation }) => {
   const [hideBalance, setHideBalance] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [drawerModalVisible, setDrawerModalVisible] = useState(false);
-  const [physicalInput, setPhysicalInput] = useState('');
+  const [allMenuVisible, setAllMenuVisible] = useState(false);
 
   const loadAll = useCallback(async () => {
     const [p, cf, prods, cants, cons, dbs, dc] = await Promise.all([
@@ -112,7 +101,17 @@ export const DashboardScreen = ({ navigation }) => {
     }, [loadAll])
   );
 
-  // Hitung ringkasan kue laku & total piutang
+  const navigateContextual = useCallback(
+    (routeName, params) => {
+      if (TAB_ROUTES.has(routeName) && routeName !== 'Dashboard') {
+        navigation.navigate(routeName, { ...(params || {}), tabDirection: 'right' });
+      } else {
+        navigation.navigate(routeName, params);
+      }
+    },
+    [navigation]
+  );
+
   const { totalDropped, totalSold, sellThroughPct, totalDebt } = useMemo(() => {
     const sessions = Object.values(consignment || {});
     const dropped = sessions.reduce((s, x) => s + (Number(x.initialQty) || 0), 0);
@@ -127,7 +126,6 @@ export const DashboardScreen = ({ navigation }) => {
     };
   }, [consignment, debts]);
 
-  // Hasil Pencarian Global Instan (Kue & Mitra Kantin)
   const trimmedQuery = searchQuery.trim().toLowerCase();
   const matchedProducts = useMemo(() => {
     if (!trimmedQuery) return [];
@@ -147,20 +145,10 @@ export const DashboardScreen = ({ navigation }) => {
     );
   }, [canteens, trimmedQuery]);
 
-  const openDrawerModal = () => {
-    setPhysicalInput(String(Math.round(Number(cashflow.walletBalance) || 0)));
-    setDrawerModalVisible(true);
-  };
-
-  const handleSaveDrawerCheck = async () => {
-    const cleanVal = Number(String(physicalInput).replace(/[^0-9]/g, '')) || 0;
-    const saved = await saveDrawerCheck(cashflow.walletBalance, cleanVal);
+  const handleSaveDrawerCheck = async (physicalVal) => {
+    const saved = await saveDrawerCheck(cashflow.walletBalance, physicalVal);
     setDrawerCheck(saved);
-    setDrawerModalVisible(false);
   };
-
-  const livePhysicalVal = Number(String(physicalInput).replace(/[^0-9]/g, '')) || 0;
-  const liveDiff = livePhysicalVal - Math.round(Number(cashflow.walletBalance) || 0);
 
   return (
     <View style={styles.root}>
@@ -172,66 +160,63 @@ export const DashboardScreen = ({ navigation }) => {
         contentContainerStyle={[
           styles.scrollContent,
           {
-            paddingTop: Math.max(insets.top, 14) + 8,
+            paddingTop: Math.max(insets.top, 14) + 6,
             paddingBottom: Math.max(insets.bottom, 16) + 114,
           },
         ]}
       >
-        {/* Header Kompak ala Sales Management */}
         <View style={styles.topHeader}>
-          <TouchableOpacity
-            onPress={() => navigation.navigate('Settings')}
-            activeOpacity={0.8}
-            style={styles.profilePill}
+          <ScalePressable
+            onPress={() => navigateContextual('Settings')}
+            scaleTo={0.97}
+            style={styles.profilePillWrap}
+            accessibilityLabel="Profil dapur"
           >
-            <View style={styles.avatarCircle}>
-              <Text style={styles.avatarText}>
-                {getInitials(profile.businessName)}
-              </Text>
+            <View style={styles.profilePill}>
+              <View style={styles.avatarCircle}>
+                <Text style={styles.avatarText}>
+                  {getInitials(profile.businessName)}
+                </Text>
+              </View>
+              <View style={styles.profileMeta}>
+                <Text style={styles.profileBiz} numberOfLines={1}>
+                  {profile.businessName}
+                </Text>
+                <Text style={styles.profileOwner} numberOfLines={1}>
+                  {profile.ownerName}
+                </Text>
+              </View>
             </View>
-            <View style={styles.profileMeta}>
-              <Text style={styles.profileBiz} numberOfLines={1}>
-                {profile.businessName}
-              </Text>
-              <Text style={styles.profileOwner} numberOfLines={1}>
-                {profile.ownerName}
-              </Text>
-            </View>
-          </TouchableOpacity>
+          </ScalePressable>
 
           <View style={styles.headerActions}>
-            <TouchableOpacity
+            <ScalePressable
               onPress={() => navigation.replace('Auth')}
-              activeOpacity={0.75}
-              style={styles.circleBtn}
-              accessibilityRole="button"
+              scaleTo={0.92}
               accessibilityLabel="Kunci layar kas"
             >
-              <AppIcon name="lock" size={18} color={COLORS.inkPrimary} />
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => navigation.navigate('Settings')}
-              activeOpacity={0.75}
-              style={styles.circleBtn}
-              accessibilityRole="button"
+              <View style={styles.circleBtn}>
+                <AppIcon name="lock" size={18} color={COLORS.inkPrimary} />
+              </View>
+            </ScalePressable>
+            <ScalePressable
+              onPress={() => navigateContextual('Settings')}
+              scaleTo={0.92}
               accessibilityLabel="Pengaturan toko"
             >
-              <AppIcon name="settings" size={18} color={COLORS.inkPrimary} />
-            </TouchableOpacity>
+              <View style={styles.circleBtn}>
+                <AppIcon name="settings" size={18} color={COLORS.inkPrimary} />
+              </View>
+            </ScalePressable>
           </View>
         </View>
 
-        {/* Sapaan Editorial Tajam */}
-        <View style={styles.greetingBlock}>
-          <Text style={styles.greetingEyebrow}>{getGreeting()}</Text>
-          <Text style={styles.greetingTitle}>
-            Pantau Kas & Setoran{'\n'}Usaha Hari Ini
-          </Text>
-        </View>
+        <Text style={styles.compactGreeting} numberOfLines={1}>
+          {getCompactGreeting()}
+        </Text>
 
-        {/* Kolom Pencarian Global Tanpa Border Kasar */}
         <View style={styles.searchBar}>
-          <AppIcon name="search" size={19} color={COLORS.inkMuted} />
+          <AppIcon name="search" size={18} color={COLORS.inkMuted} />
           <TextInput
             value={searchQuery}
             onChangeText={setSearchQuery}
@@ -251,436 +236,80 @@ export const DashboardScreen = ({ navigation }) => {
           ) : null}
         </View>
 
-        {/* Mode Hasil Pencarian Global */}
         {trimmedQuery.length > 0 ? (
-          <View style={styles.searchResultsWrap}>
-            {matchedProducts.length === 0 && matchedCanteens.length === 0 ? (
-              <EmptyStateView
-                imageSource={EDITORIAL_ASSETS.emptySearch}
-                title="Belum ada yang cocok"
-                description={`Tidak ditemukan kue atau kantin dengan kata "${searchQuery}".`}
-                actionLabel="Reset Pencarian"
-                onAction={() => setSearchQuery('')}
-              />
-            ) : (
-              <>
-                {matchedProducts.length > 0 ? (
-                  <View style={styles.listCard}>
-                    <Text style={styles.searchGroupLabel}>Kue & Resep</Text>
-                    {matchedProducts.map((item, idx) => (
-                      <TouchableOpacity
-                        key={item.id}
-                        onPress={() => navigation.navigate('RecipeEditor', { product: item })}
-                        activeOpacity={0.75}
-                        style={[
-                          styles.productRow,
-                          idx < matchedProducts.length - 1 && styles.rowDivider,
-                        ]}
-                      >
-                        <SnackThumbnail
-                          icon={item.icon || item.type}
-                          customImageUri={item.customImageUri}
-                          size={52}
-                        />
-                        <View style={styles.rowBody}>
-                          <Text style={styles.rowTitle} numberOfLines={1}>
-                            {item.name}
-                          </Text>
-                          <Text style={styles.rowSub} numberOfLines={1}>
-                            {item.category} • Stok {item.stock} pcs
-                          </Text>
-                        </View>
-                        <View style={styles.rowRight}>
-                          <Text style={styles.rowPrice}>{formatRupiah(item.price)}</Text>
-                          <Text style={styles.rowProfit}>
-                            +{formatRupiah(item.netProfit)}
-                          </Text>
-                        </View>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                ) : null}
-
-                {matchedCanteens.length > 0 ? (
-                  <View style={styles.listCard}>
-                    <Text style={styles.searchGroupLabel}>Mitra Kantin</Text>
-                    {matchedCanteens.map((c, idx) => (
-                      <TouchableOpacity
-                        key={c.id}
-                        onPress={() => navigation.navigate('Consignment', { canteenId: c.id })}
-                        activeOpacity={0.75}
-                        style={[
-                          styles.canteenRow,
-                          idx < matchedCanteens.length - 1 && styles.rowDivider,
-                        ]}
-                      >
-                        <View style={styles.canteenIconWrap}>
-                          <AppIcon name="store" size={18} color={COLORS.inkPrimary} />
-                        </View>
-                        <View style={styles.rowBody}>
-                          <Text style={styles.rowTitle} numberOfLines={1}>
-                            {c.name}
-                          </Text>
-                          <Text style={styles.rowSub} numberOfLines={1}>
-                            {c.pic} • Antar {c.dropSchedule}
-                          </Text>
-                        </View>
-                        <Text
-                          style={[
-                            styles.canteenStatus,
-                            {
-                              color:
-                                c.debt > 0
-                                  ? COLORS.accentDanger
-                                  : COLORS.accentEmerald,
-                            },
-                          ]}
-                        >
-                          {c.debt > 0 ? formatRupiah(c.debt) : 'Lancar'}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                ) : null}
-              </>
-            )}
-          </View>
+          <GlobalSearchResults
+            query={searchQuery}
+            products={matchedProducts}
+            canteens={matchedCanteens}
+            onReset={() => setSearchQuery('')}
+            onPressProduct={(item) => navigation.navigate('RecipeEditor', { product: item })}
+            onPressCanteen={(c) => navigateContextual('Consignment', { canteenId: c.id })}
+          />
         ) : (
           <>
-            {/* Deretan Pil Aksi Cepat Horizontal (Menggantikan Kolam 8 Ikon Lama) */}
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.quickPillsRow}
-              style={styles.quickPillsScroll}
-            >
-              {QUICK_PILLS.map((pill) => (
-                <TouchableOpacity
-                  key={pill.key}
-                  onPress={() => navigation.navigate(pill.key)}
-                  activeOpacity={0.8}
-                  style={[
-                    styles.quickPill,
-                    pill.primary && styles.quickPillPrimary,
-                  ]}
-                >
-                  <AppIcon
-                    name={pill.icon}
-                    size={16}
-                    color={pill.primary ? COLORS.inkInverse : COLORS.inkPrimary}
-                  />
-                  <Text
-                    style={[
-                      styles.quickPillText,
-                      pill.primary && styles.quickPillTextPrimary,
-                    ]}
-                  >
-                    {pill.label}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
-
-            {/* Kartu Saldo Putih Bersih di Atas */}
             <HeroBalanceCard
               balance={cashflow.walletBalance}
               hideBalance={hideBalance}
               onToggleHide={() => setHideBalance((prev) => !prev)}
               drawerCheck={drawerCheck}
-              onOpenDrawerCheck={openDrawerModal}
+              onOpenDrawerCheck={() => setDrawerModalVisible(true)}
             />
 
-            {/* Grid Metrik 2x2 Tonal Hidup ala Sales Management */}
-            <View style={styles.kpiGrid}>
-              <TouchableOpacity
-                onPress={() => navigation.navigate('FinanceReport')}
-                activeOpacity={0.85}
-                style={[styles.kpiTile, { backgroundColor: COLORS.tileSage }]}
-              >
-                <View style={styles.kpiTopRow}>
-                  <View style={styles.kpiIconCircle}>
-                    <AppIcon name="arrow-down-left" size={16} color={COLORS.accentEmerald} />
-                  </View>
-                  <Text style={styles.kpiLabel}>Masuk Hari Ini</Text>
-                </View>
-                <Text style={styles.kpiValue} numberOfLines={1} adjustsFontSizeToFit>
-                  {formatRupiah(cashflow.totalIncomeToday)}
-                </Text>
-                <Text style={styles.kpiSub}>Kasir & setoran</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={() => navigation.navigate('MarketShopping')}
-                activeOpacity={0.85}
-                style={[styles.kpiTile, { backgroundColor: COLORS.tileRose }]}
-              >
-                <View style={styles.kpiTopRow}>
-                  <View style={styles.kpiIconCircle}>
-                    <AppIcon name="shopping-basket" size={16} color={COLORS.accentDanger} />
-                  </View>
-                  <Text style={styles.kpiLabel}>Belanja Subuh</Text>
-                </View>
-                <Text style={styles.kpiValue} numberOfLines={1} adjustsFontSizeToFit>
-                  {formatRupiah(cashflow.totalExpenseToday)}
-                </Text>
-                <Text style={styles.kpiSub}>Modal pasar pagi</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={() => navigation.navigate('Consignment')}
-                activeOpacity={0.85}
-                style={[styles.kpiTile, { backgroundColor: COLORS.tileSand }]}
-              >
-                <View style={styles.kpiTopRow}>
-                  <View style={styles.kpiIconCircle}>
-                    <AppIcon name="trending-up" size={16} color={COLORS.accentPandan} />
-                  </View>
-                  <Text style={styles.kpiLabel}>Kue Laku</Text>
-                </View>
-                <View style={styles.kpiInlineRow}>
-                  <Text style={styles.kpiValue}>{totalSold} pcs</Text>
-                  <View style={styles.kpiPctChip}>
-                    <Text style={styles.kpiPctText}>{sellThroughPct}%</Text>
-                  </View>
-                </View>
-                <Text style={styles.kpiSub}>Dari {totalDropped} titip pagi</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={() => navigation.navigate('DebtLedger')}
-                activeOpacity={0.85}
-                style={[styles.kpiTile, { backgroundColor: COLORS.tileLilac }]}
-              >
-                <View style={styles.kpiTopRow}>
-                  <View style={styles.kpiIconCircle}>
-                    <AppIcon name="file-text" size={16} color={COLORS.inkPrimary} />
-                  </View>
-                  <Text style={styles.kpiLabel}>Piutang Kantin</Text>
-                </View>
-                <Text style={styles.kpiValue} numberOfLines={1} adjustsFontSizeToFit>
-                  {formatRupiah(totalDebt)}
-                </Text>
-                <Text style={styles.kpiSub}>
-                  {debts.length > 0 ? `${debts.length} gerai belum setor` : 'Semua sudah lunas'}
-                </Text>
-              </TouchableOpacity>
+            <View style={styles.menuGridSection}>
+              <HomeMenuGrid
+                onSelectRoute={navigateContextual}
+                onOpenAllMenu={() => setAllMenuVisible(true)}
+              />
             </View>
 
-            {/* Grafik Tren Penjualan 7 Hari ala Sales Management */}
+            <HomeKpiGrid
+              incomeToday={cashflow.totalIncomeToday}
+              expenseToday={cashflow.totalExpenseToday}
+              totalSold={totalSold}
+              totalDropped={totalDropped}
+              sellThroughPct={sellThroughPct}
+              totalDebt={totalDebt}
+              debtCount={debts.length}
+              onSelectRoute={navigateContextual}
+            />
+
             <View style={styles.sectionBlock}>
               <PeriodBarChart
                 data={cashflow.weeklyTrend}
                 title="Tren Pemasukan Usaha"
                 subtitle="Ringkasan 7 hari terakhir"
-                onPressDetail={() => navigation.navigate('FinanceReport')}
+                onPressDetail={() => navigateContextual('FinanceReport')}
               />
             </View>
 
-            {/* Etalase Jajanan Pagi — Daftar Vertikal Bersih ala Sogee POS */}
-            <View style={styles.sectionBlock}>
-              <SectionHeader
-                title="Etalase Jajanan Pagi"
-                subtitle="Harga jual & untung bersih per kue"
-                actionLabel="Semua"
-                onAction={() => navigation.navigate('Hpp')}
-              />
+            <SnackShowcaseSection
+              products={products}
+              onPressAll={() => navigateContextual('Hpp')}
+              onPressItem={(item) => navigation.navigate('RecipeEditor', { product: item })}
+            />
 
-              <View style={styles.listCard}>
-                {products.slice(0, 4).map((item, idx, arr) => (
-                  <TouchableOpacity
-                    key={item.id}
-                    onPress={() => navigation.navigate('RecipeEditor', { product: item })}
-                    activeOpacity={0.75}
-                    style={[
-                      styles.productRow,
-                      idx < arr.length - 1 && styles.rowDivider,
-                    ]}
-                  >
-                    <SnackThumbnail
-                      icon={item.icon || item.type}
-                      customImageUri={item.customImageUri}
-                      size={56}
-                    />
-                    <View style={styles.rowBody}>
-                      <Text style={styles.rowTitle} numberOfLines={1}>
-                        {item.name}
-                      </Text>
-                      <Text style={styles.rowSub} numberOfLines={1}>
-                        {item.category} • Sisa {item.stock} pcs
-                      </Text>
-                    </View>
-                    <View style={styles.rowRight}>
-                      <Text style={styles.rowPrice}>{formatRupiah(item.price)}</Text>
-                      <Text style={styles.rowProfit}>
-                        Untung +{formatRupiah(item.netProfit)}
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </View>
-
-            {/* Catatan Kas Terbaru */}
-            <View style={styles.sectionBlock}>
-              <SectionHeader
-                title="Catatan Kas Terbaru"
-                actionLabel="Riwayat"
-                onAction={() => navigation.navigate('FinanceReport')}
-              />
-
-              <View style={styles.listCard}>
-                {(cashflow.activities || []).slice(0, 4).map((act, idx, arr) => {
-                  const isIncome = act.type === 'income';
-                  return (
-                    <View
-                      key={act.id}
-                      style={[
-                        styles.activityRow,
-                        idx < arr.length - 1 && styles.rowDivider,
-                      ]}
-                    >
-                      <View
-                        style={[
-                          styles.activityIcon,
-                          {
-                            backgroundColor: isIncome
-                              ? COLORS.tileSage
-                              : COLORS.tileRose,
-                          },
-                        ]}
-                      >
-                        <AppIcon
-                          name={isIncome ? 'arrow-down-left' : 'arrow-up-right'}
-                          size={18}
-                          color={
-                            isIncome ? COLORS.accentEmerald : COLORS.accentDanger
-                          }
-                        />
-                      </View>
-                      <View style={styles.rowBody}>
-                        <Text style={styles.rowTitle} numberOfLines={1}>
-                          {act.title}
-                        </Text>
-                        <Text style={styles.rowSub} numberOfLines={1}>
-                          {act.subtitle} • {act.time}
-                        </Text>
-                      </View>
-                      <Text
-                        style={[
-                          styles.activityAmount,
-                          {
-                            color: isIncome
-                              ? COLORS.accentEmerald
-                              : COLORS.inkPrimary,
-                          },
-                        ]}
-                      >
-                        {isIncome ? '+' : '-'}
-                        {formatRupiah(act.amount)}
-                      </Text>
-                    </View>
-                  );
-                })}
-              </View>
-            </View>
+            <RecentCashflowSection
+              activities={cashflow.activities}
+              onPressAll={() => navigateContextual('FinanceReport')}
+            />
           </>
         )}
       </ScrollView>
 
-      {/* Modal Cek Laci Sore */}
-      <Modal
+      <DrawerCheckModal
         visible={drawerModalVisible}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setDrawerModalVisible(false)}
-      >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={styles.modalOverlay}
-        >
-          <View
-            style={[
-              styles.modalSheet,
-              { paddingBottom: Math.max(insets.bottom, 20) + 12 },
-            ]}
-          >
-            <View style={styles.modalHandle} />
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Cek Laci Sore</Text>
-              <TouchableOpacity
-                onPress={() => setDrawerModalVisible(false)}
-                style={styles.modalCloseBtn}
-                accessibilityLabel="Tutup"
-              >
-                <AppIcon name="x" size={18} color={COLORS.inkPrimary} />
-              </TouchableOpacity>
-            </View>
+        systemBalance={cashflow.walletBalance}
+        onClose={() => setDrawerModalVisible(false)}
+        onSave={handleSaveDrawerCheck}
+      />
 
-            <Text style={styles.modalDesc}>
-              Hitung uang tunai yang ada di laci saat ini, lalu bandingkan dengan catatan buku kas.
-            </Text>
-
-            <View style={styles.modalSummaryBox}>
-              <Text style={styles.modalSummaryLabel}>Catatan Buku Kas</Text>
-              <Text style={styles.modalSummaryVal}>
-                {formatRupiah(cashflow.walletBalance)}
-              </Text>
-            </View>
-
-            <Text style={styles.inputLabel}>Uang Fisik di Laci (Rp)</Text>
-            <TextInput
-              value={physicalInput}
-              onChangeText={(t) => setPhysicalInput(t.replace(/[^0-9]/g, ''))}
-              keyboardType="numeric"
-              placeholder="Contoh: 888000"
-              placeholderTextColor={COLORS.inkMuted}
-              style={styles.modalInput}
-            />
-
-            <View
-              style={[
-                styles.diffBanner,
-                {
-                  backgroundColor:
-                    liveDiff === 0
-                      ? COLORS.tileSage
-                      : liveDiff > 0
-                      ? COLORS.tileSand
-                      : COLORS.tileRose,
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.diffBannerText,
-                  {
-                    color:
-                      liveDiff === 0
-                        ? COLORS.accentEmerald
-                        : liveDiff > 0
-                        ? COLORS.accentAmber
-                        : COLORS.accentDanger,
-                  },
-                ]}
-              >
-                {liveDiff === 0
-                  ? 'Pas! Uang di laci cocok 100% dengan catatan.'
-                  : liveDiff > 0
-                  ? `Uang di laci lebih ${formatRupiah(liveDiff)} dari catatan.`
-                  : `Uang di laci kurang ${formatRupiah(Math.abs(liveDiff))} dari catatan.`}
-              </Text>
-            </View>
-
-            <PrimaryButton
-              label="Simpan Hasil Cek Laci"
-              icon="check"
-              onPress={handleSaveDrawerCheck}
-            />
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
-
-      <BottomDockNav activeTab="Home" navigation={navigation} />
+      <AllMenuSheet
+        visible={allMenuVisible}
+        onClose={() => setAllMenuVisible(false)}
+        onSelectRoute={navigateContextual}
+        onOpenDrawerCheck={() => setDrawerModalVisible(true)}
+        onLockScreen={() => navigation.replace('Auth')}
+      />
     </View>
   );
 };
@@ -698,10 +327,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 10,
-    marginBottom: 18,
+    marginBottom: 12,
+  },
+  profilePillWrap: {
+    flex: 1,
+    maxWidth: '72%',
   },
   profilePill: {
-    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: COLORS.bgPure,
@@ -709,12 +341,11 @@ const styles = StyleSheet.create({
     padding: 5,
     paddingRight: 14,
     gap: 10,
-    maxWidth: '72%',
     ...SHADOWS.subtle,
   },
   avatarCircle: {
-    width: 38,
-    height: 38,
+    width: 36,
+    height: 36,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.charcoal,
     alignItems: 'center',
@@ -747,38 +378,29 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   circleBtn: {
-    width: 44,
-    height: 44,
+    width: 42,
+    height: 42,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.bgPure,
     alignItems: 'center',
     justifyContent: 'center',
     ...SHADOWS.subtle,
   },
-  greetingBlock: {
-    marginBottom: 16,
-  },
-  greetingEyebrow: {
-    fontFamily: FONT.medium,
-    fontSize: 13,
-    lineHeight: 18,
-    color: COLORS.inkSecondary,
-    marginBottom: 4,
-  },
-  greetingTitle: {
-    fontFamily: FONT.extraBold,
-    fontSize: 26,
-    lineHeight: 33,
-    letterSpacing: -0.7,
+  compactGreeting: {
+    fontFamily: FONT.bold,
+    fontSize: 18,
+    lineHeight: 24,
+    letterSpacing: -0.35,
     color: COLORS.inkPrimary,
+    marginBottom: 12,
   },
   searchBar: {
-    minHeight: 50,
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: COLORS.bgPure,
     borderRadius: RADIUS.pill,
-    paddingHorizontal: 16,
+    paddingHorizontal: 15,
     gap: 10,
     marginBottom: 14,
     ...SHADOWS.subtle,
@@ -791,309 +413,10 @@ const styles = StyleSheet.create({
     color: COLORS.inkPrimary,
     paddingVertical: 10,
   },
-  quickPillsScroll: {
-    marginHorizontal: -SPACING.base,
-    marginBottom: 16,
-  },
-  quickPillsRow: {
-    paddingHorizontal: SPACING.base,
-    gap: 8,
-  },
-  quickPill: {
-    minHeight: 42,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-    backgroundColor: COLORS.bgPure,
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: 15,
-    paddingVertical: 9,
-    ...SHADOWS.subtle,
-  },
-  quickPillPrimary: {
-    backgroundColor: COLORS.charcoal,
-  },
-  quickPillText: {
-    fontFamily: FONT.semiBold,
-    fontSize: 13,
-    lineHeight: 17,
-    color: COLORS.inkPrimary,
-  },
-  quickPillTextPrimary: {
-    color: COLORS.inkInverse,
-  },
-  kpiGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    gap: 12,
+  menuGridSection: {
     marginTop: 14,
   },
-  kpiTile: {
-    width: '48%',
-    borderRadius: RADIUS.xl,
-    padding: 15,
-    justifyContent: 'space-between',
-    minHeight: 118,
-  },
-  kpiTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 12,
-  },
-  kpiIconCircle: {
-    width: 30,
-    height: 30,
-    borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgPure,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  kpiLabel: {
-    flex: 1,
-    fontFamily: FONT.medium,
-    fontSize: 12,
-    lineHeight: 16,
-    color: COLORS.inkSecondary,
-  },
-  kpiInlineRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  kpiValue: {
-    fontFamily: FONT.extraBold,
-    fontSize: 18,
-    lineHeight: 24,
-    letterSpacing: -0.4,
-    color: COLORS.inkPrimary,
-    fontVariant: ['tabular-nums'],
-  },
-  kpiPctChip: {
-    backgroundColor: COLORS.accentEmeraldSoft,
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: RADIUS.pill,
-  },
-  kpiPctText: {
-    fontFamily: FONT.bold,
-    fontSize: 12,
-    lineHeight: 15,
-    color: COLORS.accentEmerald,
-    fontVariant: ['tabular-nums'],
-  },
-  kpiSub: {
-    fontFamily: FONT.regular,
-    fontSize: 12,
-    lineHeight: 16,
-    color: COLORS.inkSecondary,
-    marginTop: 4,
-  },
   sectionBlock: {
-    marginTop: 22,
-  },
-  listCard: {
-    backgroundColor: COLORS.bgPure,
-    borderRadius: RADIUS.xl,
-    paddingHorizontal: SPACING.base,
-    paddingVertical: 6,
-    ...SHADOWS.card,
-  },
-  productRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 13,
-    gap: 13,
-  },
-  canteenRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 13,
-    gap: 12,
-  },
-  canteenIconWrap: {
-    width: 44,
-    height: 44,
-    borderRadius: RADIUS.md,
-    backgroundColor: COLORS.bgCanvas,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  canteenStatus: {
-    fontFamily: FONT.bold,
-    fontSize: 13,
-    lineHeight: 18,
-    fontVariant: ['tabular-nums'],
-  },
-  activityRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 13,
-    gap: 12,
-  },
-  activityIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: RADIUS.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  rowDivider: {
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.borderSubtle,
-  },
-  rowBody: {
-    flex: 1,
-    paddingRight: 6,
-  },
-  rowTitle: {
-    fontFamily: FONT.semiBold,
-    fontSize: 14,
-    lineHeight: 20,
-    color: COLORS.inkPrimary,
-  },
-  rowSub: {
-    fontFamily: FONT.regular,
-    fontSize: 12,
-    lineHeight: 17,
-    color: COLORS.inkSecondary,
-    marginTop: 2,
-  },
-  rowRight: {
-    alignItems: 'flex-end',
-  },
-  rowPrice: {
-    fontFamily: FONT.bold,
-    fontSize: 15,
-    lineHeight: 20,
-    color: COLORS.inkPrimary,
-    fontVariant: ['tabular-nums'],
-  },
-  rowProfit: {
-    fontFamily: FONT.semiBold,
-    fontSize: 12,
-    lineHeight: 16,
-    color: COLORS.accentEmerald,
-    fontVariant: ['tabular-nums'],
-    marginTop: 2,
-  },
-  activityAmount: {
-    fontFamily: FONT.bold,
-    fontSize: 14,
-    lineHeight: 19,
-    fontVariant: ['tabular-nums'],
-  },
-  searchResultsWrap: {
-    gap: 14,
-    marginTop: 4,
-  },
-  searchGroupLabel: {
-    fontFamily: FONT.bold,
-    fontSize: 13,
-    lineHeight: 18,
-    color: COLORS.inkSecondary,
-    paddingTop: 12,
-    paddingBottom: 4,
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(18, 18, 18, 0.42)',
-    justifyContent: 'flex-end',
-  },
-  modalSheet: {
-    backgroundColor: COLORS.bgPure,
-    borderTopLeftRadius: RADIUS.xxl,
-    borderTopRightRadius: RADIUS.xxl,
-    paddingHorizontal: SPACING.lg,
-    paddingTop: 10,
-  },
-  modalHandle: {
-    width: 40,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: COLORS.borderStrong,
-    alignSelf: 'center',
-    marginBottom: 14,
-  },
-  modalHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 8,
-  },
-  modalTitle: {
-    fontFamily: FONT.bold,
-    fontSize: 19,
-    lineHeight: 24,
-    color: COLORS.inkPrimary,
-  },
-  modalCloseBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgCanvas,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  modalDesc: {
-    fontFamily: FONT.regular,
-    fontSize: 13,
-    lineHeight: 20,
-    color: COLORS.inkSecondary,
-    marginBottom: 16,
-  },
-  modalSummaryBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: COLORS.bgCanvas,
-    borderRadius: RADIUS.lg,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    marginBottom: 16,
-  },
-  modalSummaryLabel: {
-    fontFamily: FONT.medium,
-    fontSize: 13,
-    lineHeight: 18,
-    color: COLORS.inkSecondary,
-  },
-  modalSummaryVal: {
-    fontFamily: FONT.extraBold,
-    fontSize: 17,
-    lineHeight: 22,
-    color: COLORS.inkPrimary,
-    fontVariant: ['tabular-nums'],
-  },
-  inputLabel: {
-    fontFamily: FONT.semiBold,
-    fontSize: 13,
-    lineHeight: 18,
-    color: COLORS.inkPrimary,
-    marginBottom: 8,
-  },
-  modalInput: {
-    minHeight: 52,
-    backgroundColor: COLORS.bgCanvas,
-    borderRadius: RADIUS.lg,
-    paddingHorizontal: 16,
-    fontFamily: FONT.bold,
-    fontSize: 18,
-    lineHeight: 24,
-    color: COLORS.inkPrimary,
-    fontVariant: ['tabular-nums'],
-    marginBottom: 12,
-  },
-  diffBanner: {
-    borderRadius: RADIUS.lg,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    marginBottom: 18,
-  },
-  diffBannerText: {
-    fontFamily: FONT.semiBold,
-    fontSize: 13,
-    lineHeight: 19,
+    marginTop: 20,
   },
 });

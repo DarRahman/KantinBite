@@ -8,7 +8,8 @@ import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 
 /**
  * WelcomeScreen — Layar sambutan perdana putih murni (#FFFFFF) terinspirasi Sogee POS.
- * Tipografi editorial besar rata kiri, ilustrasi tinta hitam menyatu tanpa bingkai, dan 1 tombol Charcoal.
+ * Tipografi editorial besar rata kiri, ilustrasi tinta hitam menyatu tanpa bingkai,
+ * dan bagian bawah super bersih hanya dengan satu tombol kapsul Charcoal.
  */
 export const WelcomeScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
@@ -19,7 +20,7 @@ export const WelcomeScreen = ({ navigation }) => {
         styles.root,
         {
           paddingTop: Math.max(insets.top, 20) + 14,
-          paddingBottom: Math.max(insets.bottom, 20) + 14,
+          paddingBottom: Math.max(insets.bottom, 22) + 16,
         },
       ]}
     >
@@ -58,9 +59,6 @@ export const WelcomeScreen = ({ navigation }) => {
           onPress={() => navigation.navigate('Auth')}
           style={styles.ctaButton}
         />
-        <Text style={styles.footerCaption}>
-          Tersimpan aman langsung di HP Anda • Tanpa perlu internet
-        </Text>
       </View>
     </View>
   );
@@ -114,24 +112,17 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    marginVertical: 8,
+    marginVertical: 12,
   },
   illustration: {
     width: '100%',
     height: '100%',
-    maxHeight: 280,
+    maxHeight: 296,
   },
   footerBlock: {
-    gap: 12,
+    paddingTop: 6,
   },
   ctaButton: {
     minHeight: 58,
-  },
-  footerCaption: {
-    fontFamily: FONT.medium,
-    fontSize: 12,
-    lineHeight: 16,
-    color: COLORS.inkMuted,
-    textAlign: 'center',
   },
 });
