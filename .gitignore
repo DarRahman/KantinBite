@@ -11,4 +11,22 @@ npm-debug.*
 *.orig.*
 .env
 .env.local
-expo_qr_kantinbite.png
+
+# Catatan, memori, dan riset lokal asisten
+.ai-notes/
+
+# Build artifacts & file preview/render lokal
+*.apk
+*.aab
+preview_*.html
+preview_*.png
+showcase_*.html
+showcase_*.png
+assets_showcase.html
+master_assets_28.html
+render_*.py
+audit_*.py
+download_*.py
+generate_*.py
+expo_qr_*.png
+assets/icon_b64.txt
