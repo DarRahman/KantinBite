@@ -43,3 +43,12 @@ Seluruh aset ilustrasi **KantinBite 2.0** dirancang seragam dengan kompas visual
 
 ## 4. Ikon Antarmuka (`src/components/AppIcon.js`)
 - Seluruh ikon tombol, Grid Menu 4×2, lembar *Semua Menu*, dan tab **Floating Pill Dock** memakai vektor SVG garis monokrom **Charcoal `#121212`** (`strokeWidth: 1.85–2.0`, `strokeLinecap="round"`), seragam dan tajam di semua kepadatan layar Android.
+
+---
+
+## 5. Identitas Aplikasi v2.0 (`assets/` & `app.json`)
+- Simbol merek minimalis komersial **KantinBite 2.0** (siluet tudung saji jajanan + kanopi gerai kantin Charcoal `#121212` dengan aksen daun pandan `#115E48`) di atas kanvas putih murni `#FFFFFF`:
+  - `assets/icon.png` (`1024×1024` PNG32)
+  - `assets/adaptive-icon.png` (`1024×1024` PNG32, aman di dalam *safe zone* ikon adaptif Android)
+  - `assets/splash.png` (`1284×2778` PNG32, transisi mulus tanpa kedipan menuju `WelcomeScreen` `#FFFFFF`)
+  - `assets/favicon.png` (`64×64` PNG32)

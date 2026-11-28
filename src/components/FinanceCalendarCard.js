@@ -330,14 +330,15 @@ const styles = StyleSheet.create({
   },
   dayCell: {
     flex: 1,
+    minHeight: 46,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 2,
   },
   dayPill: {
-    width: 40,
-    height: 44,
-    borderRadius: RADIUS.md,
+    width: 38,
+    height: 42,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },

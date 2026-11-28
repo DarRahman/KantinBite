@@ -162,7 +162,7 @@ export const DashboardScreen = ({ navigation }) => {
           styles.scrollContent,
           {
             paddingTop: Math.max(insets.top, 14) + 6,
-            paddingBottom: Math.max(insets.bottom, 16) + 114,
+            paddingBottom: Math.max(insets.bottom, 16) + 124,
           },
         ]}
       >

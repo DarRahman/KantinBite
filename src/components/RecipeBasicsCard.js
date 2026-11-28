@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TextInput, StyleSheet } from 'react-native';
+import { View, Text, TextInput, ScrollView, StyleSheet } from 'react-native';
 import { COLORS, FONT, RADIUS, SHADOWS } from '../theme/tokens';
 import { ScalePressable } from './UiPrimitives';
 
@@ -38,7 +38,11 @@ export const RecipeBasicsCard = ({
       />
 
       <Text style={styles.fieldLabel}>Kategori</Text>
-      <View style={styles.catRow}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.catRow}
+      >
         {CATEGORIES.map((cat) => {
           const active = category === cat;
           return (
@@ -53,6 +57,7 @@ export const RecipeBasicsCard = ({
                     styles.catPillText,
                     active && styles.catPillTextActive,
                   ]}
+                  numberOfLines={1}
                 >
                   {cat}
                 </Text>
@@ -60,7 +65,7 @@ export const RecipeBasicsCard = ({
             </ScalePressable>
           );
         })}
-      </View>
+      </ScrollView>
 
       <View style={styles.gridRow}>
         <View style={styles.gridCol}>
@@ -164,12 +169,13 @@ const styles = StyleSheet.create({
   },
   catRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
+    alignItems: 'center',
     gap: 8,
+    paddingRight: 8,
   },
   catPill: {
-    minHeight: 38,
-    paddingHorizontal: 13,
+    minHeight: 42,
+    paddingHorizontal: 16,
     borderRadius: RADIUS.pill,
     backgroundColor: '#F3F3F5',
     alignItems: 'center',
@@ -180,8 +186,8 @@ const styles = StyleSheet.create({
   },
   catPillText: {
     fontFamily: FONT.semiBold,
-    fontSize: 12,
-    lineHeight: 16,
+    fontSize: 13,
+    lineHeight: 17,
     color: COLORS.inkSecondary,
   },
   catPillTextActive: {

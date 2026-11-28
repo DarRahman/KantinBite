@@ -51,12 +51,14 @@ Peta jalan pengerjaan bertahap **KantinBite 2.0** di atas Expo SDK 58 (*Clean Co
 
 ---
 
-## Fase 4B — Analitik Kalender Harian & Pengaturan Toko (2 Layar) *(Checkpoint Review Pengguna)*
+## Fase 4B — Analitik Kalender Harian & Pengaturan Toko (2 Layar) *(Selesai & Disetujui)*
 - [x] `FinanceReportScreen.js` — Laporan Laba dengan filter `Hari Ini | 7 Hari | Bulan | Kalender`, **Kalender Harian Interaktif** (penanda tanggal transaksi + ringkasan & daftar transaksi per tanggal terpilih), Grid KPI 2×2 tonal hidup, Grafik Batang Tren, Grafik Donat Porsi Pemasukan, & Riwayat Transaksi.
 - [x] `SettingsScreen.js` — Profil Usaha + modal Ubah Profil, Ubah PIN 6 Digit, Kunci Layar Sekarang, Salin & Bagikan Salinan Data Usaha, Pulihkan Salinan Data Usaha, & Reset Data Awal.
-- [ ] **Verifikasi penuh seluruh 14 layar oleh pengguna di HP Android via Expo Go.**
 
 ---
 
-## Fase 5 — Integrasi Penuh & Audit Akhir
-- [x] Seluruh 14 layar nyata terhubung penuh di `App.js` tanpa layar sementara & lolos audit statis 0 galat.
+## Fase 5A — Final Polish UI, Frosted Glass Navbar, Identitas v2.0 & Pembersihan *(Selesai)*
+- [x] Upgrade `BottomDockNav` menjadi pil kaca buram transparan tipis (*frosted glass*) dengan kilau halus, garis tepi putih, dan animasi 60fps tetap mulus.
+- [x] Pembaruan seluruh aset identitas aplikasi KantinBite 2.0 di `assets/` (`icon.png`, `adaptive-icon.png`, `splash.png`, `favicon.png`) & penyelarasan `app.json` (`2.0.0`).
+- [x] Audit & polish mikro 360dp lintas 14 layar (pil kategori `RecipeBasicsCard`, tab periode `FinanceReportScreen`, sel kalender `FinanceCalendarCard`, nol `fontWeight`, `paddingBottom >= 120` di atas dock).
+- [x] Pembersihan berkas sisa tak terpakai (`public/assets/aistudio/` & gambar temporer) serta audit statis penuh 0 galat pada seluruh 14 layar nyata.

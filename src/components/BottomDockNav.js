@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Animated, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { COLORS, RADIUS, SHADOWS } from '../theme/tokens';
 import { AppIcon } from './AppIcon';
 import { ScalePressable } from './UiPrimitives';
@@ -26,9 +27,8 @@ const SLOT_GAP = 8;
 const SLOT_STRIDE = SLOT_SIZE + SLOT_GAP;
 
 /**
- * BottomDockNav — Floating Pill Dock melayang khusus ikon dengan animasi spring sliding indicator 60fps.
- * Dirancang tetap terpasang (persistent) di tingkat root navigator agar lingkaran putih aktif
- * meluncur mulus kiri/kanan saat berpindah antar 5 tab utama.
+ * BottomDockNav — Floating Pill Dock bergaya frosted glass transparan halus dengan
+ * indikator lingkaran putih meluncur 60fps (useNativeDriver: true) untuk 5 tab utama.
  */
 export const BottomDockNav = ({ activeTab = 'Home', onSelectTab, navigation }) => {
   const insets = useSafeAreaInsets();
@@ -62,38 +62,63 @@ export const BottomDockNav = ({ activeTab = 'Home', onSelectTab, navigation }) =
 
   return (
     <View style={[styles.outerWrap, { bottom: bottomOffset }]} pointerEvents="box-none">
-      <View style={styles.pillContainer}>
-        <View style={styles.trackRow}>
-          <Animated.View
+      <View style={styles.pillShadowWrap}>
+        <View style={styles.pillGlassShell}>
+          {/* Lapisan kilau kaca buram (frosted glass) ringan & stabil di Android */}
+          <Svg
             pointerEvents="none"
-            style={[
-              styles.slidingIndicator,
-              { transform: [{ translateX: slideAnim }] },
-            ]}
-          />
+            width="100%"
+            height="100%"
+            style={StyleSheet.absoluteFill}
+          >
+            <Defs>
+              <LinearGradient id="dockGlassSheen" x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.72" />
+                <Stop offset="48%" stopColor="#F5F5F8" stopOpacity="0.24" />
+                <Stop offset="100%" stopColor="#E4E4EC" stopOpacity="0.32" />
+              </LinearGradient>
+            </Defs>
+            <Rect
+              x="0"
+              y="0"
+              width="100%"
+              height="100%"
+              fill="url(#dockGlassSheen)"
+            />
+          </Svg>
 
-          {DOCK_TABS.map((tab, idx) => {
-            const isActive = idx === activeIndex;
-            return (
-              <ScalePressable
-                key={tab.key}
-                scaleTo={0.9}
-                onPress={() => handlePress(tab, idx)}
-                accessibilityRole="tab"
-                accessibilityLabel={tab.label}
-              >
-                <View style={styles.iconButton}>
-                  <AppIcon
-                    name={tab.icon}
-                    size={21}
-                    color={isActive ? COLORS.inkPrimary : COLORS.inkSecondary}
-                    strokeWidth={isActive ? 2.15 : 1.85}
-                    filled={isActive}
-                  />
-                </View>
-              </ScalePressable>
-            );
-          })}
+          <View style={styles.trackRow}>
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                styles.slidingIndicator,
+                { transform: [{ translateX: slideAnim }] },
+              ]}
+            />
+
+            {DOCK_TABS.map((tab, idx) => {
+              const isActive = idx === activeIndex;
+              return (
+                <ScalePressable
+                  key={tab.key}
+                  scaleTo={0.9}
+                  onPress={() => handlePress(tab, idx)}
+                  accessibilityRole="tab"
+                  accessibilityLabel={tab.label}
+                >
+                  <View style={styles.iconButton}>
+                    <AppIcon
+                      name={tab.icon}
+                      size={21}
+                      color={isActive ? COLORS.inkPrimary : '#4B4F56'}
+                      strokeWidth={isActive ? 2.15 : 1.85}
+                      filled={isActive}
+                    />
+                  </View>
+                </ScalePressable>
+              );
+            })}
+          </View>
         </View>
       </View>
     </View>
@@ -108,12 +133,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     zIndex: 50,
   },
-  pillContainer: {
-    backgroundColor: COLORS.pillDockBg,
+  pillShadowWrap: {
     borderRadius: RADIUS.pill,
+    shadowColor: '#121212',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.11,
+    shadowRadius: 24,
+    elevation: 8,
+  },
+  pillGlassShell: {
+    backgroundColor: 'rgba(245, 245, 249, 0.78)',
+    borderRadius: RADIUS.pill,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.92)',
     paddingHorizontal: 8,
     paddingVertical: 7,
-    ...SHADOWS.floating,
+    overflow: 'hidden',
   },
   trackRow: {
     flexDirection: 'row',
@@ -129,6 +164,8 @@ const styles = StyleSheet.create({
     height: SLOT_SIZE,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.pillActiveBg,
+    borderWidth: 0.75,
+    borderColor: 'rgba(18, 18, 18, 0.05)',
     ...SHADOWS.pillActive,
   },
   iconButton: {

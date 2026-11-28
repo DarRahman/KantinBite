@@ -257,6 +257,8 @@ export const FinanceReportScreen = ({ navigation }) => {
                 <Text
                   style={[styles.segLabel, active && styles.segLabelActive]}
                   numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.85}
                 >
                   {tab.label}
                 </Text>
@@ -338,7 +340,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.bgPure,
     borderRadius: RADIUS.pill,
     padding: 4,
-    gap: 4,
+    gap: 3,
     ...SHADOWS.subtle,
   },
   segBtn: {
@@ -347,7 +349,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 6,
+    paddingHorizontal: 4,
   },
   segBtnActive: {
     backgroundColor: COLORS.charcoal,

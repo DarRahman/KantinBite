@@ -50,8 +50,8 @@ Seluruh teks dikunci menggunakan `@expo-google-fonts/plus-jakarta-sans` yang dim
 ## 3. Sistem Animasi & Umpan Balik Sentuh (60fps)
 
 Seluruh animasi wajib memakai `useNativeDriver: true` agar mulus 60fps di Android:
-1. **Spring Sliding Indicator pada `BottomDockNav`:**
-   - `BottomDockNav` dipasang persisten di tingkat root `App.js` untuk 5 tab utama (`Dashboard`, `Consignment`, `Pos`, `Hpp`, `Settings`).
+1. **Frosted Glass Floating Pill Dock (`BottomDockNav`):**
+   - `BottomDockNav` dipasang persisten di tingkat root `App.js` untuk 5 tab utama (`Dashboard`, `Consignment`, `Pos`, `Hpp`, `Settings`) dengan wadah kaca buram transparan tipis (*frosted glass* + kilau lembut + garis tepi putih halus).
    - Lingkaran putih aktif (`50×50`, `#FFFFFF`) meluncur mulus kiri/kanan memakai `Animated.spring` (`damping: 18`, `stiffness: 220`, `mass: 0.85`).
 2. **Transisi Layar Kontekstual (`App.js`):**
    - **Antar 5 Tab Utama:** `slide_from_right` saat menuju tab di sebelah kanan, `slide_from_left` saat kembali ke tab di sebelah kiri.
