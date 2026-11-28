@@ -2,6 +2,7 @@ import React, { useCallback, useRef, useState } from 'react';
 import {
   View,
   Text,
+  Image,
   TouchableOpacity,
   StyleSheet,
   Animated,
@@ -10,7 +11,14 @@ import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { AppIcon } from '../components/AppIcon';
-import { getProfile } from '../db/storage';
+import { SavedShopsModal } from '../components/SavedShopsModal';
+import { ScalePressable } from '../components/UiPrimitives';
+import {
+  clearActiveShopSession,
+  getProfile,
+  getShops,
+  switchActiveShop,
+} from '../db/storage';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 
 const KEYPAD_ROWS = [
@@ -28,32 +36,34 @@ const getInitials = (name = 'Dapur Bunda') => {
 };
 
 /**
- * AuthScreen — Layar kunci PIN 6 digit modern putih murni tanpa 12 kotak keypad ber-border kaku.
+ * AuthScreen — Layar kunci PIN 6 digit modern putih murni dengan pintasan Ganti Toko.
+ * Hanya aktif untuk toko yang menyalakan kunci PIN; tidak pernah memakai PIN default liar.
  */
 export const AuthScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
-  const [profile, setProfile] = useState({
-    businessName: 'KantinBite',
-    ownerName: 'Pemilik',
-    pin: '123456',
-    isDemoMode: false,
-  });
+  const [profile, setProfile] = useState(null);
+  const [shops, setShops] = useState([]);
+  const [shopsModalOpen, setShopsModalOpen] = useState(false);
   const [pinInput, setPinInput] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const shakeAnim = useRef(new Animated.Value(0)).current;
 
+  const loadShopState = useCallback(async () => {
+    setPinInput('');
+    setErrorMsg('');
+    const [p, shopList] = await Promise.all([getProfile(), getShops()]);
+    setShops(shopList || []);
+    if (!p || !p.pinEnabled || !p.pin) {
+      navigation.reset({ index: 0, routes: [{ name: 'Dashboard' }] });
+      return;
+    }
+    setProfile(p);
+  }, [navigation]);
+
   useFocusEffect(
     useCallback(() => {
-      let active = true;
-      setPinInput('');
-      setErrorMsg('');
-      getProfile().then((p) => {
-        if (active && p) setProfile(p);
-      });
-      return () => {
-        active = false;
-      };
-    }, [])
+      loadShopState();
+    }, [loadShopState])
   );
 
   const triggerShake = () => {
@@ -67,6 +77,7 @@ export const AuthScreen = ({ navigation }) => {
   };
 
   const handlePressKey = (key) => {
+    if (!profile?.pinEnabled || !profile?.pin) return;
     if (key === 'clear') {
       setPinInput('');
       setErrorMsg('');
@@ -84,7 +95,7 @@ export const AuthScreen = ({ navigation }) => {
     setErrorMsg('');
 
     if (next.length === 6) {
-      const expectedPin = String(profile.pin || '123456');
+      const expectedPin = String(profile.pin);
       if (next === expectedPin) {
         setTimeout(() => {
           navigation.reset({
@@ -102,7 +113,24 @@ export const AuthScreen = ({ navigation }) => {
     }
   };
 
-  const canGoBack = navigation && navigation.canGoBack && navigation.canGoBack();
+  const handleBackToWelcome = async () => {
+    await clearActiveShopSession();
+    navigation.reset({ index: 0, routes: [{ name: 'Welcome' }] });
+  };
+
+  const handleSwitchShop = async (shop) => {
+    setShopsModalOpen(false);
+    const { profile: nextProfile } = await switchActiveShop(shop.id);
+    if (nextProfile?.pinEnabled && nextProfile?.pin) {
+      setProfile(nextProfile);
+      setPinInput('');
+      setErrorMsg('');
+    } else {
+      navigation.reset({ index: 0, routes: [{ name: 'Dashboard' }] });
+    }
+  };
+
+  const bizName = profile?.businessName || 'KantinBite';
 
   return (
     <View
@@ -116,51 +144,58 @@ export const AuthScreen = ({ navigation }) => {
     >
       <StatusBar style="dark" backgroundColor={COLORS.bgPure} />
 
-      {/* Top Bar Minimalis */}
+      {/* Top Bar Minimalis + Ganti Toko */}
       <View style={styles.topBar}>
-        {canGoBack ? (
-          <TouchableOpacity
-            onPress={() => navigation.goBack()}
-            activeOpacity={0.75}
-            style={styles.backBtn}
-            accessibilityRole="button"
-            accessibilityLabel="Kembali ke layar sambutan"
-          >
-            <AppIcon name="arrow-left" size={20} color={COLORS.inkPrimary} />
-          </TouchableOpacity>
-        ) : (
-          <TouchableOpacity
-            onPress={() => navigation.navigate('Welcome')}
-            activeOpacity={0.75}
-            style={styles.backBtn}
-            accessibilityRole="button"
-            accessibilityLabel="Ke layar sambutan"
-          >
-            <AppIcon name="arrow-left" size={20} color={COLORS.inkPrimary} />
-          </TouchableOpacity>
-        )}
+        <TouchableOpacity
+          onPress={handleBackToWelcome}
+          activeOpacity={0.75}
+          style={styles.backBtn}
+          accessibilityRole="button"
+          accessibilityLabel="Kembali ke layar awal"
+        >
+          <AppIcon name="arrow-left" size={20} color={COLORS.inkPrimary} />
+        </TouchableOpacity>
 
         <View style={styles.lockPill}>
           <AppIcon name="lock" size={14} color={COLORS.inkSecondary} />
           <Text style={styles.lockPillText}>Kunci Kas</Text>
         </View>
 
-        <View style={styles.spacer} />
+        {shops.length > 1 ? (
+          <ScalePressable
+            scaleTo={0.94}
+            onPress={() => setShopsModalOpen(true)}
+            accessibilityLabel="Ganti toko"
+          >
+            <View style={styles.switchPill}>
+              <AppIcon name="store" size={14} color={COLORS.inkPrimary} />
+              <Text style={styles.switchPillText}>Ganti</Text>
+            </View>
+          </ScalePressable>
+        ) : (
+          <View style={styles.spacer} />
+        )}
       </View>
 
       {/* Identitas Dapur & Indikator Titik PIN */}
       <View style={styles.centerHeader}>
-        <View style={styles.monogramCircle}>
-          <Text style={styles.monogramText}>
-            {getInitials(profile.businessName)}
-          </Text>
-        </View>
+        {profile?.logoUri ? (
+          <Image
+            source={{ uri: profile.logoUri }}
+            style={styles.monogramImage}
+            resizeMode="cover"
+          />
+        ) : (
+          <View style={styles.monogramCircle}>
+            <Text style={styles.monogramText}>{getInitials(bizName)}</Text>
+          </View>
+        )}
 
         <Text style={styles.businessName} numberOfLines={1}>
-          {profile.businessName}
+          {bizName}
         </Text>
         <Text style={styles.helperText}>
-          Masukkan 6 digit PIN untuk membuka laci kas
+          Masukkan 6 angka PIN untuk membuka laci kas
         </Text>
 
         <Animated.View
@@ -188,7 +223,7 @@ export const AuthScreen = ({ navigation }) => {
         <View style={styles.feedbackSlot}>
           {errorMsg ? (
             <Text style={styles.errorText}>{errorMsg}</Text>
-          ) : profile.isDemoMode ? (
+          ) : profile?.isDemoMode ? (
             <Text style={styles.hintText}>PIN Demo: 123456</Text>
           ) : (
             <Text style={styles.hintText}>Keamanan PIN toko aktif</Text>
@@ -253,6 +288,13 @@ export const AuthScreen = ({ navigation }) => {
           </View>
         ))}
       </View>
+
+      <SavedShopsModal
+        visible={shopsModalOpen}
+        shops={shops}
+        onClose={() => setShopsModalOpen(false)}
+        onSelectShop={handleSwitchShop}
+      />
     </View>
   );
 };
@@ -293,6 +335,21 @@ const styles = StyleSheet.create({
     lineHeight: 16,
     color: COLORS.inkSecondary,
   },
+  switchPill: {
+    minHeight: 40,
+    paddingHorizontal: 12,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.bgCanvas,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  switchPillText: {
+    fontFamily: FONT.bold,
+    fontSize: 12,
+    lineHeight: 16,
+    color: COLORS.inkPrimary,
+  },
   spacer: {
     width: 44,
     height: 44,
@@ -302,12 +359,19 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   monogramCircle: {
-    width: 58,
-    height: 58,
+    width: 60,
+    height: 60,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.charcoal,
     alignItems: 'center',
     justifyContent: 'center',
+    marginBottom: 16,
+  },
+  monogramImage: {
+    width: 60,
+    height: 60,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.bgCanvas,
     marginBottom: 16,
   },
   monogramText: {

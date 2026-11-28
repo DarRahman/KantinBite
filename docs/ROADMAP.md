@@ -74,11 +74,12 @@ Peta jalan pengerjaan bertahap **KantinBite 2.0** di atas Expo SDK 58 (*Clean Co
 
 ---
 
-## Fase 5A-2 — Kelola Multi-Toko di Pengaturan & Penyempurnaan Operasional Nyata *(Berikutnya)*
-- [ ] Pembaruan `SettingsScreen` (pusat daftar toko, ganti toko aktif, tambah toko baru, keluar ke sambutan, hapus toko, saklar Aktif/Nonaktif PIN).
-- [ ] Pembaruan `AuthScreen` (dukungan multi-akun, hilangkan bocoran PIN bawaan pada toko pribadi, pintasan ganti toko).
-- [ ] Sinkronisasi **Belanja Subuh → Gudang Stok Bahan** otomatis saat selesai belanja.
-- [ ] Edit & Hapus Mitra Kantin + statistik mitra nyata, Edit & Hapus Bahan Stok, Catat Piutang Manual, dan Buka Ulang Nota Digital dari riwayat transaksi.
+## Fase 5A-2 — Perbaikan Bug Kritis, Rombak Komersial Pengaturan, Penutupan Alur End-to-End & Logo v2.0 *(Selesai)*
+- [x] Perbaikan bug kritis: ekspor `formatNumber` di `src/utils/formatters.js`, perbaiki prop `rightAction` tombol `+ Kas` di `FinanceReportScreen`, kecualikan `opening_balance` dari omzet harian & grafik 7 hari, dan pastikan toko non-PIN tidak terjebak di layar PIN.
+- [x] Rombak komersial `SettingsScreen` 4 grup (*Kelola Toko & Akun*, *Preferensi Kasir & Nota*, *Keamanan Aplikasi*, *Data & Bantuan*) lengkap dengan logo foto toko, `ShopManagerModal`, `ReceiptSettingsModal` (pratinjau nota langsung), `ConsignmentDefaultsModal`, saklar PIN 3-mode, `LocalDataModal` (1 ketuk simpan/pulihkan berkas HP), `QuickGuideModal`, & `AboutAppModal`.
+- [x] Polish `AuthScreen` dengan pintasan **Ganti Toko** langsung dari layar kunci PIN.
+- [x] Penutupan alur operasional end-to-end: sinkronisasi otomatis **Belanja Subuh → Gudang Stok**, statistik mitra nyata + **Edit/Hapus Mitra Kantin**, **Catat Piutang Manual (`+ Piutang`)**, dan simpan + **Lihat & Kirim Ulang Nota** dari riwayat transaksi Kasir & Titip Kantin.
+- [x] Redesign logo v2.0 monogram geometris **`KB`** (`assets/icon.png`, `adaptive-icon.png` transparan sejati `alpha = 0`, `splash.png`, `favicon.png`) & pembersihan kaca buram `BottomDockNav` di Android.
 
 ---
 

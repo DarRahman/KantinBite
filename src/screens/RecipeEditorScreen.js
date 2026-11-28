@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -18,7 +18,7 @@ import { RecipeBasicsCard } from '../components/RecipeBasicsCard';
 import { RecipeIngredientsSection } from '../components/RecipeIngredientsSection';
 import { RecipeVisualPicker } from '../components/RecipeVisualPicker';
 import { PrimaryButton, ScalePressable } from '../components/UiPrimitives';
-import { addProduct, deleteProduct } from '../db/storage';
+import { addProduct, deleteProduct, getProfile } from '../db/storage';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import { calculateHpp } from '../utils/calculations';
 
@@ -74,11 +74,24 @@ export const RecipeEditorScreen = ({ navigation, route }) => {
   );
   const [stock, setStock] = useState(String(existing?.stock ?? 40));
   const [canteenCut, setCanteenCut] = useState(
-    String(existing?.canteenCut ?? 200)
+    String(existing?.canteenCut ?? 300)
   );
   const [sellPrice, setSellPrice] = useState(
     String(existing?.price ?? existing?.retailPrice ?? 1200)
   );
+
+  useEffect(() => {
+    if (isEditing) return;
+    let active = true;
+    getProfile().then((p) => {
+      if (active && p && p.defaultCanteenCut != null) {
+        setCanteenCut(String(Math.round(Number(p.defaultCanteenCut) || 0)));
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [isEditing]);
   const [ingredients, setIngredients] = useState(
     Array.isArray(existing?.ingredients) && existing.ingredients.length > 0
       ? existing.ingredients.map((ing, i) => ({

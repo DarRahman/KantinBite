@@ -1,148 +1,240 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, Image, Switch, StyleSheet } from 'react-native';
 import { COLORS, FONT, RADIUS, SHADOWS } from '../theme/tokens';
 import { AppIcon } from './AppIcon';
 import { ScalePressable } from './UiPrimitives';
 
-const getInitials = (name) => {
-  const words = String(name || 'DB')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-  if (words.length >= 2) {
-    return (words[0][0] + words[1][0]).toUpperCase();
-  }
-  return (words[0] || 'DB').slice(0, 2).toUpperCase();
+const getInitials = (name = 'Dapur Bunda') => {
+  const parts = String(name).trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'KB';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
 };
 
 /**
- * SettingsProfileCard — Kartu profil dapur bersih dengan tombol Ubah Profil.
+ * SettingsProfileCard — Kartu identitas dapur/toko aktif di bagian atas Pengaturan.
+ * Mendukung logo foto toko pilihan sendiri atau monogram Charcoal bawaan.
  */
-export const SettingsProfileCard = ({ profile, onEdit }) => (
-  <View style={styles.profileCard}>
-    <View style={styles.profileTop}>
-      <View style={styles.avatarCircle}>
-        <Text style={styles.avatarText}>
-          {getInitials(profile?.businessName)}
-        </Text>
-      </View>
+export const SettingsProfileCard = ({ profile, onEditProfile }) => {
+  const biz = profile?.businessName || 'Dapur Kue';
+  const owner = profile?.ownerName || 'Pemilik Toko';
+  const phone = profile?.phone || 'Belum diisi';
+  const address = profile?.address || 'Belum diisi';
 
-      <View style={styles.profileInfo}>
-        <Text style={styles.bizName} numberOfLines={1}>
-          {profile?.businessName || 'Dapur Berkah Bunda'}
-        </Text>
-        <Text style={styles.ownerName} numberOfLines={1}>
-          Pemilik: {profile?.ownerName || 'Bunda Sumiati'}
-        </Text>
-      </View>
+  return (
+    <View style={styles.card}>
+      <View style={styles.topRow}>
+        {profile?.logoUri ? (
+          <Image
+            source={{ uri: profile.logoUri }}
+            style={styles.avatarImage}
+            resizeMode="cover"
+          />
+        ) : (
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>{getInitials(biz)}</Text>
+          </View>
+        )}
 
-      <ScalePressable
-        scaleTo={0.95}
-        onPress={onEdit}
-        accessibilityLabel="Ubah profil dapur"
-      >
-        <View style={styles.editPill}>
-          <Text style={styles.editPillText}>Ubah</Text>
+        <View style={styles.identity}>
+          <View style={styles.nameRow}>
+            <Text style={styles.bizName} numberOfLines={1}>
+              {biz}
+            </Text>
+            {profile?.isDemoMode ? (
+              <View style={styles.demoBadge}>
+                <Text style={styles.demoBadgeText}>Mode Demo</Text>
+              </View>
+            ) : null}
+          </View>
+          <Text style={styles.ownerName} numberOfLines={1}>
+            {owner}
+          </Text>
         </View>
-      </ScalePressable>
-    </View>
 
-    <View style={styles.profileMetaBox}>
-      <Text style={styles.profileMetaLine} numberOfLines={1}>
-        Telepon: {profile?.phone || '-'}
-      </Text>
-      <Text style={styles.profileMetaLine} numberOfLines={1}>
-        Alamat: {profile?.address || '-'}
-      </Text>
+        <ScalePressable
+          scaleTo={0.95}
+          onPress={onEditProfile}
+          accessibilityLabel="Ubah profil dapur"
+        >
+          <View style={styles.editPill}>
+            <Text style={styles.editPillText}>Ubah</Text>
+          </View>
+        </ScalePressable>
+      </View>
+
+      <View style={styles.divider} />
+
+      <View style={styles.metaGrid}>
+        <View style={styles.metaItem}>
+          <AppIcon name="message-circle" size={14} color={COLORS.inkSecondary} />
+          <Text style={styles.metaText} numberOfLines={1}>
+            {phone}
+          </Text>
+        </View>
+        <View style={styles.metaItem}>
+          <AppIcon name="store" size={14} color={COLORS.inkSecondary} />
+          <Text style={styles.metaText} numberOfLines={1}>
+            {address}
+          </Text>
+        </View>
+      </View>
     </View>
-  </View>
-);
+  );
+};
 
 /**
- * SettingsMenuRow — Baris menu pengaturan dengan ikon garis monokrom Charcoal di wadah #F3F3F5.
+ * SettingsMenuRow — Baris menu pengaturan monokrom bersih ala aplikasi POS komersial.
  */
 export const SettingsMenuRow = ({
   icon,
   title,
   subtitle,
-  onPress,
+  rightBadgeText,
   danger = false,
-  isLast = false,
+  onPress,
+  showDivider = true,
 }) => (
-  <ScalePressable
-    scaleTo={0.985}
-    onPress={onPress}
-    accessibilityLabel={title}
-  >
-    <View style={[styles.menuRow, !isLast && styles.menuDivider]}>
-      <View style={styles.menuIconCircle}>
-        <AppIcon
-          name={icon}
-          size={18}
-          color={danger ? COLORS.accentDanger : COLORS.inkPrimary}
-        />
+  <View>
+    <ScalePressable
+      scaleTo={0.985}
+      onPress={onPress}
+      accessibilityLabel={title}
+    >
+      <View style={styles.row}>
+        <View style={styles.rowIconWrap}>
+          <AppIcon
+            name={icon}
+            size={18}
+            color={danger ? COLORS.accentDanger : COLORS.charcoal}
+          />
+        </View>
+        <View style={styles.rowBody}>
+          <Text
+            style={[styles.rowTitle, danger && styles.rowTitleDanger]}
+            numberOfLines={1}
+          >
+            {title}
+          </Text>
+          {subtitle ? (
+            <Text style={styles.rowSub} numberOfLines={1}>
+              {subtitle}
+            </Text>
+          ) : null}
+        </View>
+        {rightBadgeText ? (
+          <View style={styles.rightBadge}>
+            <Text style={styles.rightBadgeText}>{rightBadgeText}</Text>
+          </View>
+        ) : null}
+        <AppIcon name="chevron-right" size={17} color={COLORS.inkMuted} />
       </View>
+    </ScalePressable>
+    {showDivider ? <View style={styles.rowDivider} /> : null}
+  </View>
+);
 
-      <View style={styles.menuTextWrap}>
-        <Text
-          style={[styles.menuTitle, danger && { color: COLORS.accentDanger }]}
-          numberOfLines={1}
-        >
+/**
+ * SettingsSwitchRow — Baris pengaturan langsung dengan sakelar (Switch) aktif Charcoal.
+ */
+export const SettingsSwitchRow = ({
+  icon,
+  title,
+  subtitle,
+  value,
+  onValueChange,
+  showDivider = true,
+}) => (
+  <View>
+    <View style={styles.row}>
+      <View style={styles.rowIconWrap}>
+        <AppIcon name={icon} size={18} color={COLORS.charcoal} />
+      </View>
+      <View style={styles.rowBody}>
+        <Text style={styles.rowTitle} numberOfLines={1}>
           {title}
         </Text>
-        <Text style={styles.menuSub} numberOfLines={1}>
-          {subtitle}
-        </Text>
+        {subtitle ? (
+          <Text style={styles.rowSub} numberOfLines={2}>
+            {subtitle}
+          </Text>
+        ) : null}
       </View>
-
-      <AppIcon
-        name="chevron-right"
-        size={17}
-        color={danger ? COLORS.accentDanger : COLORS.inkMuted}
+      <Switch
+        value={Boolean(value)}
+        onValueChange={onValueChange}
+        trackColor={{ false: '#E2E2E6', true: COLORS.charcoal }}
+        thumbColor={COLORS.bgPure}
+        accessibilityLabel={title}
       />
     </View>
-  </ScalePressable>
+    {showDivider ? <View style={styles.rowDivider} /> : null}
+  </View>
 );
 
 const styles = StyleSheet.create({
-  profileCard: {
+  card: {
     backgroundColor: COLORS.bgPure,
     borderRadius: RADIUS.xl,
     padding: 16,
     ...SHADOWS.card,
   },
-  profileTop: {
+  topRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
   },
-  avatarCircle: {
-    width: 48,
-    height: 48,
+  avatar: {
+    width: 52,
+    height: 52,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.charcoal,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  avatarImage: {
+    width: 52,
+    height: 52,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.bgCanvas,
+  },
   avatarText: {
     fontFamily: FONT.extraBold,
-    fontSize: 16,
-    lineHeight: 20,
+    fontSize: 18,
+    lineHeight: 22,
     color: COLORS.inkInverse,
   },
-  profileInfo: {
+  identity: {
     flex: 1,
+  },
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   bizName: {
     fontFamily: FONT.bold,
     fontSize: 16,
     lineHeight: 21,
     color: COLORS.inkPrimary,
+    flexShrink: 1,
+  },
+  demoBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.tileSand,
+  },
+  demoBadgeText: {
+    fontFamily: FONT.bold,
+    fontSize: 12,
+    lineHeight: 15,
+    color: COLORS.inkPrimary,
   },
   ownerName: {
-    fontFamily: FONT.regular,
-    fontSize: 12,
-    lineHeight: 17,
+    fontFamily: FONT.medium,
+    fontSize: 13,
+    lineHeight: 18,
     color: COLORS.inkSecondary,
     marginTop: 2,
   },
@@ -160,33 +252,35 @@ const styles = StyleSheet.create({
     lineHeight: 16,
     color: COLORS.inkPrimary,
   },
-  profileMetaBox: {
-    marginTop: 12,
-    backgroundColor: COLORS.bgCanvas,
-    borderRadius: RADIUS.lg,
-    paddingHorizontal: 12,
-    paddingVertical: 9,
-    gap: 3,
+  divider: {
+    height: 1,
+    backgroundColor: COLORS.borderSubtle,
+    marginVertical: 14,
   },
-  profileMetaLine: {
-    fontFamily: FONT.medium,
-    fontSize: 12,
-    lineHeight: 17,
-    color: COLORS.inkSecondary,
-    fontVariant: ['tabular-nums'],
+  metaGrid: {
+    gap: 8,
   },
-  menuRow: {
+  metaItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 13,
+    gap: 8,
+  },
+  metaText: {
+    flex: 1,
+    fontFamily: FONT.medium,
+    fontSize: 13,
+    lineHeight: 18,
+    color: COLORS.inkSecondary,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 62,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
     gap: 12,
-    minHeight: 56,
   },
-  menuDivider: {
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.borderSubtle,
-  },
-  menuIconCircle: {
+  rowIconWrap: {
     width: 40,
     height: 40,
     borderRadius: RADIUS.pill,
@@ -194,20 +288,41 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  menuTextWrap: {
+  rowBody: {
     flex: 1,
   },
-  menuTitle: {
+  rowTitle: {
     fontFamily: FONT.bold,
     fontSize: 14,
     lineHeight: 19,
     color: COLORS.inkPrimary,
   },
-  menuSub: {
+  rowTitleDanger: {
+    color: COLORS.accentDanger,
+  },
+  rowSub: {
     fontFamily: FONT.regular,
     fontSize: 12,
-    lineHeight: 16,
+    lineHeight: 17,
     color: COLORS.inkSecondary,
     marginTop: 2,
+  },
+  rightBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: RADIUS.pill,
+    backgroundColor: '#F3F3F5',
+  },
+  rightBadgeText: {
+    fontFamily: FONT.bold,
+    fontSize: 12,
+    lineHeight: 16,
+    color: COLORS.inkPrimary,
+    fontVariant: ['tabular-nums'],
+  },
+  rowDivider: {
+    height: 1,
+    backgroundColor: COLORS.borderSubtle,
+    marginLeft: 66,
   },
 });

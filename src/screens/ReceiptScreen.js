@@ -60,13 +60,17 @@ export const ReceiptScreen = ({ navigation, route }) => {
   const items = Array.isArray(params.items) ? params.items : [];
   const totalAmount = Number(params.totalAmount) || 0;
 
+  const showAddress = profile?.receiptShowAddress !== false && Boolean(profile?.address);
+  const showPhone = profile?.receiptShowPhone !== false && Boolean(profile?.phone);
+  const footerNote =
+    profile?.receiptFooter || 'Terima kasih sudah jajan di dapur kami!';
+
   const receiptText = useMemo(() => {
-    const lines = [
-      `*${profile.businessName}*`,
-      profile.address,
-      `No. Nota: ${noteCode}`,
-      `Tanggal: ${dateLabel}, ${timeLabel}`,
-    ];
+    const lines = [`*${profile.businessName}*`];
+    if (showAddress) lines.push(profile.address);
+    if (showPhone) lines.push(`WA: ${profile.phone}`);
+    lines.push(`No. Nota: ${noteCode}`);
+    lines.push(`Tanggal: ${dateLabel}, ${timeLabel}`);
     if (isConsignment && params.partnerName) {
       lines.push(`Mitra: ${params.partnerName} (${params.picName || ''})`);
     }
@@ -89,10 +93,13 @@ export const ReceiptScreen = ({ navigation, route }) => {
       lines.push(`Kembalian: ${formatRupiah(params.changeAmount || 0)}`);
     }
     lines.push(`Status: ${isPaid ? 'LUNAS TUNAI' : 'CATAT PIUTANG'}`);
-    lines.push('\nTerima kasih banyak!');
+    lines.push(`\n${footerNote}`);
     return lines.join('\n');
   }, [
     profile,
+    showAddress,
+    showPhone,
+    footerNote,
     noteCode,
     dateLabel,
     timeLabel,
@@ -152,7 +159,12 @@ export const ReceiptScreen = ({ navigation, route }) => {
               />
             </View>
             <Text style={styles.bizName}>{profile.businessName}</Text>
-            <Text style={styles.bizSub}>{profile.address}</Text>
+            {showAddress ? (
+              <Text style={styles.bizSub}>{profile.address}</Text>
+            ) : null}
+            {showPhone ? (
+              <Text style={styles.bizSub}>WA: {profile.phone}</Text>
+            ) : null}
             <StatusBadge
               label={isPaid ? 'LUNAS TUNAI' : 'CATAT PIUTANG'}
               tone={isPaid ? 'success' : 'danger'}
@@ -241,6 +253,9 @@ export const ReceiptScreen = ({ navigation, route }) => {
               </View>
             </View>
           ) : null}
+
+          <View style={styles.dashedDivider} />
+          <Text style={styles.footerText}>{footerNote}</Text>
         </View>
 
         {/* Tombol Aksi */}
@@ -412,6 +427,13 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: COLORS.borderSubtle,
     gap: 6,
+  },
+  footerText: {
+    fontFamily: FONT.medium,
+    fontSize: 12,
+    lineHeight: 17,
+    color: COLORS.inkSecondary,
+    textAlign: 'center',
   },
   actionsWrap: {
     marginTop: 18,

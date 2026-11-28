@@ -12,9 +12,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EDITORIAL_ASSETS } from '../assets';
 import { AppHeader } from '../components/AppHeader';
 import { AppIcon } from '../components/AppIcon';
+import { DebtAddModal } from '../components/DebtAddModal';
 import { DebtItemCard } from '../components/DebtItemCard';
-import { EmptyStateView } from '../components/UiPrimitives';
-import { getDebts, settleDebtRecord } from '../db/storage';
+import { EmptyStateView, ScalePressable } from '../components/UiPrimitives';
+import {
+  addDebtRecord,
+  getCanteens,
+  getDebts,
+  getProfile,
+  settleDebtRecord,
+} from '../db/storage';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import { formatRupiah } from '../utils/formatters';
 
@@ -29,11 +36,20 @@ const formatWaNumber = (rawPhone) => {
 export const DebtLedgerScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
   const [debts, setDebts] = useState([]);
+  const [canteens, setCanteens] = useState([]);
+  const [profile, setProfile] = useState(null);
+  const [addVisible, setAddVisible] = useState(false);
   const [bannerMsg, setBannerMsg] = useState('');
 
   const loadData = useCallback(async () => {
-    const list = await getDebts();
-    setDebts(Array.isArray(list) ? list : []);
+    const [debtList, canteenList, prof] = await Promise.all([
+      getDebts(),
+      getCanteens(),
+      getProfile(),
+    ]);
+    setDebts(Array.isArray(debtList) ? debtList : []);
+    setCanteens(Array.isArray(canteenList) ? canteenList : []);
+    setProfile(prof);
   }, []);
 
   useFocusEffect(
@@ -52,24 +68,35 @@ export const DebtLedgerScreen = ({ navigation }) => {
     return { totalDebt: sum, canteenCount: unique.size };
   }, [debts]);
 
-  const handleRemindWa = useCallback(async (debt) => {
-    const phone = formatWaNumber(debt.phone);
-    if (!phone) {
-      Alert.alert('Nomor WA kosong', 'Nomor WhatsApp pengurus kantin belum tersedia.');
-      return;
-    }
-    const text = encodeURIComponent(
-      `Halo ${debt.pic}, salam hangat dari Dapur Berkah Bunda. Mohon izin mengingatkan setoran titipan kue di ${debt.canteenName} (${debt.items}) sebesar ${formatRupiah(
-        debt.amount
-      )}. Terima kasih banyak.`
+  const handleAddDebt = useCallback(async (payload) => {
+    const updated = await addDebtRecord(payload);
+    setDebts(Array.isArray(updated) ? updated : []);
+    setBannerMsg(
+      `Piutang ${formatRupiah(payload.amount)} untuk ${payload.canteenName} dicatat.`
     );
-    const url = `https://wa.me/${phone}?text=${text}`;
-    try {
-      await Linking.openURL(url);
-    } catch {
-      Alert.alert('Gagal membuka WhatsApp', 'Pastikan aplikasi WhatsApp terpasang di HP Anda.');
-    }
   }, []);
+
+  const handleRemindWa = useCallback(
+    async (debt) => {
+      const phone = formatWaNumber(debt.phone);
+      if (!phone) {
+        Alert.alert('Nomor WA kosong', 'Nomor WhatsApp pengurus kantin belum tersedia.');
+        return;
+      }
+      const shopName = profile?.businessName || 'Dapur Kami';
+      const text = encodeURIComponent(
+        `Halo ${debt.pic}, salam hangat dari ${shopName}. Mohon izin mengingatkan setoran titipan kue di ${debt.canteenName} (${debt.items}) sebesar ${formatRupiah(
+          debt.amount
+        )}. Terima kasih banyak.`
+      );
+      try {
+        await Linking.openURL(`https://wa.me/${phone}?text=${text}`);
+      } catch {
+        Alert.alert('Gagal membuka WhatsApp', 'Pastikan aplikasi WhatsApp terpasang di HP Anda.');
+      }
+    },
+    [profile]
+  );
 
   const handleSettleDebt = useCallback((debt) => {
     Alert.alert(
@@ -93,12 +120,26 @@ export const DebtLedgerScreen = ({ navigation }) => {
     );
   }, []);
 
+  const addAction = (
+    <ScalePressable
+      scaleTo={0.95}
+      onPress={() => setAddVisible(true)}
+      accessibilityLabel="Catat piutang baru"
+    >
+      <View style={styles.headerActionPill}>
+        <AppIcon name="plus" size={14} color={COLORS.inkInverse} />
+        <Text style={styles.headerActionText}>Piutang</Text>
+      </View>
+    </ScalePressable>
+  );
+
   return (
     <View style={styles.root}>
       <AppHeader
         title="Buku Piutang"
         subtitle="Tagihan setoran kantin tertunda"
         onBack={() => navigation.goBack()}
+        rightAction={addAction}
       />
 
       <ScrollView
@@ -108,7 +149,6 @@ export const DebtLedgerScreen = ({ navigation }) => {
           { paddingBottom: Math.max(insets.bottom, 20) + 28 },
         ]}
       >
-        {/* Banner Konfirmasi Pelunasan */}
         {bannerMsg ? (
           <View style={styles.successBanner}>
             <AppIcon name="check-circle" size={17} color={COLORS.accentEmerald} />
@@ -116,7 +156,6 @@ export const DebtLedgerScreen = ({ navigation }) => {
           </View>
         ) : null}
 
-        {/* 2 Kartu Ringkasan Piutang */}
         <View style={styles.summaryRow}>
           <View style={[styles.summaryTile, { backgroundColor: COLORS.tileRose }]}>
             <Text style={styles.summaryLabel}>Total Piutang</Text>
@@ -142,14 +181,13 @@ export const DebtLedgerScreen = ({ navigation }) => {
           </View>
         </View>
 
-        {/* Daftar Piutang atau State Lunas Bersih */}
         {debts.length === 0 ? (
           <EmptyStateView
             imageSource={EDITORIAL_ASSETS.emptyLedger}
             title="Semua Piutang Lunas"
-            description="Mantap! Seluruh setoran titipan dari mitra kantin sudah diterima dan masuk ke Uang Kas di Laci."
-            actionLabel="Kembali ke Beranda"
-            onAction={() => navigation.navigate('Dashboard')}
+            description="Mantap! Seluruh setoran titipan dari mitra kantin sudah diterima, atau ketuk tombol + Piutang untuk mencatat tagihan manual."
+            actionLabel="Catat Piutang Manual"
+            onAction={() => setAddVisible(true)}
           />
         ) : (
           <View style={styles.listWrap}>
@@ -169,6 +207,13 @@ export const DebtLedgerScreen = ({ navigation }) => {
           </View>
         )}
       </ScrollView>
+
+      <DebtAddModal
+        visible={addVisible}
+        canteens={canteens}
+        onClose={() => setAddVisible(false)}
+        onSaveDebt={handleAddDebt}
+      />
     </View>
   );
 };
@@ -182,6 +227,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.base,
     paddingTop: 10,
     gap: 14,
+  },
+  headerActionPill: {
+    minHeight: 38,
+    paddingHorizontal: 13,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.charcoal,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
+  },
+  headerActionText: {
+    fontFamily: FONT.bold,
+    fontSize: 12,
+    lineHeight: 16,
+    color: COLORS.inkInverse,
   },
   successBanner: {
     backgroundColor: COLORS.tileSage,

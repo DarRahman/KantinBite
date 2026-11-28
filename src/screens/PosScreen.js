@@ -94,14 +94,10 @@ export const PosScreen = ({ navigation }) => {
   }, [products, cart]);
 
   const handleCompletePayment = async (cashReceived, changeAmount) => {
-    await addPosTransaction(totalAmount, totalQty, cartItems);
     const noteCode = '#KB-' + String(Date.now()).slice(-6);
     const snapshotItems = [...cartItems];
     const snapshotTotal = totalAmount;
-    setCart({});
-    await loadProducts();
-
-    navigation.navigate('Receipt', {
+    const receiptPayload = {
       type: 'pos',
       noteCode,
       isPaid: true,
@@ -110,7 +106,11 @@ export const PosScreen = ({ navigation }) => {
       cashReceived,
       changeAmount,
       createdAt: new Date().toISOString(),
-    });
+    };
+    await addPosTransaction(snapshotTotal, totalQty, snapshotItems, receiptPayload);
+    setCart({});
+    await loadProducts();
+    navigation.navigate('Receipt', receiptPayload);
   };
 
   const dockClearance = Math.max(insets.bottom, 12) + 84;

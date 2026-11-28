@@ -47,8 +47,8 @@ Seluruh aset ilustrasi **KantinBite 2.0** dirancang seragam dengan kompas visual
 ---
 
 ## 5. Identitas Aplikasi v2.0 (`assets/` & `app.json`)
-- Simbol merek minimalis komersial **KantinBite 2.0** (siluet tudung saji jajanan + kanopi gerai kantin Charcoal `#121212` dengan aksen daun pandan `#115E48`) di atas kanvas putih murni `#FFFFFF`:
-  - `assets/icon.png` (`1024×1024` PNG32)
-  - `assets/adaptive-icon.png` (`1024×1024` PNG32, aman di dalam *safe zone* ikon adaptif Android)
-  - `assets/splash.png` (`1284×2778` PNG32, transisi mulus tanpa kedipan menuju `WelcomeScreen` `#FFFFFF`)
+- Monogram geometris komersial **KantinBite 2.0 (`KB`)**: bingkai *squircle* Charcoal `#121212` dengan huruf geometris putih tajam **`KB`**, celah gigitan (*bite notch*) bersih di sudut kanan atas, dan aksen kapsul daun pandan `#115E48` tanpa ilusi wajah pada ukuran kecil:
+  - `assets/icon.png` (`1024×1024` PNG32 di atas putih murni `#FFFFFF`)
+  - `assets/adaptive-icon.png` (`1024×1024` PNG32 berlatar **transparan penuh `alpha = 0`** dengan *safe zone* 62% untuk mask adaptif Android)
+  - `assets/splash.png` (`1284×2778` PNG32 minimalis di atas putih murni `#FFFFFF`, transisi mulus tanpa kedipan)
   - `assets/favicon.png` (`64×64` PNG32)

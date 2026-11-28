@@ -51,7 +51,7 @@ Seluruh teks dikunci menggunakan `@expo-google-fonts/plus-jakarta-sans` yang dim
 
 Seluruh animasi wajib memakai `useNativeDriver: true` agar mulus 60fps di Android:
 1. **Frosted Glass Floating Pill Dock (`BottomDockNav`):**
-   - `BottomDockNav` dipasang persisten di tingkat root `App.js` untuk 5 tab utama (`Dashboard`, `Consignment`, `Pos`, `Hpp`, `Settings`) dengan wadah kaca buram transparan tipis (*frosted glass* + kilau lembut + garis tepi putih halus).
+   - `BottomDockNav` dipasang persisten di tingkat root `App.js` untuk 5 tab utama (`Dashboard`, `Consignment`, `Pos`, `Hpp`, `Settings`) dengan wadah kaca buram transparan cerah (*luminous frosted glass* `rgba(255,255,255,0.78)` + kilau spekular SVG atas + tepi putih halus, tanpa `elevation` gelap di balik kaca Android agar tidak tampak abu-abu kusam).
    - Lingkaran putih aktif (`50×50`, `#FFFFFF`) meluncur mulus kiri/kanan memakai `Animated.spring` (`damping: 18`, `stiffness: 220`, `mass: 0.85`).
 2. **Transisi Layar Kontekstual (`App.js`):**
    - **Antar 5 Tab Utama:** `slide_from_right` saat menuju tab di sebelah kanan, `slide_from_left` saat kembali ke tab di sebelah kiri.

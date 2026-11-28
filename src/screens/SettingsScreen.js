@@ -1,162 +1,162 @@
 import React, { useCallback, useState } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  Alert,
-  Share,
-  StyleSheet,
-} from 'react-native';
+import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import * as Clipboard from 'expo-clipboard';
-import * as FileSystem from 'expo-file-system';
-import * as Sharing from 'expo-sharing';
 import { AppIcon } from '../components/AppIcon';
-import { BackupRestoreModal } from '../components/BackupRestoreModal';
+import { ConsignmentDefaultsModal } from '../components/ConsignmentDefaultsModal';
+import { LocalDataModal } from '../components/LocalDataModal';
 import { PinChangeModal } from '../components/PinChangeModal';
 import { ProfileEditModal } from '../components/ProfileEditModal';
+import { ReceiptSettingsModal } from '../components/ReceiptSettingsModal';
+import { AboutAppModal, QuickGuideModal } from '../components/SettingsInfoModals';
 import {
   SettingsMenuRow,
   SettingsProfileCard,
+  SettingsSwitchRow,
 } from '../components/SettingsProfileCard';
+import { ShopManagerModal } from '../components/ShopManagerModal';
 import {
+  clearActiveShopSession,
+  deleteShop,
   exportBackupJSON,
+  getActiveShopId,
   getProfile,
+  getShops,
   resetAllData,
   restoreBackupJSON,
   saveProfile,
+  switchActiveShop,
 } from '../db/storage';
 import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
+import { formatRupiah } from '../utils/formatters';
 
+/**
+ * SettingsScreen — Pengaturan Toko Komersial 4 Grup:
+ * 1. Kelola Toko & Akun (Multi-Toko)
+ * 2. Preferensi Kasir & Nota
+ * 3. Keamanan Aplikasi (PIN Fleksibel)
+ * 4. Data & Bantuan
+ */
 export const SettingsScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
-  const [profile, setProfile] = useState({
-    businessName: 'Dapur Berkah Bunda',
-    ownerName: 'Bunda Sumiati',
-    pin: '123456',
-    phone: '081234567890',
-    address: 'Jl. Kartini No. 18, Kejaksan',
-  });
-  const [profileModalVisible, setProfileModalVisible] = useState(false);
-  const [pinModalVisible, setPinModalVisible] = useState(false);
-  const [restoreModalVisible, setRestoreModalVisible] = useState(false);
+  const [profile, setProfile] = useState(null);
+  const [shops, setShops] = useState([]);
+  const [activeShopId, setActiveShopId] = useState('');
   const [bannerMsg, setBannerMsg] = useState('');
 
-  const loadProfile = useCallback(async () => {
-    const p = await getProfile();
-    if (p) setProfile(p);
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [shopManagerOpen, setShopManagerOpen] = useState(false);
+  const [receiptModalOpen, setReceiptModalOpen] = useState(false);
+  const [consignmentModalOpen, setConsignmentModalOpen] = useState(false);
+  const [pinModalMode, setPinModalMode] = useState('');
+  const [localDataOpen, setLocalDataOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
+
+  const loadData = useCallback(async () => {
+    const [p, shopList, currentId] = await Promise.all([
+      getProfile(),
+      getShops(),
+      getActiveShopId(),
+    ]);
+    setProfile(p);
+    setShops(shopList || []);
+    setActiveShopId(currentId || p?.id || '');
   }, []);
 
   useFocusEffect(
     useCallback(() => {
-      loadProfile();
-    }, [loadProfile])
+      loadData();
+    }, [loadData])
   );
 
-  const handleSaveProfile = useCallback(async (payload) => {
-    const updated = await saveProfile(payload);
+  const updateProfilePrefs = async (updates, toastMessage) => {
+    const updated = await saveProfile(updates);
     setProfile(updated);
-    setBannerMsg('Profil dapur berhasil diperbarui.');
-  }, []);
+    const shopList = await getShops();
+    setShops(shopList || []);
+    if (toastMessage) setBannerMsg(toastMessage);
+  };
 
-  const handleSavePin = useCallback(async (newPin) => {
-    const updated = await saveProfile({ pin: newPin });
-    setProfile(updated);
-    setBannerMsg('PIN keamanan 6 angka berhasil diperbarui.');
-  }, []);
-
-  const handleLockApp = useCallback(() => {
-    navigation.reset({
-      index: 0,
-      routes: [{ name: 'Auth' }],
-    });
-  }, [navigation]);
-
-  const handleCopyBackup = useCallback(async () => {
-    try {
-      const raw = await exportBackupJSON();
-      await Clipboard.setStringAsync(raw);
-      setBannerMsg('Salinan data usaha berhasil disalin ke papan klip.');
-    } catch {
-      Alert.alert('Gagal menyalin', 'Coba ulangi penyimpanan salinan data.');
+  const handleTogglePin = (nextValue) => {
+    if (nextValue) {
+      setPinModalMode('setup');
+    } else if (profile?.pin) {
+      setPinModalMode('disable');
+    } else {
+      updateProfilePrefs({ pinEnabled: false, pin: '' }, 'Kunci PIN dinonaktifkan.');
     }
-  }, []);
+  };
 
-  const handleShareBackup = useCallback(async () => {
-    try {
-      const raw = await exportBackupJSON();
-      const canShareFile = await Sharing.isAvailableAsync();
-      let fileUri = null;
-
-      if (canShareFile) {
-        if (FileSystem.Paths && FileSystem.File) {
-          const target = new FileSystem.File(
-            FileSystem.Paths.cache,
-            'salinan-usaha-kantinbite.txt'
-          );
-          target.write(raw);
-          fileUri = target.uri;
-        } else if (FileSystem.cacheDirectory && FileSystem.writeAsStringAsync) {
-          fileUri = FileSystem.cacheDirectory + 'salinan-usaha-kantinbite.txt';
-          await FileSystem.writeAsStringAsync(fileUri, raw);
-        }
-      }
-
-      if (fileUri && canShareFile) {
-        await Sharing.shareAsync(fileUri, {
-          mimeType: 'text/plain',
-          dialogTitle: 'Simpan Salinan Data Usaha',
-        });
-        setBannerMsg('Berkas salinan data siap dibagikan atau disimpan.');
-      } else {
-        await Share.share({
-          title: 'Salinan Data Usaha KantinBite',
-          message: raw,
-        });
-        setBannerMsg('Salinan data usaha berhasil dibagikan.');
-      }
-    } catch {
-      Alert.alert(
-        'Gagal membagikan',
-        'Gunakan menu Salin Salinan Data untuk menyalin cadangan ke papan klip.'
-      );
-    }
-  }, []);
-
-  const handleRestoreBackup = useCallback(
-    async (rawText) => {
-      const ok = await restoreBackupJSON(rawText);
-      if (ok) {
-        await loadProfile();
-        setBannerMsg('Seluruh catatan usaha berhasil dipulihkan.');
-      }
-      return ok;
-    },
-    [loadProfile]
-  );
-
-  const handleResetData = useCallback(() => {
-    Alert.alert(
-      'Reset Data Awal?',
-      'Seluruh catatan transaksi, resep baru, stok, dan piutang akan dikembalikan ke data contoh bawaan. Lanjutkan?',
-      [
-        { text: 'Batal', style: 'cancel' },
-        {
-          text: 'Reset Sekarang',
-          style: 'destructive',
-          onPress: async () => {
-            const ok = await resetAllData();
-            if (ok) {
-              await loadProfile();
-              setBannerMsg('Data usaha dikembalikan ke pengaturan awal.');
-            }
-          },
-        },
-      ]
+  const handleSavePin = async (newPin) => {
+    await updateProfilePrefs(
+      { pin: newPin, pinEnabled: true },
+      pinModalMode === 'setup'
+        ? 'Kunci PIN 6 angka berhasil diaktifkan.'
+        : 'PIN keamanan berhasil diperbarui.'
     );
-  }, [loadProfile]);
+  };
+
+  const handleDisablePin = async () => {
+    await updateProfilePrefs(
+      { pinEnabled: false, pin: '' },
+      'Kunci PIN toko dimatikan.'
+    );
+  };
+
+  const handleSwitchShop = async (shop) => {
+    setShopManagerOpen(false);
+    const { profile: nextProfile } = await switchActiveShop(shop.id);
+    if (nextProfile?.pinEnabled && nextProfile?.pin) {
+      navigation.reset({ index: 0, routes: [{ name: 'Auth' }] });
+    } else {
+      navigation.reset({ index: 0, routes: [{ name: 'Dashboard' }] });
+    }
+  };
+
+  const handleDeleteShop = async (shop) => {
+    const wasActive = shop.id === activeShopId;
+    const remaining = await deleteShop(shop.id);
+    setShops(remaining || []);
+    if (wasActive) {
+      setShopManagerOpen(false);
+      navigation.reset({ index: 0, routes: [{ name: 'Welcome' }] });
+    } else {
+      setBannerMsg(`Toko "${shop.businessName}" dihapus dari HP ini.`);
+    }
+  };
+
+  const handleLockOrExit = async () => {
+    if (profile?.pinEnabled && profile?.pin) {
+      navigation.reset({ index: 0, routes: [{ name: 'Auth' }] });
+    } else {
+      await clearActiveShopSession();
+      navigation.reset({ index: 0, routes: [{ name: 'Welcome' }] });
+    }
+  };
+
+  const handleRestoreData = async (rawText) => {
+    await restoreBackupJSON(rawText);
+    await loadData();
+    setBannerMsg('Data usaha berhasil dipulihkan dari berkas cadangan.');
+  };
+
+  const handleResetShopData = async () => {
+    await resetAllData();
+    await loadData();
+    setBannerMsg(
+      profile?.isDemoMode
+        ? 'Data contoh Mode Demo berhasil dimuat ulang.'
+        : 'Catatan toko berhasil dikosongkan ke Rp 0.'
+    );
+  };
+
+  const isPinActive = Boolean(profile?.pinEnabled && profile?.pin);
+  const shopCountBadge = `${Math.max(1, shops.length)} toko`;
+  const defaultCutText = `${formatRupiah(
+    profile?.defaultCanteenCut ?? 300
+  )}/pcs • ${profile?.defaultDropSchedule || '06:30 Pagi'}`;
 
   return (
     <View style={styles.root}>
@@ -165,103 +165,209 @@ export const SettingsScreen = ({ navigation }) => {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
-          styles.content,
+          styles.scrollContent,
           {
             paddingTop: Math.max(insets.top, 14) + 8,
             paddingBottom: Math.max(insets.bottom, 16) + 124,
           },
         ]}
       >
-        <View style={styles.headerRow}>
-          <Text style={styles.screenTitle}>Akun Toko</Text>
-          <Text style={styles.screenSub}>Profil dapur, keamanan & salinan data</Text>
+        {/* Header */}
+        <View style={styles.headerBlock}>
+          <Text style={styles.title}>Pengaturan</Text>
+          <Text style={styles.subtitle}>
+            Kelola toko, preferensi nota, keamanan PIN & data lokal
+          </Text>
         </View>
 
         {bannerMsg ? (
-          <View style={styles.successBanner}>
-            <AppIcon name="check-circle" size={17} color={COLORS.accentEmerald} />
-            <Text style={styles.successText}>{bannerMsg}</Text>
+          <View style={styles.banner}>
+            <AppIcon name="check-circle" size={16} color={COLORS.accentEmerald} />
+            <Text style={styles.bannerText}>{bannerMsg}</Text>
           </View>
         ) : null}
 
+        {/* Kartu Profil Toko */}
         <SettingsProfileCard
           profile={profile}
-          onEdit={() => setProfileModalVisible(true)}
+          onEditProfile={() => setProfileModalOpen(true)}
         />
 
+        {/* Grup 1 — Kelola Toko & Akun */}
+        <Text style={styles.groupTitle}>Kelola Toko & Akun</Text>
         <View style={styles.groupCard}>
-          <Text style={styles.groupTitle}>Keamanan & Laporan</Text>
           <SettingsMenuRow
-            icon="bar-chart"
-            title="Laporan Laba & Kalender"
-            subtitle="Lihat arus kas, grafik & kalender harian"
-            onPress={() => navigation.navigate('FinanceReport')}
+            icon="store"
+            title="Ganti & Kelola Toko"
+            subtitle="Pindah buku kas, tambah toko baru, atau hapus toko"
+            rightBadgeText={shopCountBadge}
+            onPress={() => setShopManagerOpen(true)}
+            showDivider={Boolean(profile?.isDemoMode)}
           />
-          <SettingsMenuRow
-            icon="lock"
-            title="Ubah PIN Keamanan"
-            subtitle="Ganti kode kunci 6 angka toko"
-            onPress={() => setPinModalVisible(true)}
-          />
-          <SettingsMenuRow
-            icon="lock"
-            title="Kunci Layar Sekarang"
-            subtitle="Tutup sesi & kembali ke layar PIN"
-            onPress={handleLockApp}
-            isLast
-          />
+          {profile?.isDemoMode ? (
+            <SettingsMenuRow
+              icon="plus"
+              title="Mulai Toko Pribadi Sendiri"
+              subtitle="Buat buku kas bersih Rp 0 untuk usaha Anda"
+              onPress={() => navigation.navigate('ShopSetup')}
+              showDivider={false}
+            />
+          ) : null}
         </View>
 
+        {/* Grup 2 — Preferensi Kasir & Nota */}
+        <Text style={styles.groupTitle}>Preferensi Kasir & Nota</Text>
         <View style={styles.groupCard}>
-          <Text style={styles.groupTitle}>Salinan Data Usaha</Text>
-          <SettingsMenuRow
-            icon="copy"
-            title="Salin Salinan Data"
-            subtitle="Simpan cadangan ke papan klip HP"
-            onPress={handleCopyBackup}
-          />
-          <SettingsMenuRow
-            icon="share"
-            title="Bagikan Berkas Cadangan"
-            subtitle="Kirim salinan data ke WhatsApp atau berkas"
-            onPress={handleShareBackup}
-          />
           <SettingsMenuRow
             icon="file-text"
-            title="Pulihkan Salinan Data"
-            subtitle="Kembalikan catatan dari teks cadangan"
-            onPress={() => setRestoreModalVisible(true)}
+            title="Pengaturan Nota & Struk WA"
+            subtitle="Ucapan penutup, alamat, nomor WA & pratinjau nota"
+            onPress={() => setReceiptModalOpen(true)}
           />
           <SettingsMenuRow
-            icon="trash"
-            title="Reset Data Awal"
-            subtitle="Hapus catatan & muat ulang data awal"
-            onPress={handleResetData}
-            danger
-            isLast
+            icon="cashier"
+            title="Aturan Bawaan Titip Kantin"
+            subtitle={defaultCutText}
+            onPress={() => setConsignmentModalOpen(true)}
+          />
+          <SettingsSwitchRow
+            icon="eye-off"
+            title="Sembunyikan Saldo Otomatis"
+            subtitle="Samarkan nominal laci saat Beranda dibuka"
+            value={Boolean(profile?.hideBalanceOnLaunch)}
+            onValueChange={(val) =>
+              updateProfilePrefs(
+                { hideBalanceOnLaunch: val },
+                val
+                  ? 'Saldo laci akan otomatis disamarkan di Beranda.'
+                  : 'Saldo laci tampil normal di Beranda.'
+              )
+            }
+            showDivider={false}
           />
         </View>
+
+        {/* Grup 3 — Keamanan Aplikasi */}
+        <Text style={styles.groupTitle}>Keamanan Aplikasi</Text>
+        <View style={styles.groupCard}>
+          <SettingsSwitchRow
+            icon="lock"
+            title="Kunci PIN 6 Angka"
+            subtitle={
+              isPinActive
+                ? 'Buku kas terkunci saat membuka toko ini'
+                : 'Masuk langsung tanpa layar PIN'
+            }
+            value={isPinActive}
+            onValueChange={handleTogglePin}
+          />
+          {isPinActive ? (
+            <SettingsMenuRow
+              icon="settings"
+              title="Ubah PIN Keamanan"
+              subtitle="Ganti 6 angka kunci buku kas toko ini"
+              onPress={() => setPinModalMode('change')}
+            />
+          ) : null}
+          <SettingsMenuRow
+            icon={isPinActive ? 'lock' : 'arrow-left'}
+            title={isPinActive ? 'Kunci Layar Sekarang' : 'Keluar ke Layar Awal'}
+            subtitle={
+              isPinActive
+                ? 'Kembali ke layar PIN saat kasir ditinggal'
+                : 'Kembali ke halaman awal untuk pilih atau buat toko'
+            }
+            onPress={handleLockOrExit}
+            showDivider={false}
+          />
+        </View>
+
+        {/* Grup 4 — Data & Bantuan */}
+        <Text style={styles.groupTitle}>Data & Bantuan</Text>
+        <View style={styles.groupCard}>
+          <SettingsMenuRow
+            icon="share"
+            title="Cadangan & Data Lokal"
+            subtitle="Simpan berkas cadangan, pulihkan data, atau bersihkan"
+            onPress={() => setLocalDataOpen(true)}
+          />
+          <SettingsMenuRow
+            icon="calendar"
+            title="Panduan Singkat Penggunaan"
+            subtitle="Alur praktis dari belanja subuh hingga cek laci sore"
+            onPress={() => setGuideOpen(true)}
+          />
+          <SettingsMenuRow
+            icon="alert-circle"
+            title="Tentang KantinBite"
+            subtitle="Versi 2.0.0 • Penyimpanan mandiri di HP"
+            onPress={() => setAboutOpen(true)}
+            showDivider={false}
+          />
+        </View>
+
+        <Text style={styles.versionFoot}>KantinBite v2.0.0</Text>
       </ScrollView>
 
+      {/* Modals */}
       <ProfileEditModal
-        visible={profileModalVisible}
+        visible={profileModalOpen}
         profile={profile}
-        onClose={() => setProfileModalVisible(false)}
-        onSave={handleSaveProfile}
+        onClose={() => setProfileModalOpen(false)}
+        onSave={(updates) =>
+          updateProfilePrefs(updates, 'Profil toko berhasil diperbarui.')
+        }
+      />
+
+      <ShopManagerModal
+        visible={shopManagerOpen}
+        shops={shops}
+        activeShopId={activeShopId}
+        onClose={() => setShopManagerOpen(false)}
+        onSwitchShop={handleSwitchShop}
+        onCreateShop={() => navigation.navigate('ShopSetup')}
+        onDeleteShop={handleDeleteShop}
+      />
+
+      <ReceiptSettingsModal
+        visible={receiptModalOpen}
+        profile={profile}
+        onClose={() => setReceiptModalOpen(false)}
+        onSave={(updates) =>
+          updateProfilePrefs(updates, 'Pengaturan Nota & Struk WA tersimpan.')
+        }
+      />
+
+      <ConsignmentDefaultsModal
+        visible={consignmentModalOpen}
+        profile={profile}
+        onClose={() => setConsignmentModalOpen(false)}
+        onSave={(updates) =>
+          updateProfilePrefs(updates, 'Aturan bawaan titip kantin diperbarui.')
+        }
       />
 
       <PinChangeModal
-        visible={pinModalVisible}
-        currentPin={profile.pin}
-        onClose={() => setPinModalVisible(false)}
+        visible={Boolean(pinModalMode)}
+        mode={pinModalMode || 'change'}
+        currentPin={profile?.pin || ''}
+        onClose={() => setPinModalMode('')}
         onSavePin={handleSavePin}
+        onDisablePin={handleDisablePin}
       />
 
-      <BackupRestoreModal
-        visible={restoreModalVisible}
-        onClose={() => setRestoreModalVisible(false)}
-        onRestore={handleRestoreBackup}
+      <LocalDataModal
+        visible={localDataOpen}
+        isDemoMode={Boolean(profile?.isDemoMode)}
+        businessName={profile?.businessName || 'Toko'}
+        onClose={() => setLocalDataOpen(false)}
+        onExportText={exportBackupJSON}
+        onRestoreText={handleRestoreData}
+        onResetShopData={handleResetShopData}
       />
+
+      <QuickGuideModal visible={guideOpen} onClose={() => setGuideOpen(false)} />
+      <AboutAppModal visible={aboutOpen} onClose={() => setAboutOpen(false)} />
     </View>
   );
 };
@@ -271,56 +377,64 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.bgCanvas,
   },
-  content: {
+  scrollContent: {
     paddingHorizontal: SPACING.base,
-    gap: 14,
   },
-  headerRow: {
-    marginBottom: 2,
+  headerBlock: {
+    marginBottom: 14,
   },
-  screenTitle: {
+  title: {
     fontFamily: FONT.extraBold,
     fontSize: 22,
     lineHeight: 28,
     letterSpacing: -0.5,
     color: COLORS.inkPrimary,
   },
-  screenSub: {
+  subtitle: {
     fontFamily: FONT.regular,
     fontSize: 13,
     lineHeight: 18,
     color: COLORS.inkSecondary,
     marginTop: 2,
   },
-  successBanner: {
+  banner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
     backgroundColor: COLORS.tileSage,
     borderRadius: RADIUS.lg,
     paddingHorizontal: 14,
     paddingVertical: 11,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 9,
+    marginBottom: 14,
   },
-  successText: {
+  bannerText: {
     flex: 1,
     fontFamily: FONT.semiBold,
+    fontSize: 12,
+    lineHeight: 17,
+    color: COLORS.accentEmerald,
+  },
+  groupTitle: {
+    fontFamily: FONT.bold,
     fontSize: 13,
     lineHeight: 18,
-    color: COLORS.accentEmerald,
+    color: COLORS.inkSecondary,
+    marginTop: 18,
+    marginBottom: 8,
+    marginLeft: 4,
   },
   groupCard: {
     backgroundColor: COLORS.bgPure,
     borderRadius: RADIUS.xl,
-    paddingHorizontal: 16,
-    paddingTop: 15,
-    paddingBottom: 6,
     ...SHADOWS.card,
   },
-  groupTitle: {
-    fontFamily: FONT.bold,
-    fontSize: 14,
-    lineHeight: 19,
-    color: COLORS.inkPrimary,
-    marginBottom: 4,
+  versionFoot: {
+    fontFamily: FONT.medium,
+    fontSize: 12,
+    lineHeight: 17,
+    color: COLORS.inkMuted,
+    textAlign: 'center',
+    marginTop: 20,
+    fontVariant: ['tabular-nums'],
   },
 });

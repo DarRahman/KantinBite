@@ -4,14 +4,23 @@ import { COLORS, FONT, RADIUS, SHADOWS } from '../theme/tokens';
 import { ScalePressable } from './UiPrimitives';
 
 /**
- * PartnerPodiumCard — Podium 3 Kantin Terlaris bergaya minimalis bersih.
- * Peringkat 1 menonjol di tengah dalam Charcoal (#121212), peringkat 2 & 3 di kiri/kanan.
+ * PartnerPodiumCard — Podium 3 Kantin Terlaris berbasis data titipan nyata.
+ * Hanya merangking mitra yang sudah punya catatan titipan; nol angka palsu.
  */
-export const PartnerPodiumCard = ({ canteens = [], onSelectPartner }) => {
-  if (!canteens.length) return null;
+export const PartnerPodiumCard = ({ rankedPartners = [], onSelectPartner }) => {
+  const qualified = (rankedPartners || []).filter(
+    (p) => p && p.hasHistory && p.realDropped > 0
+  );
 
-  const sorted = [...canteens]
-    .sort((a, b) => (Number(b.absorption) || 0) - (Number(a.absorption) || 0))
+  if (qualified.length === 0) return null;
+
+  const sorted = [...qualified]
+    .sort((a, b) => {
+      if (b.realAbsorption !== a.realAbsorption) {
+        return b.realAbsorption - a.realAbsorption;
+      }
+      return b.realSold - a.realSold;
+    })
     .slice(0, 3);
 
   const ordered =
@@ -26,7 +35,7 @@ export const PartnerPodiumCard = ({ canteens = [], onSelectPartner }) => {
   return (
     <View style={styles.card}>
       <Text style={styles.title}>Podium Kantin Terlaris</Text>
-      <Text style={styles.subtitle}>Urutan serapan kue tertinggi</Text>
+      <Text style={styles.subtitle}>Urutan serapan kue dari catatan titipan nyata</Text>
 
       <View style={styles.podiumRow}>
         {ordered.map(({ rank, item }) => {
@@ -68,7 +77,7 @@ export const PartnerPodiumCard = ({ canteens = [], onSelectPartner }) => {
                   ]}
                   numberOfLines={1}
                 >
-                  {Number(item.absorption) || 85}%
+                  {item.realAbsorption}%
                 </Text>
 
                 <Text
@@ -88,7 +97,7 @@ export const PartnerPodiumCard = ({ canteens = [], onSelectPartner }) => {
                   ]}
                   numberOfLines={1}
                 >
-                  {item.avgSold || '25 pcs/hr'}
+                  {item.realSold}/{item.realDropped} pcs
                 </Text>
               </View>
             </ScalePressable>

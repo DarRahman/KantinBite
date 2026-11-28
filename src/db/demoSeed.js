@@ -16,6 +16,13 @@ export const createDemoProfile = () => ({
   isDemoMode: true,
   phone: '081234567890',
   address: 'Jl. Kartini No. 18, Kejaksan',
+  logoUri: null,
+  hideBalanceOnLaunch: false,
+  receiptFooter: 'Terima kasih sudah jajan di dapur kami!',
+  receiptShowAddress: true,
+  receiptShowPhone: true,
+  defaultCanteenCut: 300,
+  defaultDropSchedule: '06:30 Pagi',
   createdAt: daysAgoISO(14, 6, 0),
 });
 

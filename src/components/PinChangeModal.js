@@ -1,193 +1,224 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  Modal,
   View,
   Text,
-  Modal,
   TextInput,
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
   Animated,
-  Pressable,
   StyleSheet,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import { AppIcon } from './AppIcon';
-import { PrimaryButton } from './UiPrimitives';
+import { ScalePressable } from './UiPrimitives';
 
 /**
- * PinChangeModal — Modal slide-up 60fps untuk mengganti PIN keamanan 6 digit toko.
+ * PinChangeModal — Mendukung 3 mode keamanan PIN 6 angka:
+ * - 'setup': buat PIN baru saat mengaktifkan kunci PIN pertama kali
+ * - 'change': ganti PIN lama dengan PIN baru
+ * - 'disable': verifikasi PIN lama sebelum menonaktifkan kunci PIN
  */
-export const PinChangeModal = ({ visible, currentPin = '123456', onClose, onSavePin }) => {
+export const PinChangeModal = ({
+  visible,
+  mode = 'change',
+  currentPin = '',
+  onClose,
+  onSavePin,
+  onDisablePin,
+}) => {
   const insets = useSafeAreaInsets();
   const [oldPin, setOldPin] = useState('');
   const [newPin, setNewPin] = useState('');
   const [confirmPin, setConfirmPin] = useState('');
-  const [errorText, setErrorText] = useState('');
+  const [error, setError] = useState('');
 
-  const backdropOpacity = useRef(new Animated.Value(0)).current;
-  const sheetTranslateY = useRef(new Animated.Value(460)).current;
+  const slideY = useRef(new Animated.Value(300)).current;
+  const fade = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     if (visible) {
       setOldPin('');
       setNewPin('');
       setConfirmPin('');
-      setErrorText('');
-      backdropOpacity.setValue(0);
-      sheetTranslateY.setValue(460);
+      setError('');
+      slideY.setValue(300);
+      fade.setValue(0);
       Animated.parallel([
-        Animated.timing(backdropOpacity, {
-          toValue: 1,
-          duration: 200,
-          useNativeDriver: true,
-        }),
-        Animated.spring(sheetTranslateY, {
+        Animated.timing(fade, { toValue: 1, duration: 190, useNativeDriver: true }),
+        Animated.spring(slideY, {
           toValue: 0,
+          tension: 92,
+          friction: 13,
           useNativeDriver: true,
-          damping: 22,
-          stiffness: 230,
-          mass: 0.9,
         }),
       ]).start();
     }
-  }, [visible, backdropOpacity, sheetTranslateY]);
+  }, [visible, mode, fade, slideY]);
 
-  const handleClose = (afterClose) => {
-    Animated.parallel([
-      Animated.timing(backdropOpacity, {
-        toValue: 0,
-        duration: 150,
-        useNativeDriver: true,
-      }),
-      Animated.timing(sheetTranslateY, {
-        toValue: 460,
-        duration: 170,
-        useNativeDriver: true,
-      }),
-    ]).start(() => {
-      onClose && onClose();
-      if (afterClose) afterClose();
-    });
-  };
+  const cleanDigits = (v) => String(v || '').replace(/[^0-9]/g, '').slice(0, 6);
 
   const handleSubmit = () => {
-    if (oldPin !== String(currentPin || '123456')) {
-      setErrorText('PIN lama belum cocok. Periksa kembali angka PIN Anda.');
+    if (mode === 'disable') {
+      if (oldPin !== String(currentPin || '')) {
+        setError('PIN saat ini belum cocok.');
+        return;
+      }
+      if (onDisablePin) onDisablePin();
+      onClose();
+      return;
+    }
+
+    if (mode === 'change' && currentPin && oldPin !== String(currentPin)) {
+      setError('PIN saat ini belum cocok.');
       return;
     }
     if (newPin.length !== 6) {
-      setErrorText('PIN baru wajib terdiri dari tepat 6 angka.');
+      setError('PIN baru harus tepat 6 angka.');
       return;
     }
     if (newPin !== confirmPin) {
-      setErrorText('Konfirmasi PIN baru belum sama.');
+      setError('Konfirmasi PIN baru tidak sama.');
       return;
     }
-    setErrorText('');
-    handleClose(() => onSavePin && onSavePin(newPin));
+    if (onSavePin) onSavePin(newPin);
+    onClose();
   };
 
+  const titleText =
+    mode === 'setup'
+      ? 'Aktifkan Kunci PIN'
+      : mode === 'disable'
+      ? 'Matikan Kunci PIN'
+      : 'Ubah PIN Keamanan';
+
+  const subtitleText =
+    mode === 'setup'
+      ? 'Buat 6 angka PIN untuk mengunci buku kas toko ini'
+      : mode === 'disable'
+      ? 'Masukkan PIN saat ini untuk membuka kunci tanpa PIN'
+      : 'Gunakan 6 angka yang mudah diingat';
+
+  const ctaText =
+    mode === 'setup'
+      ? 'Aktifkan Kunci PIN'
+      : mode === 'disable'
+      ? 'Matikan Kunci PIN'
+      : 'Simpan PIN Baru';
+
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="none"
-      statusBarTranslucent
-      onRequestClose={() => handleClose()}
-    >
+    <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.root}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={styles.overlayWrap}
       >
-        <Animated.View style={[styles.backdrop, { opacity: backdropOpacity }]}>
-          <Pressable style={StyleSheet.absoluteFill} onPress={() => handleClose()} />
+        <Animated.View style={[styles.backdrop, { opacity: fade }]}>
+          <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={onClose} />
         </Animated.View>
 
         <Animated.View
           style={[
             styles.sheet,
             {
-              paddingBottom: Math.max(insets.bottom, 20) + 12,
-              transform: [{ translateY: sheetTranslateY }],
+              paddingBottom: Math.max(insets.bottom, 16) + 12,
+              transform: [{ translateY: slideY }],
             },
           ]}
         >
           <View style={styles.handle} />
-
-          <View style={styles.header}>
-            <View>
-              <Text style={styles.title}>Ubah PIN Keamanan</Text>
-              <Text style={styles.subtitle}>Gunakan 6 angka yang mudah diingat</Text>
+          <View style={styles.headerRow}>
+            <View style={styles.headerLeft}>
+              <Text style={styles.title}>{titleText}</Text>
+              <Text style={styles.subtitle}>{subtitleText}</Text>
             </View>
             <TouchableOpacity
-              onPress={() => handleClose()}
+              onPress={onClose}
               style={styles.closeBtn}
-              accessibilityLabel="Tutup"
+              accessibilityLabel="Tutup pengaturan PIN"
             >
               <AppIcon name="x" size={18} color={COLORS.inkPrimary} />
             </TouchableOpacity>
           </View>
 
-          {errorText ? (
-            <View style={styles.errorBox}>
-              <AppIcon name="alert-circle" size={16} color={COLORS.accentDanger} />
-              <Text style={styles.errorText}>{errorText}</Text>
-            </View>
+          {mode !== 'setup' ? (
+            <>
+              <Text style={styles.label}>PIN Saat Ini</Text>
+              <TextInput
+                value={oldPin}
+                onChangeText={(t) => {
+                  setOldPin(cleanDigits(t));
+                  setError('');
+                }}
+                placeholder="6 angka PIN sekarang"
+                placeholderTextColor={COLORS.inkMuted}
+                keyboardType="number-pad"
+                secureTextEntry
+                maxLength={6}
+                style={styles.input}
+              />
+            </>
           ) : null}
 
-          <Text style={styles.label}>PIN Lama (6 Angka)</Text>
-          <TextInput
-            value={oldPin}
-            onChangeText={(t) => {
-              setErrorText('');
-              setOldPin(t.replace(/[^0-9]/g, '').slice(0, 6));
-            }}
-            keyboardType="number-pad"
-            secureTextEntry
-            maxLength={6}
-            placeholder="Masukkan PIN saat ini"
-            placeholderTextColor={COLORS.inkMuted}
-            style={styles.input}
-          />
+          {mode !== 'disable' ? (
+            <>
+              <Text style={styles.label}>PIN Baru (6 Angka)</Text>
+              <TextInput
+                value={newPin}
+                onChangeText={(t) => {
+                  setNewPin(cleanDigits(t));
+                  setError('');
+                }}
+                placeholder="Masukkan 6 angka baru"
+                placeholderTextColor={COLORS.inkMuted}
+                keyboardType="number-pad"
+                secureTextEntry
+                maxLength={6}
+                style={styles.input}
+              />
 
-          <Text style={styles.label}>PIN Baru (6 Angka)</Text>
-          <TextInput
-            value={newPin}
-            onChangeText={(t) => {
-              setErrorText('');
-              setNewPin(t.replace(/[^0-9]/g, '').slice(0, 6));
-            }}
-            keyboardType="number-pad"
-            secureTextEntry
-            maxLength={6}
-            placeholder="Masukkan 6 angka baru"
-            placeholderTextColor={COLORS.inkMuted}
-            style={styles.input}
-          />
+              <Text style={styles.label}>Ulangi PIN Baru</Text>
+              <TextInput
+                value={confirmPin}
+                onChangeText={(t) => {
+                  setConfirmPin(cleanDigits(t));
+                  setError('');
+                }}
+                placeholder="Ketik ulang 6 angka baru"
+                placeholderTextColor={COLORS.inkMuted}
+                keyboardType="number-pad"
+                secureTextEntry
+                maxLength={6}
+                style={styles.input}
+              />
+            </>
+          ) : null}
 
-          <Text style={styles.label}>Ulangi PIN Baru</Text>
-          <TextInput
-            value={confirmPin}
-            onChangeText={(t) => {
-              setErrorText('');
-              setConfirmPin(t.replace(/[^0-9]/g, '').slice(0, 6));
-            }}
-            keyboardType="number-pad"
-            secureTextEntry
-            maxLength={6}
-            placeholder="Ketik ulang PIN baru"
-            placeholderTextColor={COLORS.inkMuted}
-            style={styles.input}
-          />
+          {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
-          <PrimaryButton
-            label="Simpan PIN Baru"
-            icon="lock"
-            onPress={handleSubmit}
-            style={styles.submitBtn}
-          />
+          <ScalePressable scaleTo={0.97} onPress={handleSubmit}>
+            <View
+              style={[
+                styles.saveBtn,
+                mode === 'disable' && styles.disableBtn,
+              ]}
+            >
+              <AppIcon
+                name="lock"
+                size={17}
+                color={mode === 'disable' ? COLORS.accentDanger : COLORS.inkInverse}
+              />
+              <Text
+                style={[
+                  styles.saveBtnText,
+                  mode === 'disable' && styles.disableBtnText,
+                ]}
+              >
+                {ctaText}
+              </Text>
+            </View>
+          </ScalePressable>
         </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
@@ -195,13 +226,13 @@ export const PinChangeModal = ({ visible, currentPin = '123456', onClose, onSave
 };
 
 const styles = StyleSheet.create({
-  root: {
+  overlayWrap: {
     flex: 1,
     justifyContent: 'flex-end',
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(18, 18, 18, 0.44)',
+    backgroundColor: COLORS.overlay,
   },
   sheet: {
     backgroundColor: COLORS.bgPure,
@@ -211,21 +242,25 @@ const styles = StyleSheet.create({
     paddingTop: 10,
   },
   handle: {
-    width: 42,
+    width: 40,
     height: 4,
-    borderRadius: 2,
+    borderRadius: RADIUS.pill,
     backgroundColor: COLORS.borderStrong,
     alignSelf: 'center',
     marginBottom: 14,
   },
-  header: {
+  headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: 8,
+    gap: 10,
+  },
+  headerLeft: {
+    flex: 1,
   },
   title: {
-    fontFamily: FONT.bold,
+    fontFamily: FONT.extraBold,
     fontSize: 18,
     lineHeight: 24,
     color: COLORS.inkPrimary,
@@ -233,56 +268,67 @@ const styles = StyleSheet.create({
   subtitle: {
     fontFamily: FONT.regular,
     fontSize: 12,
-    lineHeight: 16,
+    lineHeight: 17,
     color: COLORS.inkSecondary,
     marginTop: 2,
   },
   closeBtn: {
-    width: 38,
-    height: 38,
+    width: 40,
+    height: 40,
     borderRadius: RADIUS.pill,
-    backgroundColor: '#F3F3F5',
+    backgroundColor: COLORS.bgCanvas,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  errorBox: {
-    backgroundColor: COLORS.tileRose,
-    borderRadius: RADIUS.lg,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginTop: 6,
-  },
-  errorText: {
-    flex: 1,
-    fontFamily: FONT.semiBold,
-    fontSize: 12,
-    lineHeight: 17,
-    color: COLORS.accentDanger,
   },
   label: {
     fontFamily: FONT.semiBold,
     fontSize: 12,
-    lineHeight: 16,
+    lineHeight: 17,
     color: COLORS.inkSecondary,
-    marginTop: 10,
+    marginTop: 12,
     marginBottom: 6,
   },
   input: {
-    minHeight: 46,
+    minHeight: 48,
+    borderRadius: RADIUS.md,
     backgroundColor: COLORS.bgCanvas,
-    borderRadius: RADIUS.lg,
     paddingHorizontal: 14,
     fontFamily: FONT.bold,
     fontSize: 15,
     lineHeight: 20,
     color: COLORS.inkPrimary,
+    letterSpacing: 3,
     fontVariant: ['tabular-nums'],
   },
-  submitBtn: {
-    minHeight: 54,
+  errorText: {
+    fontFamily: FONT.semiBold,
+    fontSize: 12,
+    lineHeight: 17,
+    color: COLORS.accentDanger,
+    marginTop: 10,
+  },
+  saveBtn: {
     marginTop: 18,
+    minHeight: 52,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.charcoal,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  saveBtnText: {
+    fontFamily: FONT.bold,
+    fontSize: 15,
+    lineHeight: 20,
+    color: COLORS.inkInverse,
+  },
+  disableBtn: {
+    backgroundColor: '#F3F3F5',
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
+  },
+  disableBtnText: {
+    color: COLORS.accentDanger,
   },
 });

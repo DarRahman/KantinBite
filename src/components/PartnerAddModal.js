@@ -19,28 +19,46 @@ import { AppIcon } from './AppIcon';
 import { PrimaryButton } from './UiPrimitives';
 
 /**
- * PartnerAddModal — Modal slide-up 60fps untuk mendaftarkan Mitra Kantin baru.
+ * PartnerAddModal — Modal slide-up 60fps untuk mendaftar atau mengubah data Mitra Kantin.
+ * Menggunakan komisi & jadwal bawaan dari preferensi toko tanpa angka serapan palsu.
  */
-export const PartnerAddModal = ({ visible, onClose, onAddPartner }) => {
+export const PartnerAddModal = ({
+  visible,
+  editingPartner = null,
+  defaultFee = 300,
+  defaultDropSchedule = '06:30 Pagi',
+  onClose,
+  onSavePartner,
+}) => {
   const insets = useSafeAreaInsets();
+  const isEditing = Boolean(editingPartner && editingPartner.id);
   const [name, setName] = useState('');
   const [pic, setPic] = useState('');
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
-  const [dropSchedule, setDropSchedule] = useState('06:30 Pagi');
-  const [fee, setFee] = useState('300');
+  const [dropSchedule, setDropSchedule] = useState(defaultDropSchedule);
+  const [fee, setFee] = useState(String(defaultFee));
 
   const backdropOpacity = useRef(new Animated.Value(0)).current;
   const sheetTranslateY = useRef(new Animated.Value(480)).current;
 
   useEffect(() => {
     if (visible) {
-      setName('');
-      setPic('');
-      setPhone('');
-      setAddress('');
-      setDropSchedule('06:30 Pagi');
-      setFee('300');
+      if (editingPartner) {
+        setName(editingPartner.name || '');
+        setPic(editingPartner.pic || '');
+        setPhone(editingPartner.phone || '');
+        setAddress(editingPartner.address || '');
+        setDropSchedule(editingPartner.dropSchedule || defaultDropSchedule);
+        setFee(String(Math.round(Number(editingPartner.fee ?? defaultFee))));
+      } else {
+        setName('');
+        setPic('');
+        setPhone('');
+        setAddress('');
+        setDropSchedule(defaultDropSchedule || '06:30 Pagi');
+        setFee(String(Math.round(Number(defaultFee) || 300)));
+      }
       backdropOpacity.setValue(0);
       sheetTranslateY.setValue(480);
       Animated.parallel([
@@ -58,7 +76,7 @@ export const PartnerAddModal = ({ visible, onClose, onAddPartner }) => {
         }),
       ]).start();
     }
-  }, [visible, backdropOpacity, sheetTranslateY]);
+  }, [visible, editingPartner, defaultFee, defaultDropSchedule, backdropOpacity, sheetTranslateY]);
 
   const handleClose = (afterClose) => {
     Animated.parallel([
@@ -90,16 +108,12 @@ export const PartnerAddModal = ({ visible, onClose, onAddPartner }) => {
     const payload = {
       name: name.trim(),
       pic: pic.trim(),
-      phone: phone.replace(/[^0-9]/g, '') || '081200000000',
+      phone: phone.replace(/[^0-9]/g, ''),
       address: address.trim() || 'Area Kantin Mitra',
-      dropSchedule: dropSchedule.trim() || '06:30 Pagi',
-      fee: Math.max(0, parseInt(fee, 10) || 300),
-      avgSold: '20 pcs / hari',
-      favoriteMenu: 'Risol Ayam',
-      absorption: 85,
-      debt: 0,
+      dropSchedule: dropSchedule.trim() || defaultDropSchedule || '06:30 Pagi',
+      fee: Math.max(0, parseInt(fee, 10) || 0),
     };
-    handleClose(() => onAddPartner && onAddPartner(payload));
+    handleClose(() => onSavePartner && onSavePartner(payload, editingPartner?.id || null));
   };
 
   return (
@@ -131,8 +145,14 @@ export const PartnerAddModal = ({ visible, onClose, onAddPartner }) => {
 
           <View style={styles.header}>
             <View>
-              <Text style={styles.title}>Tambah Mitra Kantin</Text>
-              <Text style={styles.subtitle}>Simpan data gerai & kontak WA</Text>
+              <Text style={styles.title}>
+                {isEditing ? 'Ubah Data Mitra' : 'Tambah Mitra Kantin'}
+              </Text>
+              <Text style={styles.subtitle}>
+                {isEditing
+                  ? 'Perbarui nama gerai, pengurus & kontak WA'
+                  : 'Simpan data gerai & kontak WA'}
+              </Text>
             </View>
             <TouchableOpacity
               onPress={() => handleClose()}
@@ -210,7 +230,7 @@ export const PartnerAddModal = ({ visible, onClose, onAddPartner }) => {
           </ScrollView>
 
           <PrimaryButton
-            label="Simpan Mitra Baru"
+            label={isEditing ? 'Simpan Perubahan' : 'Simpan Mitra Baru'}
             icon="check"
             onPress={handleSave}
             style={styles.submitBtn}

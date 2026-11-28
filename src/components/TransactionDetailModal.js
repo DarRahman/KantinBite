@@ -22,6 +22,7 @@ export const TransactionDetailModal = ({
   activity,
   onClose,
   onDelete,
+  onOpenReceipt,
 }) => {
   const insets = useSafeAreaInsets();
   const slideY = useRef(new Animated.Value(280)).current;
@@ -172,16 +173,31 @@ export const TransactionDetailModal = ({
             </View>
           </View>
 
-          <ScalePressable
-            scaleTo={0.97}
-            onPress={confirmDelete}
-            accessibilityLabel="Hapus transaksi ini"
-          >
-            <View style={styles.deleteBtn}>
-              <AppIcon name="trash" size={17} color={COLORS.accentDanger} />
-              <Text style={styles.deleteBtnText}>Hapus Transaksi</Text>
-            </View>
-          </ScalePressable>
+          <View style={styles.actionsWrap}>
+            {activity.receiptData && onOpenReceipt ? (
+              <ScalePressable
+                scaleTo={0.97}
+                onPress={() => onOpenReceipt(activity.receiptData)}
+                accessibilityLabel="Lihat dan kirim ulang nota"
+              >
+                <View style={styles.receiptBtn}>
+                  <AppIcon name="file-text" size={17} color={COLORS.inkInverse} />
+                  <Text style={styles.receiptBtnText}>Lihat & Kirim Ulang Nota</Text>
+                </View>
+              </ScalePressable>
+            ) : null}
+
+            <ScalePressable
+              scaleTo={0.97}
+              onPress={confirmDelete}
+              accessibilityLabel="Hapus transaksi ini"
+            >
+              <View style={styles.deleteBtn}>
+                <AppIcon name="trash" size={17} color={COLORS.accentDanger} />
+                <Text style={styles.deleteBtnText}>Hapus Transaksi</Text>
+              </View>
+            </ScalePressable>
+          </View>
         </Animated.View>
       </View>
     </Modal>
@@ -279,6 +295,24 @@ const styles = StyleSheet.create({
   divider: {
     height: 1,
     backgroundColor: COLORS.borderSubtle,
+  },
+  actionsWrap: {
+    gap: 10,
+  },
+  receiptBtn: {
+    minHeight: 52,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.charcoal,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  receiptBtnText: {
+    fontFamily: FONT.bold,
+    fontSize: 14,
+    lineHeight: 19,
+    color: COLORS.inkInverse,
   },
   deleteBtn: {
     minHeight: 52,

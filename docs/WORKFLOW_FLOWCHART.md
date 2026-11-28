@@ -47,15 +47,16 @@ Dokumen ini memetakan **alur masuk multi-toko**, **alur kerja harian pengguna (S
   Belanja & Dapur             Antar Titipan               Jualan Eceran
  ┌──────────────────┐        ┌──────────────────┐        ┌──────────────────┐
  │ 1. Belanja Subuh │───────▶│ 4. Titip Kantin  │───────▶│ 5. Kasir Lapak   │
- │    (Potong Kas)  │        │    Mode Pagi     │        │    (POS Cepat)   │
- │ 2. Gudang Stok   │        │    (Multi-Kue)   │        │    + Kembalian   │
- │ 3. Hitung HPP &  │        └────────┬─────────┘        └────────┬─────────┘
- │    Sim. Margin   │                 │                           │
- └──────────────────┘                 │                           ▼
-                                      │                  ┌──────────────────┐
-  [16:00–18:00 SORE]                  │                  │ 6. Nota Digital  │
-  Rekonsiliasi & Tutup Buku           │                  │    Kirim via WA  │
- ┌──────────────────┐                 │                  └──────────────────┘
+ │ (Potong Kas +    │        │    Mode Pagi     │        │    (POS Cepat)   │
+ │  Auto-Isi Stok)  │        │    (Multi-Kue)   │        │    + Kembalian   │
+ │ 2. Gudang Stok   │        └────────┬─────────┘        └────────┬─────────┘
+ │ 3. Hitung HPP &  │                 │                           │
+ │    Sim. Margin   │                 │                           ▼
+ └──────────────────┘                 │                  ┌──────────────────┐
+                                      │                  │ 6. Nota Digital  │
+  [16:00–18:00 SORE]                  │                  │ (Simpan & WA)    │
+  Rekonsiliasi & Tutup Buku           │                  └──────────────────┘
+ ┌──────────────────┐                 │
  │ 7. Titip Kantin  │◀────────────────┘
  │    Mode Sore     │────┬──▶ [Lunas Tunai] ──▶ Tambah Kas di Laci ──▶ Nota WA
  │    (Input Retur) │    └──▶ [Belum Bayar] ──▶ Masuk Buku Piutang ──▶ Tagih WA
@@ -63,7 +64,7 @@ Dokumen ini memetakan **alur masuk multi-toko**, **alur kerja harian pengguna (S
           ▼
  ┌──────────────────┐        ┌──────────────────┐        ┌──────────────────┐
  │ 8. Cek Laci Sore │───────▶│ 9. Catat/Koreksi │───────▶│ 10. Laporan Laba │
- │  (Cocok/Selisih) │        │    Kas Manual    │        │ (+Kalender Hari) │
+ │  (Cocok/Selisih) │        │ & Buka Ulang Nota│        │ (+Kalender Hari) │
  └──────────────────┘        └──────────────────┘        └──────────────────┘
 ```
 

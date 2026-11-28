@@ -61,8 +61,19 @@ export const toLocalDateKey = (dateInput = new Date()) => {
   return `${y}-${m}-${day}`;
 };
 
+const DEFAULT_SHOP_PREFS = {
+  logoUri: null,
+  hideBalanceOnLaunch: false,
+  receiptFooter: 'Terima kasih sudah jajan di dapur kami!',
+  receiptShowAddress: true,
+  receiptShowPhone: true,
+  defaultCanteenCut: 300,
+  defaultDropSchedule: '06:30 Pagi',
+};
+
 /**
  * Hitung tren pemasukan 7 hari kalender terakhir secara nyata dari daftar transaksi.
+ * Mengecualikan saldo pembukaan (`opening_balance`) agar tidak dianggap omzet jualan.
  */
 export const computeWeeklyTrendFromActivities = (
   activities = [],
@@ -70,7 +81,7 @@ export const computeWeeklyTrendFromActivities = (
 ) => {
   const byDay = {};
   for (const act of activities || []) {
-    if (!act || act.type === 'expense') continue;
+    if (!act || act.type === 'expense' || act.source === 'opening_balance') continue;
     const key = toLocalDateKey(act.dateISO || referenceDate);
     byDay[key] = (byDay[key] || 0) + Math.round(Number(act.amount) || 0);
   }
@@ -97,7 +108,7 @@ const computeTodayTotals = (activities = [], referenceDate = new Date()) => {
   let totalIncomeToday = 0;
   let totalExpenseToday = 0;
   for (const act of activities || []) {
-    if (!act) continue;
+    if (!act || act.source === 'opening_balance') continue;
     const key = toLocalDateKey(act.dateISO || referenceDate);
     if (key !== todayKey) continue;
     const amt = Math.round(Number(act.amount) || 0);
@@ -117,7 +128,9 @@ const hydrateCashflow = (rawCashflow) => {
     dateISO: act.dateISO || daysAgoISO(0, 9, 0),
     source:
       act.source ||
-      (act.type === 'expense'
+      (act.tag === 'Modal Awal'
+        ? 'opening_balance'
+        : act.type === 'expense'
         ? 'market_shopping'
         : (act.tag || '').toLowerCase().includes('kasir')
         ? 'pos'
@@ -146,7 +159,7 @@ const createEmptyCashflow = (initialBalance = 0) => {
             subtitle: 'Saldo pembukaan buku kas toko',
             amount: bal,
             type: 'income',
-            source: 'manual_income',
+            source: 'opening_balance',
             tag: 'Modal Awal',
             time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
             dateISO: now.toISOString(),
@@ -380,6 +393,7 @@ export const createFreshShop = async ({
   const finalPinEnabled = Boolean(pinEnabled && cleanPin.length === 6);
 
   const profile = {
+    ...DEFAULT_SHOP_PREFS,
     id: shopId,
     businessName: cleanBiz,
     ownerName: cleanOwner,
@@ -473,6 +487,7 @@ export const getProfile = async () => {
     if (raw) {
       const parsed = JSON.parse(raw);
       return {
+        ...DEFAULT_SHOP_PREFS,
         pinEnabled: Boolean(parsed.pinEnabled),
         isDemoMode: shopId === DEMO_SHOP_ID || Boolean(parsed.isDemoMode),
         ...parsed,
@@ -483,6 +498,7 @@ export const getProfile = async () => {
       return createDemoProfile();
     }
     return {
+      ...DEFAULT_SHOP_PREFS,
       id: shopId,
       businessName: 'Dapur Kue',
       ownerName: 'Pemilik',
@@ -553,22 +569,43 @@ export const saveCanteens = async (list) => {
 
 export const addCanteen = async (canteen) => {
   try {
-    const list = await getCanteens();
+    const [list, profile] = await Promise.all([getCanteens(), getProfile()]);
     const updated = [
       ...list,
       {
         id: 'c_' + Date.now(),
         debt: 0,
         address: 'Area Kantin Mitra',
-        dropSchedule: '06:30 Pagi',
-        fee: 300,
-        avgSold: '0 pcs / hari',
-        favoriteMenu: '-',
-        absorption: 0,
+        dropSchedule: profile?.defaultDropSchedule || '06:30 Pagi',
+        fee: Math.round(Number(profile?.defaultCanteenCut) || 300),
         avatarVariant: list.length % 3,
         ...canteen,
       },
     ];
+    await saveCanteens(updated);
+    return updated;
+  } catch {
+    return [];
+  }
+};
+
+export const updateCanteen = async (canteenId, updates) => {
+  try {
+    const list = await getCanteens();
+    const updated = list.map((c) =>
+      c.id === canteenId ? { ...c, ...updates, id: canteenId } : c
+    );
+    await saveCanteens(updated);
+    return updated;
+  } catch {
+    return [];
+  }
+};
+
+export const deleteCanteen = async (canteenId) => {
+  try {
+    const list = await getCanteens();
+    const updated = list.filter((c) => c.id !== canteenId);
     await saveCanteens(updated);
     return updated;
   } catch {
@@ -624,7 +661,8 @@ export const addIncomeTransaction = async (
   subtitle,
   amount,
   tag = 'Setoran Kantin',
-  source = 'consignment'
+  source = 'consignment',
+  receiptData = null
 ) => {
   try {
     const shopId = await resolveShopId();
@@ -641,6 +679,7 @@ export const addIncomeTransaction = async (
       tag,
       time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       dateISO: now.toISOString(),
+      ...(receiptData ? { receiptData } : {}),
     };
     return await saveCashflowRaw(shopId, {
       walletBalance: Math.round((Number(cash.walletBalance) || 0) + val),
@@ -857,7 +896,12 @@ export const saveConsignment = async (sessionMap) => {
   }
 };
 
-export const addPosTransaction = async (totalAmount, itemsCount, cartItems = []) => {
+export const addPosTransaction = async (
+  totalAmount,
+  itemsCount,
+  cartItems = [],
+  receiptData = null
+) => {
   try {
     const val = Math.round(Number(totalAmount) || 0);
     if (cartItems.length > 0) {
@@ -868,7 +912,8 @@ export const addPosTransaction = async (totalAmount, itemsCount, cartItems = [])
       `${itemsCount} kue terjual langsung`,
       val,
       'Kasir Lapak',
-      'pos'
+      'pos',
+      receiptData
     );
   } catch {
     return createEmptyCashflow(0);
@@ -896,6 +941,95 @@ export const saveStockItems = async (items) => {
     return items || [];
   } catch {
     return items || [];
+  }
+};
+
+const parseQuantityIncrement = (qtyText = '', fallback = 1) => {
+  const parenMatch = String(qtyText).match(/\((\d+(?:[.,]\d+)?)/);
+  if (parenMatch) {
+    const val = parseFloat(parenMatch[1].replace(',', '.'));
+    if (!isNaN(val) && val > 0) return val;
+  }
+  const leadMatch = String(qtyText).match(/(\d+(?:[.,]\d+)?)/);
+  if (leadMatch) {
+    const val = parseFloat(leadMatch[1].replace(',', '.'));
+    if (!isNaN(val) && val > 0) return val;
+  }
+  return Math.max(1, Number(fallback) || 1);
+};
+
+const tokenizeIngredient = (text = '') =>
+  String(text)
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length >= 3 && !['bahan', 'kue', 'segar', 'negeri', 'sawit'].includes(w));
+
+const matchesStockItem = (marketItem, stockItem) => {
+  const mName = String(marketItem?.name || '').toLowerCase().trim();
+  const sName = String(stockItem?.name || '').toLowerCase().trim();
+  if (!mName || !sName) return false;
+  if (mName === sName || mName.includes(sName) || sName.includes(mName)) {
+    return true;
+  }
+  const mTokens = tokenizeIngredient(mName);
+  const sTokens = tokenizeIngredient(sName);
+  const overlap = sTokens.filter((t) => mTokens.includes(t));
+  if (overlap.length >= 2) return true;
+  if (overlap.length === 1 && marketItem?.icon && stockItem?.icon && marketItem.icon === stockItem.icon) {
+    return true;
+  }
+  return false;
+};
+
+/**
+ * Otomatis mengisi ulang stok bahan di Gudang Stok berdasarkan daftar item Belanja Subuh yang dicentang.
+ */
+export const restockFromMarketItems = async (checkedMarketItems = []) => {
+  try {
+    if (!Array.isArray(checkedMarketItems) || checkedMarketItems.length === 0) {
+      return { restockedCount: 0, restockedNames: [], stockItems: [] };
+    }
+    const stockList = await getStockItems();
+    if (!stockList || stockList.length === 0) {
+      return { restockedCount: 0, restockedNames: [], stockItems: [] };
+    }
+
+    const restockedNames = [];
+    const updatedStock = stockList.map((stock) => {
+      const matched = checkedMarketItems.filter((m) => matchesStockItem(m, stock));
+      if (matched.length === 0) return stock;
+
+      const added = matched.reduce(
+        (sum, m) => sum + parseQuantityIncrement(m.qtyNeeded || m.qty, stock.minNum || 1),
+        0
+      );
+      const nextNum = Math.round(((Number(stock.numQty) || 0) + added) * 10) / 10;
+      const minVal = Math.max(0.1, Number(stock.minNum) || 1);
+      const nextCap = Math.min(100, Math.max(10, Math.round((nextNum / (minVal * 3)) * 100)));
+      const unitStr = stock.unit || 'unit';
+      restockedNames.push(stock.name);
+
+      return {
+        ...stock,
+        numQty: nextNum,
+        qty: `${nextNum} ${unitStr}`,
+        cap: nextCap,
+        status: nextNum <= minVal ? 'critical' : 'safe',
+      };
+    });
+
+    if (restockedNames.length > 0) {
+      await saveStockItems(updatedStock);
+    }
+
+    return {
+      restockedCount: restockedNames.length,
+      restockedNames,
+      stockItems: updatedStock,
+    };
+  } catch {
+    return { restockedCount: 0, restockedNames: [], stockItems: [] };
   }
 };
 

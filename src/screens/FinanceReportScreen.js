@@ -80,7 +80,7 @@ export const FinanceReportScreen = ({ navigation }) => {
       const amt = Math.round(Number(act.amount) || 0);
       if (act.type === 'expense') {
         map[key].expense += amt;
-      } else {
+      } else if (act.source !== 'opening_balance') {
         map[key].income += amt;
       }
       map[key].items.push(act);
@@ -110,7 +110,7 @@ export const FinanceReportScreen = ({ navigation }) => {
     });
   }, [activities, period, selectedDateKey]);
 
-  // Agregasi KPI & porsi sumber pemasukan
+  // Agregasi KPI & porsi sumber pemasukan (kecualikan saldo pembukaan)
   const metrics = useMemo(() => {
     let income = 0;
     let expense = 0;
@@ -121,7 +121,7 @@ export const FinanceReportScreen = ({ navigation }) => {
       const amt = Math.round(Number(act.amount) || 0);
       if (act.type === 'expense') {
         expense += amt;
-      } else {
+      } else if (act.source !== 'opening_balance') {
         income += amt;
         if (act.source === 'pos') {
           posAmount += amt;
@@ -151,7 +151,7 @@ export const FinanceReportScreen = ({ navigation }) => {
         { day: 'Malam', amount: 0 },
       ];
       for (const act of filteredActivities) {
-        if (act.type === 'expense') continue;
+        if (act.type === 'expense' || act.source === 'opening_balance') continue;
         const h = getActivityDate(act).getHours();
         const amt = Math.round(Number(act.amount) || 0);
         if (h < 11) buckets[0].amount += amt;
@@ -194,7 +194,7 @@ export const FinanceReportScreen = ({ navigation }) => {
       { day: 'Pkn 4', amount: 0 },
     ];
     for (const act of filteredActivities) {
-      if (act.type === 'expense') continue;
+      if (act.type === 'expense' || act.source === 'opening_balance') continue;
       const diff = Math.floor((todayStart - startOfLocalDay(getActivityDate(act))) / 86400000);
       const amt = Math.round(Number(act.amount) || 0);
       if (diff >= 21) weeks[0].amount += amt;
@@ -252,7 +252,7 @@ export const FinanceReportScreen = ({ navigation }) => {
         title="Laporan Laba"
         subtitle="Arus kas, tren & kalender harian"
         onBack={() => navigation.goBack()}
-        rightComponent={
+        rightAction={
           <ScalePressable
             scaleTo={0.94}
             onPress={() => setCashModalVisible(true)}
@@ -367,6 +367,10 @@ export const FinanceReportScreen = ({ navigation }) => {
         activity={selectedActivity}
         onClose={() => setSelectedActivity(null)}
         onDelete={handleDeleteActivity}
+        onOpenReceipt={(receiptData) => {
+          setSelectedActivity(null);
+          navigation.navigate('Receipt', receiptData);
+        }}
       />
     </View>
   );

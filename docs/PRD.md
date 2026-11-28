@@ -62,7 +62,7 @@ Aplikasi POS umum hanya mencatat transaksi saat pembeli membayar di kasir. **Kan
 - Mengetuk **Buka Buku Kas** membuat akun toko baru yang benar-benar bersih (saldo awal sesuai input, 0 kue, 0 mitra, 0 transaksi) dan langsung masuk ke Beranda.
 
 #### 3. Masuk & Kunci PIN (`AuthScreen`)
-- Latar putih murni `#FFFFFF` ultra-bersih dengan identitas toko yang sedang aktif, 6 titik indikator PIN, dan **keypad angka besar (`28px`) tanpa border kotak kaku**.
+- Latar putih murni `#FFFFFF` ultra-bersih dengan logo/identitas toko aktif, 6 titik indikator PIN, pintasan **Ganti Toko**, dan **keypad angka besar (`28px`) tanpa border kotak kaku**.
 - Otomatis muncul saat aplikasi dibuka kembali apabila toko aktif menyalakan kunci PIN; jika kunci PIN nonaktif, aplikasi langsung masuk ke `DashboardScreen`.
 
 #### 4. Beranda Kas (`DashboardScreen`) — *+ Pencarian Global, Catat Kas Manual & Grafik 7 Hari Nyata*
@@ -89,10 +89,10 @@ Aplikasi POS umum hanya mencatat transaksi saat pembeli membayar di kasir. **Kan
 - **Titip Multi-Kue Sekaligus:** Tambah 1 hingga beberapa jenis kue dalam satu sesi titipan untuk satu kantin, lengkap dengan stepper `-1 / +1` & input ketik manual, kalkulasi otomatis **Total Wajib Setor Bersih**, pilihan **Lunas Tunai** atau **Catat Piutang**, lalu lanjut ke `ReceiptScreen`.
 
 #### 12. Direktori Mitra Kantin (`PartnerDirectoryScreen`)
-- Ilustrasi editorial serah-terima tampah (`partnerHandshake`), podium 3 kantin terlaris, daftar lengkap gerai mitra, tombol **Hubungi WA**, dan modal **Tambah Mitra Baru** (edit/hapus mitra & statistik nyata dijadwalkan di Tahap 5A-2).
+- Ilustrasi editorial serah-terima tampah (`partnerHandshake`), podium 3 kantin terlaris berbasis **data serapan titipan nyata** (jujur menampilkan *"Belum ada setoran"* untuk mitra baru), daftar lengkap gerai mitra, tombol **Hubungi WA**, aksi **Edit & Hapus Mitra**, serta modal **Tambah Mitra Baru** yang otomatis mengikuti aturan komisi & jam antar bawaan toko.
 
 #### 13. Buku Piutang (`DebtLedgerScreen`)
-- Total piutang tertunda, daftar tagihan aktif dengan tombol **Ingatkan WA** & **Tandai Lunas** (otomatis menambah Uang Kas di Laci), serta empty state editorial `emptyLedger` saat semua lunas (catat piutang manual dijadwalkan di Tahap 5A-2).
+- Total piutang tertunda, tombol **`+ Piutang`** untuk mencatat piutang/kasbon manual (pilih cepat dari mitra kantin atau ketik pelanggan baru), daftar tagihan aktif dengan tombol **Ingatkan WA** & **Tandai Lunas** (otomatis menambah Uang Kas di Laci), serta empty state editorial `emptyLedger` saat semua lunas.
 
 ---
 
@@ -115,20 +115,23 @@ Aplikasi POS umum hanya mencatat transaksi saat pembeli membayar di kasir. **Kan
 - Form nama kue, kategori, porsi, potongan kantin, rincian bahan adonan, pilih dari 10 foto studio seragam (`#F5F4F1`) atau foto asli HP (`expo-document-picker`), serta **Simulator Margin 30% / 40% / 50% + input persen bebas** dengan tombol 1 ketuk **Terapkan Harga**.
 
 #### 10. Gudang Stok Bahan (`StockScreen`)
-- Filter *Semua / Menipis*, daftar stok bersih dengan progres kapasitas, update cepat `- / +` + input ketik manual, tambah bahan baru, dan pintasan ke Belanja Subuh (edit/hapus bahan & sinkronisasi otomatis dari Belanja Subuh dijadwalkan di Tahap 5A-2).
+- Filter *Semua / Menipis*, daftar stok bersih dengan progres kapasitas, update cepat `- / +` + input ketik manual, tambah bahan baru, dan terhubung dua arah dengan Belanja Subuh.
 
 #### 11. Belanja Subuh (`MarketShoppingScreen`)
-- Checklist belanja pasar subuh dengan estimasi biaya & tombol **Selesai Belanja & Potong Kas**.
+- Checklist belanja pasar subuh dengan estimasi biaya & tombol **Selesai Belanja & Potong Kas** yang sekaligus **otomatis menambah stok bahan terkait di Gudang Stok**.
 
 ---
 
 ### Modul E — Laporan, Catat Kas Manual & Pengaturan Toko
 
-#### 14. Laporan Laba (`FinanceReportScreen`) — *+ Filter Periode, Kalender Harian Interaktif, Catat Kas Manual & Hapus Transaksi*
-- Filter periode **Hari Ini | 7 Hari | Bulan | Kalender**, tombol cepat **+ Kas** untuk Catat Kas Manual (`+ Uang Masuk` hijau / `- Uang Keluar` merah lengkap dengan chip kategori cepat seperti *Gas & Minyak*, *Listrik & Air*, *Sewa Lapak*, *Tarik Pribadi*, *Modal Tambahan*, *Pesanan Khusus*).
-- Grid KPI 2×2 tonal hidup, grafik batang interaktif nyata, grafik donat porsi **Kasir vs Titip Kantin**, dan riwayat transaksi yang dapat diketuk untuk melihat rincian serta **Hapus Transaksi** (otomatis menghitung ulang saldo kas, total hari ini, dan tren 7 hari).
+#### 14. Laporan Laba (`FinanceReportScreen`) — *+ Filter Periode, Kalender Harian Interaktif, Catat Kas Manual & Buka Ulang Nota*
+- Filter periode **Hari Ini | 7 Hari | Bulan | Kalender**, tombol cepat **`+ Kas`** untuk Catat Kas Manual (`+ Uang Masuk` hijau / `- Uang Keluar` merah lengkap dengan chip kategori cepat). Saldo pembukaan (`Modal Awal Laci`) dikecualikan dari omzet penjualan agar grafik dan KPI selalu akurat.
+- Grid KPI 2×2 tonal hidup, grafik batang interaktif nyata, grafik donat porsi **Kasir vs Titip Kantin**, dan riwayat transaksi yang dapat diketuk untuk melihat rincian, **Lihat & Kirim Ulang Nota**, atau **Hapus Transaksi** (otomatis menghitung ulang saldo kas dan tren).
 - **Kalender Harian Interaktif:** Kalender bulanan lengkap dengan penanda tanggal yang memiliki aktivitas transaksi; pengguna dapat mengetuk tanggal mana pun untuk langsung melihat ringkasan dan daftar transaksi khusus pada hari tersebut.
 
-#### 15. Akun & Pengaturan Toko (`SettingsScreen`)
-- Profil dapur, ubah profil, kunci layar, ubah PIN 6 digit, simpan/pulihkan salinan data usaha lokal, dan reset data awal.
-- *(Tahap 5A-2)*: Pusat kelola multi-akun toko (daftar toko, ganti toko aktif, buat toko baru, keluar ke halaman sambutan, hapus toko), saklar Aktif/Nonaktif PIN, dan manajemen transaksi lanjutan.
+#### 15. Akun & Pengaturan Toko (`SettingsScreen`) *(Rombak Komersial 4 Grup di Tahap 5A-2)*
+- **Kartu Profil Toko:** Mendukung logo foto toko dari HP (atau monogram Charcoal), badge *Mode Demo*, dan tombol **Ubah** profil usaha.
+- **Grup 1 — Kelola Toko & Akun:** **Ganti & Kelola Toko** (`ShopManagerModal`: pindah buku kas, buat toko baru, hapus toko) + pintasan **Mulai Toko Pribadi Sendiri** saat berada di Mode Demo.
+- **Grup 2 — Preferensi Kasir & Nota:** **Pengaturan Nota & Struk WA** (catatan penutup, saklar alamat/WA & pratinjau nota langsung), **Aturan Bawaan Titip Kantin** (komisi & jam antar bawaan), dan saklar **Sembunyikan Saldo Otomatis**.
+- **Grup 3 — Keamanan Aplikasi:** Saklar langsung **Kunci PIN 6 Angka** (buat PIN / verifikasi PIN sebelum mematikan), **Ubah PIN Keamanan**, dan tombol adaptif **Kunci Layar Sekarang / Keluar ke Layar Awal**.
+- **Grup 4 — Data & Bantuan:** **Cadangan & Data Lokal** (`LocalDataModal`: 1 ketuk simpan berkas cadangan, 1 ketuk pulihkan dari berkas HP, dan kosongkan/muat ulang data), **Panduan Singkat Penggunaan**, dan **Tentang KantinBite**.

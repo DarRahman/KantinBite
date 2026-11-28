@@ -25,6 +25,7 @@ import {
   addExpenseTransaction,
   getMarketItems,
   getStockItems,
+  restockFromMarketItems,
   saveMarketItems,
 } from '../db/storage';
 import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
@@ -149,7 +150,7 @@ export const MarketShoppingScreen = ({ navigation }) => {
       'Potong Uang Kas di Laci?',
       `Catat pengeluaran Belanja Subuh sebesar ${formatRupiah(
         selectedTotal
-      )} untuk ${checkedCount} item terpilih?`,
+      )} untuk ${checkedCount} item terpilih? Stok bahan terkait di Gudang juga akan otomatis ditambah.`,
       [
         { text: 'Batal', style: 'cancel' },
         {
@@ -157,17 +158,26 @@ export const MarketShoppingScreen = ({ navigation }) => {
           onPress: async () => {
             setSubmitting(true);
             try {
+              const checkedItems = items.filter((it) => it.checked);
+              const itemSummary = checkedItems
+                .slice(0, 3)
+                .map((it) => it.name)
+                .join(', ');
               await addExpenseTransaction(
                 'Belanja Pasar Subuh',
                 selectedTotal,
                 'Belanja Subuh',
-                'market_shopping'
+                'market_shopping',
+                itemSummary || `${checkedItems.length} item pasar`
               );
+              const restockRes = await restockFromMarketItems(checkedItems);
               const remaining = items.filter((it) => !it.checked);
               await saveMarketItems(remaining);
-              setItems(remaining);
+              await loadData();
               setBannerMsg(
-                `Pengeluaran -${formatRupiah(selectedTotal)} dicatat & kas laci terpotong.`
+                restockRes.restockedCount > 0
+                  ? `Pengeluaran -${formatRupiah(selectedTotal)} dicatat & ${restockRes.restockedCount} bahan gudang otomatis terisi.`
+                  : `Pengeluaran -${formatRupiah(selectedTotal)} dicatat & kas laci terpotong.`
               );
             } finally {
               setSubmitting(false);
@@ -176,7 +186,7 @@ export const MarketShoppingScreen = ({ navigation }) => {
         },
       ]
     );
-  }, [selectedTotal, checkedCount, submitting, items]);
+  }, [selectedTotal, checkedCount, submitting, items, loadData]);
 
   const addAction = (
     <ScalePressable

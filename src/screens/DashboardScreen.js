@@ -2,6 +2,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import {
   View,
   Text,
+  Image,
   ScrollView,
   TouchableOpacity,
   TextInput,
@@ -101,6 +102,9 @@ export const DashboardScreen = ({ navigation }) => {
     setConsignment(cons);
     setDebts(dbs);
     setDrawerCheck(dc);
+    if (p?.hideBalanceOnLaunch) {
+      setHideBalance(true);
+    }
   }, []);
 
   useFocusEffect(
@@ -199,11 +203,19 @@ export const DashboardScreen = ({ navigation }) => {
             accessibilityLabel="Profil dapur"
           >
             <View style={styles.profilePill}>
-              <View style={styles.avatarCircle}>
-                <Text style={styles.avatarText}>
-                  {getInitials(profile.businessName)}
-                </Text>
-              </View>
+              {profile?.logoUri ? (
+                <Image
+                  source={{ uri: profile.logoUri }}
+                  style={styles.avatarImage}
+                  resizeMode="cover"
+                />
+              ) : (
+                <View style={styles.avatarCircle}>
+                  <Text style={styles.avatarText}>
+                    {getInitials(profile.businessName)}
+                  </Text>
+                </View>
+              )}
               <View style={styles.profileMeta}>
                 <Text style={styles.profileBiz} numberOfLines={1}>
                   {profile.businessName}
@@ -350,6 +362,10 @@ export const DashboardScreen = ({ navigation }) => {
         activity={selectedActivity}
         onClose={() => setSelectedActivity(null)}
         onDelete={handleDeleteActivity}
+        onOpenReceipt={(receiptData) => {
+          setSelectedActivity(null);
+          navigation.navigate('Receipt', receiptData);
+        }}
       />
 
       <AllMenuSheet
@@ -399,6 +415,12 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.charcoal,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  avatarImage: {
+    width: 36,
+    height: 36,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.bgCanvas,
   },
   avatarText: {
     fontFamily: FONT.bold,

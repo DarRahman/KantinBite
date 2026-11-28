@@ -200,6 +200,21 @@ export const ConsignmentScreen = ({ navigation, route }) => {
     const saved = await saveConsignment(updatedMap);
     setSessionMap(saved);
 
+    const receiptPayload = {
+      type: 'consignment',
+      noteCode,
+      isPaid,
+      partnerName: activeCanteen.name,
+      picName: activeCanteen.pic,
+      partnerPhone: activeCanteen.phone,
+      items: currentSession.items || [],
+      totalInit: totals.totalInit,
+      totalRet: totals.totalRet,
+      totalSold: totals.totalSold,
+      totalAmount: totals.totalDue,
+      createdAt: new Date().toISOString(),
+    };
+
     if (totals.totalDue > 0) {
       if (isPaid) {
         await addIncomeTransaction(
@@ -207,7 +222,8 @@ export const ConsignmentScreen = ({ navigation, route }) => {
           `Setoran ${itemsSummary || `${totals.totalSold} kue`}`,
           totals.totalDue,
           'Setoran Kantin',
-          'consignment'
+          'consignment',
+          receiptPayload
         );
       } else {
         await addDebtRecord({
@@ -221,20 +237,7 @@ export const ConsignmentScreen = ({ navigation, route }) => {
       }
     }
 
-    navigation.navigate('Receipt', {
-      type: 'consignment',
-      noteCode,
-      isPaid,
-      partnerName: activeCanteen.name,
-      picName: activeCanteen.pic,
-      partnerPhone: activeCanteen.phone,
-      items: currentSession.items || [],
-      totalInit: totals.totalInit,
-      totalRet: totals.totalRet,
-      totalSold: totals.totalSold,
-      totalAmount: totals.totalDue,
-      createdAt: new Date().toISOString(),
-    });
+    navigation.navigate('Receipt', receiptPayload);
   };
 
   const handleContactWa = (canteen) => {
@@ -357,24 +360,18 @@ export const ConsignmentScreen = ({ navigation, route }) => {
                       item={item}
                       mode={mode}
                       canRemove={(currentSession?.items || []).length > 1}
-                      onChangeInitial={(nextInit) =>
+                      onChangeInitial={(v) =>
                         updateCurrentItems((arr) =>
-                          arr.map((x, i) =>
-                            i === idx ? { ...x, initialQty: nextInit } : x
-                          )
+                          arr.map((x, i) => (i === idx ? { ...x, initialQty: v } : x))
                         )
                       }
-                      onChangeReturn={(nextRet) =>
+                      onChangeReturn={(v) =>
                         updateCurrentItems((arr) =>
-                          arr.map((x, i) =>
-                            i === idx ? { ...x, returnQty: nextRet } : x
-                          )
+                          arr.map((x, i) => (i === idx ? { ...x, returnQty: v } : x))
                         )
                       }
                       onRemove={() =>
-                        updateCurrentItems((arr) =>
-                          arr.filter((_, i) => i !== idx)
-                        )
+                        updateCurrentItems((arr) => arr.filter((_, i) => i !== idx))
                       }
                     />
                   ))}

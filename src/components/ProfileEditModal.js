@@ -1,24 +1,33 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  Modal,
   View,
   Text,
-  Modal,
   TextInput,
+  Image,
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
   Animated,
-  Pressable,
   Alert,
   StyleSheet,
 } from 'react-native';
+import * as DocumentPicker from 'expo-document-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import { AppIcon } from './AppIcon';
-import { PrimaryButton } from './UiPrimitives';
+import { ScalePressable } from './UiPrimitives';
+
+const getInitials = (name = 'KB') => {
+  const parts = String(name).trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'KB';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
+};
 
 /**
- * ProfileEditModal — Modal slide-up 60fps untuk mengubah profil dapur & pemilik usaha.
+ * ProfileEditModal — Lembar edit profil usaha, kontak nota WA, dan logo toko.
  */
 export const ProfileEditModal = ({ visible, profile, onClose, onSave }) => {
   const insets = useSafeAreaInsets();
@@ -26,9 +35,11 @@ export const ProfileEditModal = ({ visible, profile, onClose, onSave }) => {
   const [ownerName, setOwnerName] = useState('');
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
+  const [logoUri, setLogoUri] = useState(null);
+  const [error, setError] = useState('');
 
-  const backdropOpacity = useRef(new Animated.Value(0)).current;
-  const sheetTranslateY = useRef(new Animated.Value(460)).current;
+  const slideY = useRef(new Animated.Value(320)).current;
+  const fade = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     if (visible) {
@@ -36,145 +47,174 @@ export const ProfileEditModal = ({ visible, profile, onClose, onSave }) => {
       setOwnerName(profile?.ownerName || '');
       setPhone(profile?.phone || '');
       setAddress(profile?.address || '');
-      backdropOpacity.setValue(0);
-      sheetTranslateY.setValue(460);
+      setLogoUri(profile?.logoUri || null);
+      setError('');
+      slideY.setValue(320);
+      fade.setValue(0);
       Animated.parallel([
-        Animated.timing(backdropOpacity, {
-          toValue: 1,
-          duration: 200,
-          useNativeDriver: true,
-        }),
-        Animated.spring(sheetTranslateY, {
+        Animated.timing(fade, { toValue: 1, duration: 190, useNativeDriver: true }),
+        Animated.spring(slideY, {
           toValue: 0,
+          tension: 90,
+          friction: 13,
           useNativeDriver: true,
-          damping: 22,
-          stiffness: 230,
-          mass: 0.9,
         }),
       ]).start();
     }
-  }, [visible, profile, backdropOpacity, sheetTranslateY]);
+  }, [visible, profile, fade, slideY]);
 
-  const handleClose = (afterClose) => {
-    Animated.parallel([
-      Animated.timing(backdropOpacity, {
-        toValue: 0,
-        duration: 150,
-        useNativeDriver: true,
-      }),
-      Animated.timing(sheetTranslateY, {
-        toValue: 460,
-        duration: 170,
-        useNativeDriver: true,
-      }),
-    ]).start(() => {
-      onClose && onClose();
-      if (afterClose) afterClose();
-    });
+  const handlePickLogo = async () => {
+    try {
+      const res = await DocumentPicker.getDocumentAsync({
+        type: 'image/*',
+        copyToCacheDirectory: true,
+      });
+      if (!res.canceled && res.assets && res.assets.length > 0) {
+        setLogoUri(res.assets[0].uri);
+      }
+    } catch {
+      Alert.alert('Gagal Membuka Galeri', 'Silakan coba pilih foto logo sekali lagi.');
+    }
   };
 
-  const handleSubmit = () => {
-    if (!businessName.trim()) {
-      Alert.alert('Nama usaha kosong', 'Tulis nama dapur atau usaha Anda.');
+  const handleSave = () => {
+    const biz = businessName.trim();
+    const owner = ownerName.trim();
+    if (!biz) {
+      setError('Nama dapur atau usaha wajib diisi.');
       return;
     }
-    if (!ownerName.trim()) {
-      Alert.alert('Nama pemilik kosong', 'Tulis nama pemilik dapur.');
+    if (!owner) {
+      setError('Nama pemilik wajib diisi.');
       return;
     }
-    const payload = {
-      businessName: businessName.trim(),
-      ownerName: ownerName.trim(),
-      phone: phone.replace(/[^0-9]/g, '') || '081234567890',
-      address: address.trim() || 'Alamat dapur belum diisi',
-    };
-    handleClose(() => onSave && onSave(payload));
+    onSave({
+      businessName: biz,
+      ownerName: owner,
+      phone: phone.trim(),
+      address: address.trim(),
+      logoUri,
+    });
+    onClose();
   };
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="none"
-      statusBarTranslucent
-      onRequestClose={() => handleClose()}
-    >
+    <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.root}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={styles.overlayWrap}
       >
-        <Animated.View style={[styles.backdrop, { opacity: backdropOpacity }]}>
-          <Pressable style={StyleSheet.absoluteFill} onPress={() => handleClose()} />
+        <Animated.View style={[styles.backdrop, { opacity: fade }]}>
+          <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={onClose} />
         </Animated.View>
 
         <Animated.View
           style={[
             styles.sheet,
             {
-              paddingBottom: Math.max(insets.bottom, 20) + 12,
-              transform: [{ translateY: sheetTranslateY }],
+              paddingBottom: Math.max(insets.bottom, 16) + 12,
+              transform: [{ translateY: slideY }],
             },
           ]}
         >
           <View style={styles.handle} />
-
-          <View style={styles.header}>
+          <View style={styles.headerRow}>
             <View>
               <Text style={styles.title}>Ubah Profil Toko</Text>
-              <Text style={styles.subtitle}>Tampil di Beranda & Nota WA</Text>
+              <Text style={styles.subtitle}>Tampil di Beranda dan bagian atas Nota WA</Text>
             </View>
             <TouchableOpacity
-              onPress={() => handleClose()}
+              onPress={onClose}
               style={styles.closeBtn}
-              accessibilityLabel="Tutup"
+              accessibilityLabel="Tutup form profil"
             >
               <AppIcon name="x" size={18} color={COLORS.inkPrimary} />
             </TouchableOpacity>
           </View>
 
-          <Text style={styles.label}>Nama Usaha / Dapur</Text>
-          <TextInput
-            value={businessName}
-            onChangeText={setBusinessName}
-            placeholder="Contoh: Dapur Berkah Bunda"
-            placeholderTextColor={COLORS.inkMuted}
-            style={styles.input}
-          />
+          <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+            {/* Logo Toko */}
+            <View style={styles.logoSection}>
+              {logoUri ? (
+                <Image source={{ uri: logoUri }} style={styles.logoPreview} resizeMode="cover" />
+              ) : (
+                <View style={styles.logoFallback}>
+                  <Text style={styles.logoFallbackText}>
+                    {getInitials(businessName || profile?.businessName)}
+                  </Text>
+                </View>
+              )}
+              <View style={styles.logoActions}>
+                <ScalePressable scaleTo={0.96} onPress={handlePickLogo}>
+                  <View style={styles.pickLogoBtn}>
+                    <AppIcon name="camera" size={15} color={COLORS.inkPrimary} />
+                    <Text style={styles.pickLogoText}>
+                      {logoUri ? 'Ganti Foto Logo' : 'Pilih Logo Toko'}
+                    </Text>
+                  </View>
+                </ScalePressable>
+                {logoUri ? (
+                  <ScalePressable scaleTo={0.96} onPress={() => setLogoUri(null)}>
+                    <View style={styles.removeLogoBtn}>
+                      <Text style={styles.removeLogoText}>Hapus Logo</Text>
+                    </View>
+                  </ScalePressable>
+                ) : null}
+              </View>
+            </View>
 
-          <Text style={styles.label}>Nama Pemilik</Text>
-          <TextInput
-            value={ownerName}
-            onChangeText={setOwnerName}
-            placeholder="Contoh: Bunda Sumiati"
-            placeholderTextColor={COLORS.inkMuted}
-            style={styles.input}
-          />
+            <Text style={styles.label}>Nama Dapur / Usaha</Text>
+            <TextInput
+              value={businessName}
+              onChangeText={(t) => {
+                setBusinessName(t);
+                setError('');
+              }}
+              placeholder="Contoh: Dapur Kue Bu Ani"
+              placeholderTextColor={COLORS.inkMuted}
+              style={styles.input}
+            />
 
-          <Text style={styles.label}>Nomor HP / WhatsApp</Text>
-          <TextInput
-            value={phone}
-            onChangeText={(t) => setPhone(t.replace(/[^0-9]/g, ''))}
-            keyboardType="number-pad"
-            placeholder="0812xxxxxxxx"
-            placeholderTextColor={COLORS.inkMuted}
-            style={[styles.input, styles.numInput]}
-          />
+            <Text style={styles.label}>Nama Pemilik</Text>
+            <TextInput
+              value={ownerName}
+              onChangeText={(t) => {
+                setOwnerName(t);
+                setError('');
+              }}
+              placeholder="Contoh: Bunda Ani"
+              placeholderTextColor={COLORS.inkMuted}
+              style={styles.input}
+            />
 
-          <Text style={styles.label}>Alamat Dapur</Text>
-          <TextInput
-            value={address}
-            onChangeText={setAddress}
-            placeholder="Contoh: Jl. Kartini No. 18"
-            placeholderTextColor={COLORS.inkMuted}
-            style={styles.input}
-          />
+            <Text style={styles.label}>Nomor WhatsApp Usaha</Text>
+            <TextInput
+              value={phone}
+              onChangeText={setPhone}
+              placeholder="0812xxxxxxxx"
+              placeholderTextColor={COLORS.inkMuted}
+              keyboardType="phone-pad"
+              style={styles.input}
+            />
 
-          <PrimaryButton
-            label="Simpan Perubahan"
-            icon="check"
-            onPress={handleSubmit}
-            style={styles.submitBtn}
-          />
+            <Text style={styles.label}>Alamat Dapur / Lapak</Text>
+            <TextInput
+              value={address}
+              onChangeText={setAddress}
+              placeholder="Jl. Melati No. 12"
+              placeholderTextColor={COLORS.inkMuted}
+              style={styles.input}
+            />
+
+            {error ? <Text style={styles.errorText}>{error}</Text> : null}
+
+            <ScalePressable scaleTo={0.97} onPress={handleSave}>
+              <View style={styles.saveBtn}>
+                <AppIcon name="check" size={18} color={COLORS.inkInverse} />
+                <Text style={styles.saveBtnText}>Simpan Profil Toko</Text>
+              </View>
+            </ScalePressable>
+          </ScrollView>
         </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
@@ -182,13 +222,13 @@ export const ProfileEditModal = ({ visible, profile, onClose, onSave }) => {
 };
 
 const styles = StyleSheet.create({
-  root: {
+  overlayWrap: {
     flex: 1,
     justifyContent: 'flex-end',
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(18, 18, 18, 0.44)',
+    backgroundColor: COLORS.overlay,
   },
   sheet: {
     backgroundColor: COLORS.bgPure,
@@ -196,23 +236,24 @@ const styles = StyleSheet.create({
     borderTopRightRadius: RADIUS.xxl,
     paddingHorizontal: SPACING.lg,
     paddingTop: 10,
+    maxHeight: '88%',
   },
   handle: {
-    width: 42,
+    width: 40,
     height: 4,
-    borderRadius: 2,
+    borderRadius: RADIUS.pill,
     backgroundColor: COLORS.borderStrong,
     alignSelf: 'center',
     marginBottom: 14,
   },
-  header: {
+  headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 8,
+    marginBottom: 14,
   },
   title: {
-    fontFamily: FONT.bold,
+    fontFamily: FONT.extraBold,
     fontSize: 18,
     lineHeight: 24,
     color: COLORS.inkPrimary,
@@ -220,42 +261,122 @@ const styles = StyleSheet.create({
   subtitle: {
     fontFamily: FONT.regular,
     fontSize: 12,
-    lineHeight: 16,
+    lineHeight: 17,
     color: COLORS.inkSecondary,
     marginTop: 2,
   },
   closeBtn: {
-    width: 38,
-    height: 38,
+    width: 40,
+    height: 40,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.bgCanvas,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  logoSection: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    backgroundColor: COLORS.bgCanvas,
+    borderRadius: RADIUS.xl,
+    padding: 12,
+    marginBottom: 4,
+  },
+  logoPreview: {
+    width: 56,
+    height: 56,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.bgPure,
+  },
+  logoFallback: {
+    width: 56,
+    height: 56,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.charcoal,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  logoFallbackText: {
+    fontFamily: FONT.extraBold,
+    fontSize: 18,
+    lineHeight: 22,
+    color: COLORS.inkInverse,
+  },
+  logoActions: {
+    flex: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  pickLogoBtn: {
+    minHeight: 38,
+    paddingHorizontal: 13,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.bgPure,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  pickLogoText: {
+    fontFamily: FONT.bold,
+    fontSize: 12,
+    lineHeight: 16,
+    color: COLORS.inkPrimary,
+  },
+  removeLogoBtn: {
+    minHeight: 38,
+    paddingHorizontal: 12,
     borderRadius: RADIUS.pill,
     backgroundColor: '#F3F3F5',
     alignItems: 'center',
     justifyContent: 'center',
   },
+  removeLogoText: {
+    fontFamily: FONT.bold,
+    fontSize: 12,
+    lineHeight: 16,
+    color: COLORS.accentDanger,
+  },
   label: {
     fontFamily: FONT.semiBold,
     fontSize: 12,
-    lineHeight: 16,
+    lineHeight: 17,
     color: COLORS.inkSecondary,
-    marginTop: 10,
+    marginTop: 12,
     marginBottom: 6,
   },
   input: {
-    minHeight: 46,
+    minHeight: 48,
+    borderRadius: RADIUS.md,
     backgroundColor: COLORS.bgCanvas,
-    borderRadius: RADIUS.lg,
     paddingHorizontal: 14,
     fontFamily: FONT.medium,
     fontSize: 14,
     lineHeight: 20,
     color: COLORS.inkPrimary,
   },
-  numInput: {
-    fontFamily: FONT.bold,
-    fontVariant: ['tabular-nums'],
+  errorText: {
+    fontFamily: FONT.semiBold,
+    fontSize: 12,
+    lineHeight: 17,
+    color: COLORS.accentDanger,
+    marginTop: 10,
   },
-  submitBtn: {
-    minHeight: 54,
+  saveBtn: {
     marginTop: 18,
+    marginBottom: 6,
+    minHeight: 52,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.charcoal,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  saveBtnText: {
+    fontFamily: FONT.bold,
+    fontSize: 15,
+    lineHeight: 20,
+    color: COLORS.inkInverse,
   },
 });

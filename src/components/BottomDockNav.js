@@ -1,8 +1,8 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Animated, StyleSheet } from 'react-native';
+import { View, Animated, Platform, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { COLORS, RADIUS, SHADOWS } from '../theme/tokens';
+import { COLORS, RADIUS } from '../theme/tokens';
 import { AppIcon } from './AppIcon';
 import { ScalePressable } from './UiPrimitives';
 
@@ -27,8 +27,9 @@ const SLOT_GAP = 8;
 const SLOT_STRIDE = SLOT_SIZE + SLOT_GAP;
 
 /**
- * BottomDockNav — Floating Pill Dock bergaya frosted glass transparan halus dengan
- * indikator lingkaran putih meluncur 60fps (useNativeDriver: true) untuk 5 tab utama.
+ * BottomDockNav — Floating Pill Dock bergaya frosted glass transparan bersih di Android & iOS.
+ * Menghindari elevation gelap di balik lapisan semi-transparan agar kaca tetap cerah & tajam,
+ * dengan indikator lingkaran putih meluncur 60fps (useNativeDriver: true).
  */
 export const BottomDockNav = ({ activeTab = 'Home', onSelectTab, navigation }) => {
   const insets = useSafeAreaInsets();
@@ -62,9 +63,9 @@ export const BottomDockNav = ({ activeTab = 'Home', onSelectTab, navigation }) =
 
   return (
     <View style={[styles.outerWrap, { bottom: bottomOffset }]} pointerEvents="box-none">
-      <View style={styles.pillShadowWrap}>
+      <View style={styles.pillFrame}>
+        {/* Halo tepi luar lembut sebagai pengganti elevation kusam di Android */}
         <View style={styles.pillGlassShell}>
-          {/* Lapisan kilau kaca buram (frosted glass) ringan & stabil di Android */}
           <Svg
             pointerEvents="none"
             width="100%"
@@ -72,10 +73,10 @@ export const BottomDockNav = ({ activeTab = 'Home', onSelectTab, navigation }) =
             style={StyleSheet.absoluteFill}
           >
             <Defs>
-              <LinearGradient id="dockGlassSheen" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.72" />
-                <Stop offset="48%" stopColor="#F5F5F8" stopOpacity="0.24" />
-                <Stop offset="100%" stopColor="#E4E4EC" stopOpacity="0.32" />
+              <LinearGradient id="dockGlassTop" x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.92" />
+                <Stop offset="45%" stopColor="#FFFFFF" stopOpacity="0.62" />
+                <Stop offset="100%" stopColor="#F1F2F6" stopOpacity="0.72" />
               </LinearGradient>
             </Defs>
             <Rect
@@ -83,9 +84,12 @@ export const BottomDockNav = ({ activeTab = 'Home', onSelectTab, navigation }) =
               y="0"
               width="100%"
               height="100%"
-              fill="url(#dockGlassSheen)"
+              fill="url(#dockGlassTop)"
             />
           </Svg>
+
+          {/* Garis kilau spekular tipis di sisi dalam atas */}
+          <View pointerEvents="none" style={styles.innerSpecHighlight} />
 
           <View style={styles.trackRow}>
             <Animated.View
@@ -110,8 +114,8 @@ export const BottomDockNav = ({ activeTab = 'Home', onSelectTab, navigation }) =
                     <AppIcon
                       name={tab.icon}
                       size={21}
-                      color={isActive ? COLORS.inkPrimary : '#4B4F56'}
-                      strokeWidth={isActive ? 2.15 : 1.85}
+                      color={isActive ? COLORS.inkPrimary : '#525760'}
+                      strokeWidth={isActive ? 2.2 : 1.85}
                       filled={isActive}
                     />
                   </View>
@@ -133,22 +137,38 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     zIndex: 50,
   },
-  pillShadowWrap: {
+  pillFrame: {
     borderRadius: RADIUS.pill,
-    shadowColor: '#121212',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.11,
-    shadowRadius: 24,
-    elevation: 8,
+    padding: 1,
+    backgroundColor: 'rgba(18, 18, 18, 0.06)',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#121212',
+        shadowOffset: { width: 0, height: 10 },
+        shadowOpacity: 0.1,
+        shadowRadius: 22,
+      },
+      android: {
+        elevation: 0,
+      },
+    }),
   },
   pillGlassShell: {
-    backgroundColor: 'rgba(245, 245, 249, 0.78)',
+    backgroundColor: 'rgba(255, 255, 255, 0.78)',
     borderRadius: RADIUS.pill,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.92)',
+    borderColor: 'rgba(255, 255, 255, 0.96)',
     paddingHorizontal: 8,
     paddingVertical: 7,
     overflow: 'hidden',
+  },
+  innerSpecHighlight: {
+    position: 'absolute',
+    top: 0,
+    left: 18,
+    right: 18,
+    height: 1,
+    backgroundColor: 'rgba(255, 255, 255, 0.95)',
   },
   trackRow: {
     flexDirection: 'row',
@@ -163,10 +183,20 @@ const styles = StyleSheet.create({
     width: SLOT_SIZE,
     height: SLOT_SIZE,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.pillActiveBg,
-    borderWidth: 0.75,
-    borderColor: 'rgba(18, 18, 18, 0.05)',
-    ...SHADOWS.pillActive,
+    backgroundColor: COLORS.bgPure,
+    borderWidth: 1,
+    borderColor: 'rgba(18, 18, 18, 0.07)',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#121212',
+        shadowOffset: { width: 0, height: 3 },
+        shadowOpacity: 0.1,
+        shadowRadius: 8,
+      },
+      android: {
+        elevation: 2,
+      },
+    }),
   },
   iconButton: {
     width: SLOT_SIZE,
