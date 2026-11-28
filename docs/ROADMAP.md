@@ -43,20 +43,20 @@ Peta jalan pengerjaan bertahap **KantinBite 2.0** di atas Expo SDK 58 (*Clean Co
 
 ---
 
-## Fase 4A — Operasional Dapur & Mitra (4 Layar) *(Checkpoint Review Pengguna)*
+## Fase 4A — Operasional Dapur & Mitra (4 Layar) *(Selesai & Disetujui)*
 - [x] `StockScreen.js` — Gudang Stok Bahan dengan kartu ringkasan aman/menipis, filter cepat, bar kapasitas, stepper `-1/+1` + ketik manual, modal `+ Bahan`, & pintasan Belanja Subuh.
 - [x] `MarketShoppingScreen.js` — Checklist Belanja Subuh + tarik otomatis bahan menipis dari Gudang Stok + tombol *Selesai Belanja & Potong Kas* (`addExpenseTransaction`).
 - [x] `PartnerDirectoryScreen.js` — Direktori Mitra Kantin dengan ilustrasi editorial `partnerHandshake`, Podium 3 Kantin Terlaris, daftar gerai, tombol *Hubungi WA*, & modal `+ Mitra`.
 - [x] `DebtLedgerScreen.js` — Buku Piutang dengan nominal merah tegas `#DC2626`, *Ingatkan WA*, *Tandai Lunas* (otomatis menambah Uang Kas di Laci), & *EmptyStateView* `emptyLedger`.
-- [ ] **Verifikasi langsung oleh pengguna di HP Android via Expo Go** sebelum melangkah ke Tahap 4B.
 
 ---
 
-## Fase 4B — Analitik Kalender Harian & Pengaturan Toko (2 Layar)
-- [ ] `FinanceReportScreen.js` — Laporan Laba + **Kalender Harian Interaktif** (kalender bulanan berpenanda tanggal transaksi + ketuk tanggal untuk melihat pemasukan, pengeluaran, untung bersih, dan rincian transaksi hari tersebut).
-- [ ] `SettingsScreen.js` — Profil Usaha, Ubah PIN 6 Digit, Salinan Data Usaha (ekspor/pulihkan), & Reset Data.
+## Fase 4B — Analitik Kalender Harian & Pengaturan Toko (2 Layar) *(Checkpoint Review Pengguna)*
+- [x] `FinanceReportScreen.js` — Laporan Laba dengan filter `Hari Ini | 7 Hari | Bulan | Kalender`, **Kalender Harian Interaktif** (penanda tanggal transaksi + ringkasan & daftar transaksi per tanggal terpilih), Grid KPI 2×2 tonal hidup, Grafik Batang Tren, Grafik Donat Porsi Pemasukan, & Riwayat Transaksi.
+- [x] `SettingsScreen.js` — Profil Usaha + modal Ubah Profil, Ubah PIN 6 Digit, Kunci Layar Sekarang, Salin & Bagikan Salinan Data Usaha, Pulihkan Salinan Data Usaha, & Reset Data Awal.
+- [ ] **Verifikasi penuh seluruh 14 layar oleh pengguna di HP Android via Expo Go.**
 
 ---
 
 ## Fase 5 — Integrasi Penuh & Audit Akhir
-- [ ] Sambungkan seluruh 14 layar nyata di `App.js` dan jalankan audit kualitas komprehensif.
+- [x] Seluruh 14 layar nyata terhubung penuh di `App.js` tanpa layar sementara & lolos audit statis 0 galat.

@@ -16,65 +16,25 @@ import {
   PlusJakartaSans_800ExtraBold,
 } from '@expo-google-fonts/plus-jakarta-sans';
 
-import { EDITORIAL_ASSETS } from './src/assets';
-import { AppHeader } from './src/components/AppHeader';
 import { BottomDockNav, TAB_ROUTE_TO_KEY } from './src/components/BottomDockNav';
-import { EmptyStateView } from './src/components/UiPrimitives';
 import { initStorage } from './src/db/storage';
 import { AuthScreen } from './src/screens/AuthScreen';
 import { ConsignmentScreen } from './src/screens/ConsignmentScreen';
 import { DashboardScreen } from './src/screens/DashboardScreen';
 import { DebtLedgerScreen } from './src/screens/DebtLedgerScreen';
+import { FinanceReportScreen } from './src/screens/FinanceReportScreen';
 import { HppScreen } from './src/screens/HppScreen';
 import { MarketShoppingScreen } from './src/screens/MarketShoppingScreen';
 import { PartnerDirectoryScreen } from './src/screens/PartnerDirectoryScreen';
 import { PosScreen } from './src/screens/PosScreen';
 import { ReceiptScreen } from './src/screens/ReceiptScreen';
 import { RecipeEditorScreen } from './src/screens/RecipeEditorScreen';
+import { SettingsScreen } from './src/screens/SettingsScreen';
 import { StockScreen } from './src/screens/StockScreen';
 import { WelcomeScreen } from './src/screens/WelcomeScreen';
 import { COLORS } from './src/theme/tokens';
 
 const Stack = createNativeStackNavigator();
-
-/**
- * Layar transisi bersih untuk 2 rute terakhir Tahap 4B (Laporan Laba & Pengaturan Toko).
- */
-const createPhasePreviewScreen = (title, isMainTab = false) => {
-  return function PhasePreviewScreen({ navigation }) {
-    return (
-      <View style={styles.previewRoot}>
-        <AppHeader
-          title={title}
-          subtitle="Tahap berikutnya"
-          onBack={() =>
-            navigation.navigate(
-              'Dashboard',
-              isMainTab ? { tabDirection: 'left' } : undefined
-            )
-          }
-        />
-        <View style={styles.previewCenter}>
-          <EmptyStateView
-            imageSource={EDITORIAL_ASSETS.emptyLedger}
-            title={`Halaman ${title}`}
-            description="Halaman ini akan dibangun pada tahap berikutnya setelah pengujian selesai."
-            actionLabel="Kembali ke Beranda"
-            onAction={() =>
-              navigation.navigate(
-                'Dashboard',
-                isMainTab ? { tabDirection: 'left' } : undefined
-              )
-            }
-          />
-        </View>
-      </View>
-    );
-  };
-};
-
-const SettingsPlaceholder = createPhasePreviewScreen('Akun & Pengaturan Toko', true);
-const FinanceReportPlaceholder = createPhasePreviewScreen('Laporan Laba', false);
 
 const tabTransitionOptions = ({ route }) => {
   const dir = route?.params?.tabDirection;
@@ -186,7 +146,7 @@ export default function App() {
             />
             <Stack.Screen
               name="Settings"
-              component={SettingsPlaceholder}
+              component={SettingsScreen}
               options={tabTransitionOptions}
             />
 
@@ -223,7 +183,7 @@ export default function App() {
             />
             <Stack.Screen
               name="FinanceReport"
-              component={FinanceReportPlaceholder}
+              component={FinanceReportScreen}
               options={detailSlideUpOptions}
             />
           </Stack.Navigator>
@@ -251,15 +211,5 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.bgPure,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  previewRoot: {
-    flex: 1,
-    backgroundColor: COLORS.bgCanvas,
-  },
-  previewCenter: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingHorizontal: 20,
-    paddingBottom: 112,
   },
 });
