@@ -919,7 +919,7 @@ export const addDebtRecord = async (record) => {
       id: 'd_' + Date.now(),
       daysLate: 0,
       status: 'unpaid',
-      dueDate: 'Hari Ini • Sesi Sore',
+      dueDate: 'Hari Ini (Sesi Sore)',
       ...record,
     };
     const updated = [newRecord, ...list];

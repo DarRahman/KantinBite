@@ -37,16 +37,24 @@ Peta jalan pengerjaan bertahap **KantinBite 2.0** di atas Expo SDK 58 (*Clean Co
 
 ---
 
-## Fase 3B — Resep & Modal HPP (2 Layar) *(Checkpoint Review Pengguna)*
+## Fase 3B — Resep & Modal HPP (2 Layar) *(Selesai & Disetujui)*
 - [x] `HppScreen.js` — Katalog Resep & HPP (Modal, Potongan, Jual, Untung bersih 1 baris sejajar, filter kategori & pencarian).
 - [x] `RecipeEditorScreen.js` — Racik & Edit Resep + unggah foto asli HP / 10 foto studio seragam `#F5F4F1` + rincian bahan live + **Simulator Margin 30% / 40% / 50% + input persen bebas** dengan 1 ketuk *Terapkan Harga*.
-- [ ] **Verifikasi langsung oleh pengguna di HP Android via Expo Go** sebelum melangkah ke Tahap 4A.
 
 ---
 
-## Fase 4 — Layar Dapur, Mitra & Analitik (6 Layar)
-- [ ] **Tahap 4A (Pasar & Stok):** `StockScreen.js` & `MarketShoppingScreen.js`.
-- [ ] **Tahap 4B (Mitra, Piutang, Laporan & Toko):** `PartnerDirectoryScreen.js`, `DebtLedgerScreen.js`, `FinanceReportScreen.js` *(termasuk **Kalender Harian Interaktif**: kalender bulanan berpenanda tanggal transaksi + ketuk tanggal untuk melihat total pemasukan, pengeluaran, untung bersih, dan rincian transaksi hari tersebut)*, & `SettingsScreen.js`.
+## Fase 4A — Operasional Dapur & Mitra (4 Layar) *(Checkpoint Review Pengguna)*
+- [x] `StockScreen.js` — Gudang Stok Bahan dengan kartu ringkasan aman/menipis, filter cepat, bar kapasitas, stepper `-1/+1` + ketik manual, modal `+ Bahan`, & pintasan Belanja Subuh.
+- [x] `MarketShoppingScreen.js` — Checklist Belanja Subuh + tarik otomatis bahan menipis dari Gudang Stok + tombol *Selesai Belanja & Potong Kas* (`addExpenseTransaction`).
+- [x] `PartnerDirectoryScreen.js` — Direktori Mitra Kantin dengan ilustrasi editorial `partnerHandshake`, Podium 3 Kantin Terlaris, daftar gerai, tombol *Hubungi WA*, & modal `+ Mitra`.
+- [x] `DebtLedgerScreen.js` — Buku Piutang dengan nominal merah tegas `#DC2626`, *Ingatkan WA*, *Tandai Lunas* (otomatis menambah Uang Kas di Laci), & *EmptyStateView* `emptyLedger`.
+- [ ] **Verifikasi langsung oleh pengguna di HP Android via Expo Go** sebelum melangkah ke Tahap 4B.
+
+---
+
+## Fase 4B — Analitik Kalender Harian & Pengaturan Toko (2 Layar)
+- [ ] `FinanceReportScreen.js` — Laporan Laba + **Kalender Harian Interaktif** (kalender bulanan berpenanda tanggal transaksi + ketuk tanggal untuk melihat pemasukan, pengeluaran, untung bersih, dan rincian transaksi hari tersebut).
+- [ ] `SettingsScreen.js` — Profil Usaha, Ubah PIN 6 Digit, Salinan Data Usaha (ekspor/pulihkan), & Reset Data.
 
 ---
 

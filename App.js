@@ -24,17 +24,21 @@ import { initStorage } from './src/db/storage';
 import { AuthScreen } from './src/screens/AuthScreen';
 import { ConsignmentScreen } from './src/screens/ConsignmentScreen';
 import { DashboardScreen } from './src/screens/DashboardScreen';
+import { DebtLedgerScreen } from './src/screens/DebtLedgerScreen';
 import { HppScreen } from './src/screens/HppScreen';
+import { MarketShoppingScreen } from './src/screens/MarketShoppingScreen';
+import { PartnerDirectoryScreen } from './src/screens/PartnerDirectoryScreen';
 import { PosScreen } from './src/screens/PosScreen';
 import { ReceiptScreen } from './src/screens/ReceiptScreen';
 import { RecipeEditorScreen } from './src/screens/RecipeEditorScreen';
+import { StockScreen } from './src/screens/StockScreen';
 import { WelcomeScreen } from './src/screens/WelcomeScreen';
 import { COLORS } from './src/theme/tokens';
 
 const Stack = createNativeStackNavigator();
 
 /**
- * Layar transisi bersih untuk rute Tahap 3B–4B yang belum dibangun.
+ * Layar transisi bersih untuk 2 rute terakhir Tahap 4B (Laporan Laba & Pengaturan Toko).
  */
 const createPhasePreviewScreen = (title, isMainTab = false) => {
   return function PhasePreviewScreen({ navigation }) {
@@ -70,11 +74,6 @@ const createPhasePreviewScreen = (title, isMainTab = false) => {
 };
 
 const SettingsPlaceholder = createPhasePreviewScreen('Akun & Pengaturan Toko', true);
-
-const StockPlaceholder = createPhasePreviewScreen('Gudang Stok Bahan', false);
-const MarketShoppingPlaceholder = createPhasePreviewScreen('Belanja Subuh', false);
-const PartnerDirectoryPlaceholder = createPhasePreviewScreen('Direktori Mitra Kantin', false);
-const DebtLedgerPlaceholder = createPhasePreviewScreen('Buku Piutang', false);
 const FinanceReportPlaceholder = createPhasePreviewScreen('Laporan Laba', false);
 
 const tabTransitionOptions = ({ route }) => {
@@ -204,22 +203,22 @@ export default function App() {
             />
             <Stack.Screen
               name="Stock"
-              component={StockPlaceholder}
+              component={StockScreen}
               options={detailSlideUpOptions}
             />
             <Stack.Screen
               name="MarketShopping"
-              component={MarketShoppingPlaceholder}
+              component={MarketShoppingScreen}
               options={detailSlideUpOptions}
             />
             <Stack.Screen
               name="PartnerDirectory"
-              component={PartnerDirectoryPlaceholder}
+              component={PartnerDirectoryScreen}
               options={detailSlideUpOptions}
             />
             <Stack.Screen
               name="DebtLedger"
-              component={DebtLedgerPlaceholder}
+              component={DebtLedgerScreen}
               options={detailSlideUpOptions}
             />
             <Stack.Screen
