@@ -217,8 +217,10 @@ export const PosScreen = ({ navigation }) => {
         {/* Katalog Jajanan Gaya Sogee POS */}
         <PosCatalogList
           products={filteredProducts}
+          totalProductsCount={products.length}
           cart={cart}
           onUpdateQty={updateCartQty}
+          onAddFirstProduct={() => navigation.navigate('RecipeEditor')}
           onResetFilters={() => {
             setSearchQuery('');
             setSelectedCategory('Semua');

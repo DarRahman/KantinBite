@@ -62,3 +62,30 @@ Peta jalan pengerjaan bertahap **KantinBite 2.0** di atas Expo SDK 58 (*Clean Co
 - [x] Pembaruan seluruh aset identitas aplikasi KantinBite 2.0 di `assets/` (`icon.png`, `adaptive-icon.png`, `splash.png`, `favicon.png`) & penyelarasan `app.json` (`2.0.0`).
 - [x] Audit & polish mikro 360dp lintas 14 layar (pil kategori `RecipeBasicsCard`, tab periode `FinanceReportScreen`, sel kalender `FinanceCalendarCard`, nol `fontWeight`, `paddingBottom >= 120` di atas dock).
 - [x] Pembersihan berkas sisa tak terpakai (`public/assets/aistudio/` & gambar temporer) serta audit statis penuh 0 galat pada seluruh 14 layar nyata.
+
+---
+
+## Fase 5A-1 — Dokumentasi, Multi-Akun Toko Lokal, Onboarding Toko Baru, Catat/Hapus Kas & Grafik Nyata *(Selesai)*
+- [x] Sinkronisasi seluruh berkas dokumentasi (`docs/PRD.md`, `docs/WORKFLOW_FLOWCHART.md`, `docs/ASSET_PLAN.md`, `docs/ROADMAP.md`, `AGENTS.md`) menjadi 15 layar & arsitektur multi-toko lokal.
+- [x] Fondasi Multi-Akun Toko Lokal di `src/db/storage.js` & `src/db/demoSeed.js` (isolasi 100% per toko, Mode Demo terpisah, PIN aktif/nonaktif, API siap migrasi SQLite).
+- [x] Layar ke-15 `ShopSetupScreen.js`, pembaruan `WelcomeScreen.js` (Buat Toko Baru / Coba Mode Demo / Masuk ke Toko Tersimpan + `SavedShopsModal`), & `App.js` *session recall* otomatis.
+- [x] Modal **Catat Kas Manual** (`CashEntryModal`) + **Rincian & Hapus Transaksi** (`TransactionDetailModal`) terhubung di Beranda & Laporan Laba.
+- [x] Perhitungan **Grafik 7 Hari Nyata** dari transaksi aktual (`computeWeeklyTrendFromActivities`) + tampilan kosong hangat beraksi langsung di Beranda, Kasir Lapak, & Titip Kantin untuk toko baru.
+
+---
+
+## Fase 5A-2 — Kelola Multi-Toko di Pengaturan & Penyempurnaan Operasional Nyata *(Berikutnya)*
+- [ ] Pembaruan `SettingsScreen` (pusat daftar toko, ganti toko aktif, tambah toko baru, keluar ke sambutan, hapus toko, saklar Aktif/Nonaktif PIN).
+- [ ] Pembaruan `AuthScreen` (dukungan multi-akun, hilangkan bocoran PIN bawaan pada toko pribadi, pintasan ganti toko).
+- [ ] Sinkronisasi **Belanja Subuh → Gudang Stok Bahan** otomatis saat selesai belanja.
+- [ ] Edit & Hapus Mitra Kantin + statistik mitra nyata, Edit & Hapus Bahan Stok, Catat Piutang Manual, dan Buka Ulang Nota Digital dari riwayat transaksi.
+
+---
+
+## Fase 5B — Migrasi Penyimpanan ke `expo-sqlite` *(Terencana)*
+- [ ] Migrasi lapisan penyimpanan multi-toko dari `AsyncStorage` ke basis data lokal `expo-sqlite` dengan skema relasional ber-`shop_id` dan migrasi data otomatis tanpa kehilangan catatan.
+
+---
+
+## Fase 5C — Build & Uji APK Android Produksi *(Terencana)*
+- [ ] Konfigurasi EAS / Android build rilis, pengujian menyeluruh di perangkat Android fisik, dan paket APK siap distribusi.

@@ -9,6 +9,8 @@ import {
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppHeader } from '../components/AppHeader';
+import { AppIcon } from '../components/AppIcon';
+import { CashEntryModal } from '../components/CashEntryModal';
 import { IncomeDonutCard, PeriodBarChart } from '../components/Charts';
 import {
   FinanceCalendarCard,
@@ -17,7 +19,13 @@ import {
 } from '../components/FinanceCalendarCard';
 import { FinanceKpiGrid } from '../components/FinanceKpiGrid';
 import { FinanceTransactionList } from '../components/FinanceTransactionList';
-import { getCashflow } from '../db/storage';
+import { TransactionDetailModal } from '../components/TransactionDetailModal';
+import { ScalePressable } from '../components/UiPrimitives';
+import {
+  addManualCashTransaction,
+  deleteCashflowActivity,
+  getCashflow,
+} from '../db/storage';
 import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
 
 const PERIOD_TABS = [
@@ -41,6 +49,8 @@ export const FinanceReportScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
   const [period, setPeriod] = useState('7d');
   const [activities, setActivities] = useState([]);
+  const [cashModalVisible, setCashModalVisible] = useState(false);
+  const [selectedActivity, setSelectedActivity] = useState(null);
 
   const initialToday = useMemo(() => new Date(), []);
   const [viewYear, setViewYear] = useState(initialToday.getFullYear());
@@ -226,12 +236,34 @@ export const FinanceReportScreen = ({ navigation }) => {
     setSelectedDateKey(toDateKey(now));
   }, []);
 
+  const handleSaveManualCash = useCallback(async (payload) => {
+    const updated = await addManualCashTransaction(payload);
+    setActivities(Array.isArray(updated?.activities) ? updated.activities : []);
+  }, []);
+
+  const handleDeleteActivity = useCallback(async (activityId) => {
+    const updated = await deleteCashflowActivity(activityId);
+    setActivities(Array.isArray(updated?.activities) ? updated.activities : []);
+  }, []);
+
   return (
     <View style={styles.root}>
       <AppHeader
         title="Laporan Laba"
         subtitle="Arus kas, tren & kalender harian"
         onBack={() => navigation.goBack()}
+        rightComponent={
+          <ScalePressable
+            scaleTo={0.94}
+            onPress={() => setCashModalVisible(true)}
+            accessibilityLabel="Catat kas manual"
+          >
+            <View style={styles.addKasPill}>
+              <AppIcon name="plus" size={14} color={COLORS.inkInverse} />
+              <Text style={styles.addKasText}>Kas</Text>
+            </View>
+          </ScalePressable>
+        }
       />
 
       <ScrollView
@@ -287,6 +319,7 @@ export const FinanceReportScreen = ({ navigation }) => {
               showDateBadge={false}
               emptyTitle="Belum Ada Catatan di Tanggal Ini"
               emptyDescription="Ketuk tanggal lain yang memiliki penanda titik di kalender untuk melihat rincian transaksinya."
+              onPressActivity={setSelectedActivity}
             />
           </>
         ) : (
@@ -316,11 +349,25 @@ export const FinanceReportScreen = ({ navigation }) => {
               activities={filteredActivities}
               showDateBadge={period !== 'today'}
               emptyTitle="Belum Ada Transaksi"
-              emptyDescription="Catat penjualan kasir, setoran kantin, atau belanja subuh agar langsung tercatat di laporan ini."
+              emptyDescription="Catat penjualan kasir, setoran kantin, atau kas manual agar langsung tercatat di laporan ini."
+              onPressActivity={setSelectedActivity}
             />
           </>
         )}
       </ScrollView>
+
+      <CashEntryModal
+        visible={cashModalVisible}
+        onClose={() => setCashModalVisible(false)}
+        onSubmit={handleSaveManualCash}
+      />
+
+      <TransactionDetailModal
+        visible={Boolean(selectedActivity)}
+        activity={selectedActivity}
+        onClose={() => setSelectedActivity(null)}
+        onDelete={handleDeleteActivity}
+      />
     </View>
   );
 };
@@ -362,6 +409,22 @@ const styles = StyleSheet.create({
   },
   segLabelActive: {
     fontFamily: FONT.bold,
+    color: COLORS.inkInverse,
+  },
+  addKasPill: {
+    minHeight: 38,
+    paddingHorizontal: 13,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.charcoal,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
+  },
+  addKasText: {
+    fontFamily: FONT.bold,
+    fontSize: 12,
+    lineHeight: 16,
     color: COLORS.inkInverse,
   },
 });

@@ -1,10 +1,42 @@
 # Workflow & Flowchart — KantinBite 2.0
 
-Dokumen ini memetakan **alur kerja harian pengguna (Subuh → Sore)**, **peta navigasi 13 layar**, serta **diagram alur (*flowchart*) input–proses–penyimpanan** untuk setiap fitur utama **KantinBite 2.0**.
+Dokumen ini memetakan **alur masuk multi-toko**, **alur kerja harian pengguna (Subuh → Sore)**, **peta navigasi 15 layar**, serta **diagram alur (*flowchart*) input–proses–penyimpanan** untuk setiap fitur utama **KantinBite 2.0**.
 
 ---
 
-## 1. Siklus Harian Pedagang (*Daily Kitchen-to-Canteen Loop*)
+## 1. Alur Buka Aplikasi & Sesi Multi-Toko (*Startup & Session Recall*)
+
+```
+                   [Pengguna Buka Aplikasi KantinBite 2.0]
+                                     │
+                                     ▼
+                    Muat font Plus Jakarta Sans + cek
+                    getBootSession() (@kantinbite_active_shop_id)
+                                     │
+                 ┌───────────────────┴───────────────────┐
+                 ▼                                       ▼
+      [Belum Ada Toko Aktif]                   [Sudah Ada Toko Aktif]
+                 │                                       │
+                 ▼                            Cek profile.pinEnabled
+         ┌──────────────┐                        ┌───────┴───────┐
+         │ WelcomeScreen│                        ▼               ▼
+         └──────┬───────┘                 [PIN Aktif]     [PIN Nonaktif]
+       ┌────────┼────────┐                       │               │
+       ▼        ▼        ▼                       ▼               ▼
+  [Buat Toko] [Demo]  [Toko Tersimpan]      ┌────────┐     ┌───────────┐
+       │        │        │                  │AuthScr.│────▶│ Dashboard │
+       ▼        │        ▼                  └────────┘     └───────────┘
+  ┌──────────┐  │   [Pilih Toko]                 ▲
+  │ShopSetup │  │        │                       │
+  │(Rp0/PIN) │  │        └─── PIN aktif? ────────┘
+  └────┬─────┘  │                 │ Tidak
+       │        │                 ▼
+       └────────┴───────────▶ [DashboardScreen]
+```
+
+---
+
+## 2. Siklus Harian Pedagang (*Daily Kitchen-to-Canteen Loop*)
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────┐
@@ -29,185 +61,153 @@ Dokumen ini memetakan **alur kerja harian pengguna (Subuh → Sore)**, **peta na
  │    (Input Retur) │    └──▶ [Belum Bayar] ──▶ Masuk Buku Piutang ──▶ Tagih WA
  └────────┬─────────┘
           ▼
- ┌──────────────────┐        ┌──────────────────┐
- │ 8. Cek Laci Sore │───────▶│ 9. Laporan Laba  │
- │  (Cocok/Selisih) │        │ (Hari/7Hr/Bulan) │
- └──────────────────┘        └──────────────────┘
+ ┌──────────────────┐        ┌──────────────────┐        ┌──────────────────┐
+ │ 8. Cek Laci Sore │───────▶│ 9. Catat/Koreksi │───────▶│ 10. Laporan Laba │
+ │  (Cocok/Selisih) │        │    Kas Manual    │        │ (+Kalender Hari) │
+ └──────────────────┘        └──────────────────┘        └──────────────────┘
 ```
 
 ---
 
-## 2. Peta Navigasi 5 Tab Bawah & 13 Layar
+## 3. Peta Navigasi 5 Tab Bawah & 15 Layar
 
 ```
-                          ┌───────────────────────┐
-                          │   AuthScreen (PIN)    │
-                          │   Kunci 6 Digit Toko  │
-                          └───────────┬───────────┘
-                                      │ PIN Benar
-                                      ▼
+               ┌─────────────────┐      ┌─────────────────────┐
+               │  WelcomeScreen  │─────▶│   ShopSetupScreen   │
+               └────────┬────────┘      │  (Daftar Toko Baru) │
+                        │               └──────────┬──────────┘
+                        ▼                          │
+                 ┌─────────────┐                   │
+                 │ AuthScreen  │ (jika PIN aktif)  │
+                 └──────┬──────┘                   │
+                        └────────────┬─────────────┘
+                                     ▼
 ┌────────────────────────────────────────────────────────────────────────────┐
-│                      BOTTOM DOCK NAV (5 TAB UTAMA)                         │
+│                FLOATING PILL DOCK FROSTED GLASS (5 TAB UTAMA)              │
 ├─────────────┬──────────────┬──────────────┬──────────────┬─────────────────┤
 │  1. BERANDA │  2. TITIP    │  3. KASIR    │  4. RESEP    │   5. TOKO       │
 │  Dashboard  │ Consignment  │     Pos      │     Hpp      │   Settings      │
 └──────┬──────┴──────┬───────┴──────┬───────┴──────┬───────┴────────┬────────┘
        │             │              │              │                │
        ├─▶ Stock     ├─▶ Partner    ├─▶ Receipt    ├─▶ RecipeEditor ├─▶ Finance
-       │   (Gudang)  │   Directory  │   (Nota WA)  │   (+Margin)    │   Report
-       ├─▶ Market    │   (+Podium)  │              │                │   (Hari/
-       │   Shopping  ├─▶ DebtLedger │              │                │    7Hr/
-       ├─▶ Global    │   (Piutang)  │              │                │    Bln)
-       │   Search    └─▶ Receipt    │              │                └─▶ Auth
-       │   (Kue &        (Nota WA)  │              │                    (Kunci)
-       │    Mitra)                  │              │
-       └─▶ Cek Laci                 │              │
-           (Modal)                  │              │
+       ├─▶ Market    │   Directory  │   (Nota WA)  │   (+Margin)    │   Report
+       ├─▶ Catat Kas ├─▶ DebtLedger │              │                │   (+Kalender)
+       ├─▶ Detail Tx └─▶ Receipt    │              │                └─▶ Auth /
+       └─▶ Cek Laci      (Nota WA)  │              │                    Ganti Toko
 ```
 
-### Sinkronisasi `activeTab` di Seluruh 13 Layar
+### Sinkronisasi `activeTab` di Seluruh 15 Layar
 | Tab Aktif | Layar yang Mengaktifkan Tab Ini |
 |---|---|
-| `Home` (Beranda) | `DashboardScreen`, `StockScreen`, `MarketShoppingScreen` |
-| `Consignment` (Titip) | `ConsignmentScreen`, `PartnerDirectoryScreen`, `DebtLedgerScreen` |
+| `Home` (Beranda) | `DashboardScreen` |
+| `Consignment` (Titip) | `ConsignmentScreen` |
 | `Pos` (Kasir) | `PosScreen` |
-| `Hpp` (Resep) | `HppScreen`, `RecipeEditorScreen` |
-| `Settings` (Toko) | `SettingsScreen`, `FinanceReportScreen` |
-| *(Tanpa Dock Bawah)* | `AuthScreen`, `ReceiptScreen` |
+| `Hpp` (Resep) | `HppScreen` |
+| `Settings` (Toko) | `SettingsScreen` |
+| *(Layar Penuh Tanpa Dock)* | `WelcomeScreen`, `ShopSetupScreen`, `AuthScreen`, `RecipeEditorScreen`, `ReceiptScreen`, `StockScreen`, `MarketShoppingScreen`, `PartnerDirectoryScreen`, `DebtLedgerScreen`, `FinanceReportScreen` |
 
 ---
 
-## 3. Flowchart Detail Fitur Utama
+## 4. Flowchart Detail Fitur Utama
 
-### A. Pencarian Global di Beranda (*Fitur Baru v2.0*)
+### A. Pencarian Global di Beranda
 ```
 [Pengguna ketik di kolom cari Beranda]
            │
            ▼
-   Query kosong? ──Ya──▶ Tampilkan Beranda normal (Hero, Grid, Etalase, Kas)
+   Query kosong? ──Ya──▶ Tampilkan Beranda normal (Saldo, Grid 4x2, KPI, Grafik, Etalase, Kas)
            │
          Tidak
            ▼
    Filter paralel (case-insensitive):
-   ├─▶ Katalog Kue/Resep (nama, kategori, bahan)
-   └─▶ Daftar Mitra Kantin (nama gerai, pengurus, lokasi)
+   ├─▶ Katalog Kue/Resep (nama, kategori)
+   └─▶ Daftar Mitra Kantin (nama gerai, pengurus)
            │
            ▼
    Ada hasil? ──Tidak──▶ Tampilkan EmptyStateView ("Belum ditemukan")
            │
           Ya
            ▼
-   Tampilkan hasil terkelompok:
-   ├─▶ Seksi "Kue & Resep"  ──▶ Ketuk ──▶ Buka RecipeEditor / Kasir
+   ├─▶ Seksi "Kue & Resep"  ──▶ Ketuk ──▶ Buka RecipeEditor
    └─▶ Seksi "Mitra Kantin" ──▶ Ketuk ──▶ Buka Consignment (terpilih mitra tsb)
 ```
 
-### B. Titip Jual Kantin Multi-Kue (*Fitur Baru v2.0*)
+### B. Titip Jual Kantin Multi-Kue
 ```
-[Pilih Mode: 06:00 Antar Pagi / 15:30 Rekap Sore]
-                      │
-                      ▼
-       [Pilih Mitra Kantin dari kartu gulir]
-                      │
-                      ▼
-       [Daftar Kue Titipan untuk Mitra Ini]
-       ├─▶ Tambah jenis kue dari katalog resep (+ Tambah Kue)
-       ├─▶ Atur jumlah Titip Pagi (-5 / +5) tiap baris kue
-       ├─▶ (Mode Sore) Atur Sisa Retur Sore (-1 / +1, maks = titip)
-       └─▶ Hitung otomatis per baris:
-           laku = titip - retur
-           subtotal = laku × (hargaJual - potonganKantin)
-                      │
-                      ▼
-       [Ringkasan Total: Total Kue Laku & Total Wajib Setor Bersih]
-                      │
-          ┌───────────┴───────────┐
-          ▼                       ▼
-    [Mode Pagi]             [Mode Sore]
-          │                       │
-          ▼                       ├─▶ Pilih Status: [Lunas Tunai] atau [Catat Piutang]
-   Simpan sesi aktif              │
-   ke @kantinbite_consignment     ├─▶ Jika LUNAS:
-   (Status: 'active')             │     • Tambah catatan masuk ke @kantinbite_cashflow
-          │                       │     • Update saldo Kas di Laci
-          ▼                       ├─▶ Jika PIUTANG:
-   Toast konfirmasi               │     • Tambah tagihan ke @kantinbite_debts
-   "Titipan Pagi Tersimpan"       │     • Tambah nominal piutang pada mitra kantin
-                                  │
-                                  ▼
-                         Simpan sesi selesai
-                         ──▶ Navigasi ke ReceiptScreen (Nota Multi-Kue + Kirim WA)
+[Belum ada mitra?] ──Ya──▶ Tampilkan EmptyStateView ("Tambah Mitra Pertama" → PartnerDirectory)
+        │ Tidak
+        ▼
+[Pilih Mode: Antar Pagi / Rekap Sore] → [Pilih Chip Mitra Kantin]
+        │
+        ▼
+[Daftar Kue Titipan Multi-Kue] (-1 / +1 / ketik manual)
+  • Mode Pagi: hanya hitung Total Titip & Perkiraan Nilai Titipan (tanpa retur lama)
+  • Mode Sore: input Sisa Retur Sore → laku = titip - retur → subtotal = laku × hargaBersih
+        │
+   ┌────┴──────────────────────┐
+   ▼                           ▼
+[Mode Pagi]               [Mode Sore]
+Simpan sesi aktif         ├─▶ Lunas Tunai  ──▶ addIncomeTransaction() + Nota WA
+                          └─▶ Catat Piutang ──▶ addDebtRecord() + updateCanteenDebt() + Nota WA
 ```
 
 ### C. Kasir Lapak POS & Pembayaran Cepat
 ```
+[Toko baru 0 produk?] ──Ya──▶ EmptyStateView ("Tambah Kue Pertama" → RecipeEditor)
+        │ Tidak
+        ▼
 [Cari / Filter Kategori] ──▶ [Ketuk + / - pada kartu jajanan]
-                                        │
-                                        ▼
-                         Keranjang terisi (>0 item)?
-                                        │ Ya
-                                        ▼
-               [Floating Dark Checkout Bar: "X Kue • Rp Y | Bayar →"]
-                                        │ Ketuk Bayar
-                                        ▼
-               [Modal Pembayaran Cepat]
-               ├─▶ Pilih nominal cepat: [Uang Pas] [5rb] [10rb] [20rb] [50rb]
-               │   atau ketik uang diterima manual
-               ├─▶ Hitung otomatis: kembalian = uangDiterima - total
-               └─▶ Validasi: uangDiterima >= total?
-                         │ Ya
-                         ▼
-               [Selesaikan & Buat Nota]
-               ├─▶ Tambah pemasukan source='pos' ke @kantinbite_cashflow
-               ├─▶ Kurangi stok display produk terjual
-               ├─▶ Kosongkan keranjang
-               └─▶ Navigasi ke ReceiptScreen (Struk Kasir + Kirim WA)
+        │ Keranjang > 0
+        ▼
+[Floating Dark Checkout Bar] ──▶ [Modal Pembayaran Cepat: Uang Pas / pecahan / manual]
+        │ uangDiterima >= total
+        ▼
+[Selesaikan & Buat Nota]
+├─▶ addPosTransaction() (tambah kas + kurangi stok)
+└─▶ Navigasi ke ReceiptScreen (Struk Kasir + Kirim WA)
 ```
 
-### D. Racik Resep & Simulator Margin 30% / 40% / 50% (*Fitur Baru v2.0*)
+### D. Catat Kas Manual (`+ Uang Masuk` / `- Uang Keluar`) *(Baru di Tahap 5A-1)*
 ```
-[Input Nama Kue, Kategori, Hasil Porsi Adonan, Potongan Kantin]
-                      │
-                      ▼
-[Tambah / Edit / Hapus Bahan Adonan & Biaya]
-                      │
-                      ▼
-[Hitung Otomatis Real-Time]
-  totalModalAdonan = Σ biayaBahan
-  modalPerKue (HPP) = Math.round(totalModalAdonan / porsi)
-                      │
-                      ▼
-[Simulator Margin Cepat: Pil 30% | 40% | 50%]
-  • Panggil calculateSuggestedPrices(modalPerKue, marginTerpilih)
-  • Tampilkan pratinjau: Rekomendasi Harga Jual & Harga Setor Kantin
-  • Ketuk "Terapkan Harga" ──▶ Isi kolom Harga Jual otomatis
-                      │
-                      ▼
-[Hitung Perkiraan Untung Bersih = hargaJual - modalPerKue - potonganKantin]
-                      │
-                      ▼
-[Pilih Gambar Kue (Galeri Katalog / Unggah Foto HP)] ──▶ [Simpan Resep]
+[Ketuk "+ Catat Kas" di Beranda atau "+ Kas" di Laporan Laba]
+                           │
+                           ▼
+             [Buka CashEntryModal (Slide-up 60fps)]
+             ├─▶ Pilih Jenis: [Uang Masuk (#15803D)] atau [Uang Keluar (#DC2626)]
+             ├─▶ Pilih Chip Kategori Cepat:
+             │     • Keluar: Gas & Minyak, Listrik & Air, Sewa Lapak, Tarik Pribadi, Lainnya
+             │     • Masuk : Modal Tambahan, Pesanan Khusus, Lainnya
+             ├─▶ Masukkan Nominal Rupiah (number-pad) & Catatan Singkat
+             └─▶ Ketuk [Simpan Catatan Kas]
+                           │
+                           ▼
+             addManualCashTransaction() pada toko aktif:
+             ├─▶ Tambah entri ke activities toko aktif (dateISO sekarang)
+             ├─▶ Update walletBalance (+/- nominal)
+             ├─▶ Hitung ulang totalIncomeToday, totalExpenseToday & weeklyTrend (7 hari nyata)
+             └─▶ Refresh Beranda / Laporan Laba secara real-time
 ```
 
-### E. Laporan Laba dengan Filter Periode (*Fitur Baru v2.0*)
+### E. Hapus / Koreksi Transaksi *(Baru di Tahap 5A-1)*
 ```
-[Pilih Segmented Filter: Hari Ini | 7 Hari | Bulan]
-                      │
-                      ▼
-[Filter entri @kantinbite_cashflow berdasarkan dateISO dalam rentang aktif]
-                      │
-                      ▼
-[Agregasi Otomatis]
-  ├─▶ KPI 1: Total Pemasukan
-  ├─▶ KPI 2: Total Pengeluaran (Belanja Subuh)
-  ├─▶ KPI 3: Perkiraan Untung Bersih (Pemasukan - Pengeluaran)
-  ├─▶ KPI 4: Jumlah Transaksi
-  ├─▶ Grafik Batang: Agregasi per jam/hari/minggu + sorot puncak dengan callout pill
-  ├─▶ Grafik Donat: Porsi Kasir Lapak (source='pos') vs Titip Kantin (consignment/debt)
-  └─▶ Daftar Riwayat Arus Kas sesuai periode terpilih
+[Ketuk baris transaksi di Catatan Kas Beranda atau Riwayat Laporan Laba]
+                           │
+                           ▼
+         [Buka TransactionDetailModal (Rincian Transaksi)]
+         • Menampilkan judul, catatan, kategori, tanggal/jam, & nominal hijau/merah
+                           │
+                           ▼
+             [Ketuk "Hapus Transaksi" → Alert Konfirmasi]
+                           │ Konfirmasi Hapus
+                           ▼
+            deleteCashflowActivity(activityId) pada toko aktif:
+            ├─▶ Hapus entri dari activities toko aktif
+            ├─▶ Kembalikan dampak saldo walletBalance (hapus masuk → kurangi; hapus keluar → tambah)
+            ├─▶ Hitung ulang totalIncomeToday, totalExpenseToday & weeklyTrend (7 hari nyata)
+            └─▶ Refresh Beranda / Laporan Laba secara real-time
 ```
 
-### F. Belanja Subuh, Stok, Piutang & Cadangan Data
-- **Belanja Subuh → Kas:** Centang item belanja → ketuk *Selesai Belanja & Potong Kas* → tambahkan entri pengeluaran `source: 'market_shopping'` ke `@kantinbite_cashflow` → saldo Beranda berkurang otomatis.
-- **Pelunasan Buku Piutang → Kas:** Ketuk *Tandai Lunas* pada tagihan mitra → status utang berubah `'paid'`, saldo `debt` mitra dikurangi, dan entri pemasukan `source: 'debt_payment'` masuk ke `@kantinbite_cashflow`.
-- **Cadangan & Pulihkan Data:** Ekspor seluruh kunci `@kantinbite_*` sebagai teks cadangan (salin ke papan klip / bagikan file), dan pulihkan kembali dengan validasi struktur sebelum menimpa penyimpanan lokal.
+### F. Racik Resep, Simulator Margin & Laporan Kalender
+- **Racik Resep & Simulator Margin:** Input bahan → hitung HPP real-time → pilih `30% | 40% | 50%` atau ketik persen bebas → 1 ketuk *Terapkan Harga* → simpan ke katalog produk toko aktif.
+- **Laporan Laba & Kalender Harian:** Filter `Hari Ini | 7 Hari | Bulan | Kalender` menyaring `activities` nyata toko aktif, merender KPI 2×2, grafik batang dinamis, grafik donat, serta kalender bulanan interaktif.
+- **Belanja Subuh, Piutang & Cadangan Data:** Seluruh operasi berjalan terisolasi pada `activeShopId` yang sedang dibuka.

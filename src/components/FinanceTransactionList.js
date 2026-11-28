@@ -4,7 +4,7 @@ import { EDITORIAL_ASSETS } from '../assets';
 import { COLORS, FONT, RADIUS, SHADOWS } from '../theme/tokens';
 import { formatDateIndo, formatRupiah } from '../utils/formatters';
 import { AppIcon } from './AppIcon';
-import { EmptyStateView } from './UiPrimitives';
+import { EmptyStateView, ScalePressable } from './UiPrimitives';
 
 /**
  * FinanceTransactionList — Daftar riwayat transaksi kas bersih dengan
@@ -16,6 +16,7 @@ export const FinanceTransactionList = ({
   emptyTitle = 'Belum Ada Transaksi',
   emptyDescription = 'Belum ada catatan pemasukan atau pengeluaran pada periode yang dipilih.',
   showDateBadge = true,
+  onPressActivity,
 }) => {
   if (!activities.length) {
     return (
@@ -44,42 +45,46 @@ export const FinanceTransactionList = ({
             : item.time || 'Hari ini';
 
         return (
-          <View
+          <ScalePressable
             key={item.id || `tx_${idx}`}
-            style={[styles.row, !isLast && styles.divider]}
+            scaleTo={0.985}
+            onPress={() => onPressActivity && onPressActivity(item)}
+            accessibilityLabel={`Rincian transaksi ${item.title}`}
           >
-            <View style={styles.iconCircle}>
-              <AppIcon
-                name={isIncome ? 'arrow-down-left' : 'arrow-up-right'}
-                size={17}
-                color={isIncome ? COLORS.accentEmerald : COLORS.accentDanger}
-              />
-            </View>
+            <View style={[styles.row, !isLast && styles.divider]}>
+              <View style={styles.iconCircle}>
+                <AppIcon
+                  name={isIncome ? 'arrow-down-left' : 'arrow-up-right'}
+                  size={17}
+                  color={isIncome ? COLORS.accentEmerald : COLORS.accentDanger}
+                />
+              </View>
 
-            <View style={styles.infoWrap}>
-              <Text style={styles.txTitle} numberOfLines={1}>
-                {item.title}
-              </Text>
-              <Text style={styles.txSub} numberOfLines={1}>
-                {item.subtitle || item.tag || 'Catatan kas'}
-              </Text>
-              <Text style={styles.txMeta} numberOfLines={1}>
-                {item.tag || (isIncome ? 'Pemasukan' : 'Pengeluaran')} {dateLabel}
+              <View style={styles.infoWrap}>
+                <Text style={styles.txTitle} numberOfLines={1}>
+                  {item.title}
+                </Text>
+                <Text style={styles.txSub} numberOfLines={1}>
+                  {item.subtitle || item.tag || 'Catatan kas'}
+                </Text>
+                <Text style={styles.txMeta} numberOfLines={1}>
+                  {item.tag || (isIncome ? 'Pemasukan' : 'Pengeluaran')} {dateLabel}
+                </Text>
+              </View>
+
+              <Text
+                style={[
+                  styles.amount,
+                  {
+                    color: isIncome ? COLORS.accentEmerald : COLORS.accentDanger,
+                  },
+                ]}
+              >
+                {isIncome ? '+' : '-'}
+                {formatRupiah(item.amount)}
               </Text>
             </View>
-
-            <Text
-              style={[
-                styles.amount,
-                {
-                  color: isIncome ? COLORS.accentEmerald : COLORS.accentDanger,
-                },
-              ]}
-            >
-              {isIncome ? '+' : '-'}
-              {formatRupiah(item.amount)}
-            </Text>
-          </View>
+          </ScalePressable>
         );
       })}
     </View>

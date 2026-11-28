@@ -1,0 +1,300 @@
+import React, { useEffect, useRef } from 'react';
+import {
+  Modal,
+  View,
+  Text,
+  TouchableOpacity,
+  Animated,
+  Alert,
+  StyleSheet,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
+import { formatDateIndo, formatRupiah } from '../utils/formatters';
+import { AppIcon } from './AppIcon';
+import { ScalePressable } from './UiPrimitives';
+
+/**
+ * TransactionDetailModal — Rincian catatan kas & aksi Hapus Transaksi (koreksi saldo otomatis).
+ */
+export const TransactionDetailModal = ({
+  visible,
+  activity,
+  onClose,
+  onDelete,
+}) => {
+  const insets = useSafeAreaInsets();
+  const slideY = useRef(new Animated.Value(280)).current;
+  const fade = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (visible) {
+      slideY.setValue(280);
+      fade.setValue(0);
+      Animated.parallel([
+        Animated.timing(fade, { toValue: 1, duration: 190, useNativeDriver: true }),
+        Animated.spring(slideY, {
+          toValue: 0,
+          tension: 92,
+          friction: 13,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    }
+  }, [visible, fade, slideY]);
+
+  if (!activity) return null;
+
+  const isIncome = activity.type !== 'expense';
+  const dateObj = activity.dateISO ? new Date(activity.dateISO) : null;
+  const formattedDate =
+    dateObj && !isNaN(dateObj.getTime())
+      ? `${formatDateIndo(dateObj)} (${activity.time || '09:00'})`
+      : activity.time || 'Hari ini';
+
+  const confirmDelete = () => {
+    Alert.alert(
+      'Hapus Transaksi Ini?',
+      `Catatan "${activity.title}" sebesar ${formatRupiah(
+        activity.amount
+      )} akan dihapus dan saldo Uang Kas di Laci otomatis disesuaikan kembali.`,
+      [
+        { text: 'Batal', style: 'cancel' },
+        {
+          text: 'Hapus',
+          style: 'destructive',
+          onPress: async () => {
+            if (onDelete) {
+              await onDelete(activity.id);
+            }
+            onClose();
+          },
+        },
+      ]
+    );
+  };
+
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="none"
+      onRequestClose={onClose}
+    >
+      <View style={styles.overlayWrap}>
+        <Animated.View style={[styles.backdrop, { opacity: fade }]}>
+          <TouchableOpacity
+            style={StyleSheet.absoluteFill}
+            activeOpacity={1}
+            onPress={onClose}
+          />
+        </Animated.View>
+
+        <Animated.View
+          style={[
+            styles.sheet,
+            {
+              paddingBottom: Math.max(insets.bottom, 16) + 14,
+              transform: [{ translateY: slideY }],
+            },
+          ]}
+        >
+          <View style={styles.handle} />
+
+          <View style={styles.headerRow}>
+            <View
+              style={[
+                styles.typeBadge,
+                {
+                  backgroundColor: isIncome ? COLORS.tileSage : COLORS.tileRose,
+                },
+              ]}
+            >
+              <AppIcon
+                name={isIncome ? 'arrow-down-left' : 'arrow-up-right'}
+                size={15}
+                color={isIncome ? COLORS.accentEmerald : COLORS.accentDanger}
+              />
+              <Text
+                style={[
+                  styles.typeBadgeText,
+                  {
+                    color: isIncome ? COLORS.accentEmerald : COLORS.accentDanger,
+                  },
+                ]}
+              >
+                {isIncome ? 'Uang Masuk' : 'Uang Keluar'}
+              </Text>
+            </View>
+
+            <TouchableOpacity
+              onPress={onClose}
+              style={styles.closeBtn}
+              accessibilityLabel="Tutup rincian transaksi"
+            >
+              <AppIcon name="x" size={18} color={COLORS.inkPrimary} />
+            </TouchableOpacity>
+          </View>
+
+          <Text
+            style={[
+              styles.amountBig,
+              { color: isIncome ? COLORS.accentEmerald : COLORS.accentDanger },
+            ]}
+          >
+            {isIncome ? '+' : '-'}
+            {formatRupiah(activity.amount)}
+          </Text>
+
+          <View style={styles.detailCard}>
+            <View style={styles.detailRow}>
+              <Text style={styles.detailLabel}>Judul</Text>
+              <Text style={styles.detailValue}>{activity.title}</Text>
+            </View>
+            <View style={styles.divider} />
+            <View style={styles.detailRow}>
+              <Text style={styles.detailLabel}>Catatan</Text>
+              <Text style={styles.detailValue}>
+                {activity.subtitle || '-'}
+              </Text>
+            </View>
+            <View style={styles.divider} />
+            <View style={styles.detailRow}>
+              <Text style={styles.detailLabel}>Kategori</Text>
+              <Text style={styles.detailValue}>
+                {activity.tag || (isIncome ? 'Pemasukan' : 'Pengeluaran')}
+              </Text>
+            </View>
+            <View style={styles.divider} />
+            <View style={styles.detailRow}>
+              <Text style={styles.detailLabel}>Waktu</Text>
+              <Text style={styles.detailValue}>{formattedDate}</Text>
+            </View>
+          </View>
+
+          <ScalePressable
+            scaleTo={0.97}
+            onPress={confirmDelete}
+            accessibilityLabel="Hapus transaksi ini"
+          >
+            <View style={styles.deleteBtn}>
+              <AppIcon name="trash" size={17} color={COLORS.accentDanger} />
+              <Text style={styles.deleteBtnText}>Hapus Transaksi</Text>
+            </View>
+          </ScalePressable>
+        </Animated.View>
+      </View>
+    </Modal>
+  );
+};
+
+const styles = StyleSheet.create({
+  overlayWrap: {
+    flex: 1,
+    justifyContent: 'flex-end',
+  },
+  backdrop: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: COLORS.overlay,
+  },
+  sheet: {
+    backgroundColor: COLORS.bgPure,
+    borderTopLeftRadius: RADIUS.xxl,
+    borderTopRightRadius: RADIUS.xxl,
+    paddingHorizontal: SPACING.lg,
+    paddingTop: 10,
+  },
+  handle: {
+    width: 40,
+    height: 4,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.borderStrong,
+    alignSelf: 'center',
+    marginBottom: 14,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+  typeBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: RADIUS.pill,
+  },
+  typeBadgeText: {
+    fontFamily: FONT.bold,
+    fontSize: 12,
+    lineHeight: 16,
+  },
+  closeBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.bgCanvas,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  amountBig: {
+    fontFamily: FONT.extraBold,
+    fontSize: 30,
+    lineHeight: 38,
+    letterSpacing: -0.7,
+    fontVariant: ['tabular-nums'],
+    marginBottom: 16,
+  },
+  detailCard: {
+    backgroundColor: COLORS.bgCanvas,
+    borderRadius: RADIUS.xl,
+    paddingHorizontal: 16,
+    paddingVertical: 6,
+    marginBottom: 18,
+  },
+  detailRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    paddingVertical: 11,
+    gap: 12,
+  },
+  detailLabel: {
+    fontFamily: FONT.medium,
+    fontSize: 13,
+    lineHeight: 18,
+    color: COLORS.inkSecondary,
+  },
+  detailValue: {
+    flex: 1,
+    textAlign: 'right',
+    fontFamily: FONT.semiBold,
+    fontSize: 13,
+    lineHeight: 19,
+    color: COLORS.inkPrimary,
+    fontVariant: ['tabular-nums'],
+  },
+  divider: {
+    height: 1,
+    backgroundColor: COLORS.borderSubtle,
+  },
+  deleteBtn: {
+    minHeight: 52,
+    borderRadius: RADIUS.pill,
+    backgroundColor: '#F3F3F5',
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  deleteBtnText: {
+    fontFamily: FONT.bold,
+    fontSize: 14,
+    lineHeight: 19,
+    color: COLORS.accentDanger,
+  },
+});

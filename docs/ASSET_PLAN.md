@@ -16,10 +16,10 @@ Seluruh aset ilustrasi **KantinBite 2.0** dirancang seragam dengan kompas visual
 
 | Kunci (`EDITORIAL_ASSETS`) | File Lokal | Rasio | Penempatan |
 |---|---|---|---|
-| `welcomeEditorial` | `img_welcome_editorial.jpg` | `4:3` | `WelcomeScreen` (Onboarding perdana ala Sogee POS) |
-| `emptyLedger` | `img_empty_ledger.jpg` | `4:3` | `DebtLedgerScreen` saat semua piutang lunas & state kosong tenang |
-| `emptySearch` | `img_empty_search.jpg` | `4:3` | Pencarian global `DashboardScreen` / `PosScreen` saat hasil nihil |
-| `partnerHandshake` | `img_partner_handshake.jpg` | `16:9` | `PartnerDirectoryScreen` (header kemitraan kantin) |
+| `welcomeEditorial` | `img_welcome_editorial.jpg` | `4:3` | `WelcomeScreen` (Onboarding multi-toko & Mode Demo ala Sogee POS) & aksen editorial `ShopSetupScreen` |
+| `emptyLedger` | `img_empty_ledger.jpg` | `4:3` | `DebtLedgerScreen`, `FinanceReportScreen`, `PosScreen`, & tampilan kosong toko baru (0 produk / 0 transaksi) |
+| `emptySearch` | `img_empty_search.jpg` | `4:3` | Pencarian global `DashboardScreen` & pencarian `PosScreen` saat hasil nihil |
+| `partnerHandshake` | `img_partner_handshake.jpg` | `16:9` | `PartnerDirectoryScreen` (header kemitraan) & tampilan kosong `ConsignmentScreen` saat toko baru belum memiliki mitra |
 
 ---
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Animated,
 } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { AppIcon } from '../components/AppIcon';
@@ -32,23 +33,28 @@ const getInitials = (name = 'Dapur Bunda') => {
 export const AuthScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
   const [profile, setProfile] = useState({
-    businessName: 'Dapur Berkah Bunda',
-    ownerName: 'Bunda Sumiati',
+    businessName: 'KantinBite',
+    ownerName: 'Pemilik',
     pin: '123456',
+    isDemoMode: false,
   });
   const [pinInput, setPinInput] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const shakeAnim = useRef(new Animated.Value(0)).current;
 
-  useEffect(() => {
-    let active = true;
-    getProfile().then((p) => {
-      if (active && p) setProfile(p);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      setPinInput('');
+      setErrorMsg('');
+      getProfile().then((p) => {
+        if (active && p) setProfile(p);
+      });
+      return () => {
+        active = false;
+      };
+    }, [])
+  );
 
   const triggerShake = () => {
     Animated.sequence([
@@ -81,7 +87,10 @@ export const AuthScreen = ({ navigation }) => {
       const expectedPin = String(profile.pin || '123456');
       if (next === expectedPin) {
         setTimeout(() => {
-          navigation.replace('Dashboard');
+          navigation.reset({
+            index: 0,
+            routes: [{ name: 'Dashboard' }],
+          });
         }, 120);
       } else {
         triggerShake();
@@ -179,8 +188,10 @@ export const AuthScreen = ({ navigation }) => {
         <View style={styles.feedbackSlot}>
           {errorMsg ? (
             <Text style={styles.errorText}>{errorMsg}</Text>
+          ) : profile.isDemoMode ? (
+            <Text style={styles.hintText}>PIN Demo: 123456</Text>
           ) : (
-            <Text style={styles.hintText}>PIN bawaan: 123456</Text>
+            <Text style={styles.hintText}>Keamanan PIN toko aktif</Text>
           )}
         </View>
       </View>

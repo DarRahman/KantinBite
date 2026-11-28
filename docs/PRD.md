@@ -40,84 +40,95 @@ Aplikasi POS umum hanya mencatat transaksi saat pembeli membayar di kasir. **Kan
 
 ---
 
-## 4. Cakupan Lengkap 14 Layar Inti + 4 Peningkatan Fitur v2.0
+## 4. Cakupan Lengkap 15 Layar Inti + Peningkatan Operasional v2.0
 
-### Modul A — Sambutan, Keamanan & Beranda Operasional
+### Arsitektur Multi-Akun Toko Lokal & Mode Demo Terpisah
+- Mendukung **banyak akun toko lokal terpisah di 1 perangkat** (misalnya 2–3 dapur/lapak berbeda), di mana profil, resep/kue, mitra kantin, titipan, stok, belanja subuh, piutang, cek laci, dan arus kas masing-masing toko **100% terisolasi**.
+- **Mode Demo Terpisah (`Dapur Berkah Bunda`):** Tersedia langsung dari Layar Sambutan untuk uji coba dan presentasi tanpa mencampuri buku kas toko asli pengguna.
+- **Keamanan PIN Fleksibel (Aktif / Nonaktif):** Pemilik toko bebas memilih apakah ingin mengunci buku kas dengan PIN 6 angka atau langsung masuk ke Beranda tanpa PIN, dan bisa diubah kapan saja di Pengaturan Toko.
 
-#### 1. Layar Sambutan (`WelcomeScreen`) *(Baru di v2.0 — Terinspirasi Sogee POS)*
-- Tampilan pembuka bersih berlatar putih murni `#FFFFFF` saat pertama kali membuka aplikasi.
-- Judul editorial besar rata kiri (*"Kelola Kue & Setoran Kantin Jadi Rapi"*) + subteks tenang.
-- Ilustrasi monoline tinta hitam berukuran besar (`welcomeEditorial`) menyatu mulus tanpa kotak bingkai.
-- Satu tombol kapsul Charcoal `#121212` (`Mulai Sekarang →`) menuju `AuthScreen`.
+---
 
-#### 2. Masuk & Kunci PIN (`AuthScreen`)
-- Latar putih murni `#FFFFFF` ultra-bersih ala aplikasi finansial modern, dengan tombol kembali ke Layar Sambutan.
-- Menampilkan nama dapur & sapaan pemilik, 6 titik lingkaran indikator PIN yang halus, dan **keypad angka besar (`28px`) tanpa border kotak kaku**.
-- Validasi PIN 6 digit terhadap data tersimpan (bawaan `123456`, dapat diubah di Pengaturan).
+### Modul A — Sambutan, Daftar Toko Baru, Keamanan & Beranda Operasional
 
-#### 3. Beranda Kas (`DashboardScreen`) — *+ Peningkatan v2.0: Pencarian Global*
-- **Header Ringkas (*Sales Management*):** Pil profil kompak di kiri (avatar inisial + nama usaha & pemilik) dan 2 tombol bundar putih di kanan (*Kunci Layar* + *Pengaturan*).
-- **Sapaan Editorial & Pencarian Global Instan *(Fitur Baru v2.0)*:** Kolom pencarian lembut tanpa border yang langsung memfilter **Kue / Resep** dan **Mitra Kantin** secara instan.
-- **Deretan Pil Aksi Cepat Horizontal:** Menggantikan kotak kolam 8 ikon lama — pil gulir horizontal cepat menuju *Kasir Lapak*, *Titip Kantin*, *Belanja Subuh*, *Gudang Stok*, *Hitung HPP*, *Buku Piutang*, *Mitra Kantin*, dan *Laporan Laba*.
-- **Kartu Saldo Putih Bersih (`Uang Kas di Laci`):** Kartu putih murni di bagian atas dengan nominal Charcoal `32px` (`tabular-nums`), tombol sembunyikan/tampilkan saldo (`••••••`), dan pil **Cek Laci Sore** (membuka modal hitung uang fisik laci & status selisih real-time).
+#### 1. Layar Sambutan (`WelcomeScreen`) *(v2.0 — Terinspirasi Sogee POS)*
+- Tampilan pembuka bersih berlatar putih murni `#FFFFFF` saat pertama kali membuka aplikasi atau saat beralih toko.
+- Judul editorial besar rata kiri (*"Kelola Kue & Setoran Kantin Jadi Rapi"*) + ilustrasi monoline tinta hitam (`welcomeEditorial`) menyatu mulus tanpa bingkai.
+- Dua jalur utama yang jelas: tombol kapsul Charcoal `#121212` **Buat Toko Baru** (menuju `ShopSetupScreen`) dan tombol sekunder tenang **Coba Mode Demo** (langsung membuka akun contoh terpisah `Dapur Berkah Bunda`). Jika sudah ada toko tersimpan di HP, tampil pintasan ringkas **Masuk ke Toko Tersimpan** untuk memilih toko secara cepat.
+
+#### 2. Pendaftaran Toko Baru (`ShopSetupScreen`) *(Baru di Tahap 5A-1)*
+- Layar bersih putih murni `#FFFFFF` ramah satu tangan untuk memulai usaha nyata dari Rp 0.
+- Form ringkas berisi: **Nama Usaha / Dapur**, **Nama Pemilik**, **Uang Kas Awal di Laci** (bawaan `0`, `number-pad`), dan saklar **Kunci dengan PIN 6 Angka** (aktif → muncul kolom PIN 6 angka; nonaktif → keterangan tenang bahwa kasir langsung terbuka tanpa PIN).
+- Mengetuk **Buka Buku Kas** membuat akun toko baru yang benar-benar bersih (saldo awal sesuai input, 0 kue, 0 mitra, 0 transaksi) dan langsung masuk ke Beranda.
+
+#### 3. Masuk & Kunci PIN (`AuthScreen`)
+- Latar putih murni `#FFFFFF` ultra-bersih dengan identitas toko yang sedang aktif, 6 titik indikator PIN, dan **keypad angka besar (`28px`) tanpa border kotak kaku**.
+- Otomatis muncul saat aplikasi dibuka kembali apabila toko aktif menyalakan kunci PIN; jika kunci PIN nonaktif, aplikasi langsung masuk ke `DashboardScreen`.
+
+#### 4. Beranda Kas (`DashboardScreen`) — *+ Pencarian Global, Catat Kas Manual & Grafik 7 Hari Nyata*
+- **Header Ringkas (*Sales Management*):** Pil profil kompak di kiri (avatar inisial + nama usaha & pemilik) dan 2 tombol bundar putih di kanan (*Kunci Layar / Ganti Toko* + *Pengaturan*).
+- **Sapaan Editorial & Pencarian Global Instan:** Kolom pencarian lembut tanpa border yang langsung memfilter **Kue / Resep** dan **Mitra Kantin** secara instan.
+- **Kartu Saldo Putih Bersih (`Uang Kas di Laci`):** Kartu putih murni di bagian atas dengan nominal Charcoal `32px` (`tabular-nums`), tombol sembunyikan/tampilkan saldo (`••••••`), pil **+ Catat Kas** (membuka modal Catat Kas Manual), dan pil **Cek Laci Sore**.
+- **Grid Menu 4×2 Ikon Garis Monokrom + Lembar "Semua Menu":** 1 kartu putih berisi 7 fitur utama + tombol ke-8 *Semua Menu* dengan ikon Charcoal `#121212` di atas lingkaran netral `#F3F3F5`.
 - **Grid Metrik 2×2 Tonal Hidup:**
   1. **Masuk Hari Ini** (Tonal Sage `#ECF5EC`)
-  2. **Belanja Subuh** (Tonal Rose `#FBECEB`)
+  2. **Pengeluaran Hari Ini** (Tonal Rose `#FBECEB`)
   3. **Kue Laku Hari Ini** + chip persentase serapan (Tonal Sand `#F7F1E8`)
   4. **Piutang Kantin** + jumlah gerai (Tonal Lilac `#EFEDF8`, ketuk → Buku Piutang)
-- **Grafik Penjualan 7 Hari (*Sales Management*):** Kartu putih dengan batang membulat *soft coral* + batang aktif *periwinkle* yang bisa diketuk untuk memindahkan kartu *callout* nominal harian.
-- **Etalase Jajanan Pagi Ini (*Sogee POS*):** Daftar vertikal bersih dalam kartu putih berpemisah garis halus, thumbnail kue besar, harga jual, stok, dan untung bersih per kue.
-- **Catatan Kas Terbaru:** Daftar 4 transaksi terakhir + tombol *Lihat Semua* menuju Laporan Laba.
-- **Navigasi Bawah:** *Floating Pill Dock* melayang ramping (khusus 5 ikon bersih).
+- **Grafik Penjualan 7 Hari Nyata:** Dihitung langsung dari catatan transaksi aktual 7 hari kalender terakhir (bukan angka contoh statis), dengan batang membulat *soft coral* + batang aktif *periwinkle*.
+- **Etalase Jajanan Pagi & Catatan Kas Terbaru:** Mendukung tampilan kosong hangat beraksi langsung (*+ Tambah Kue Pertama*, *+ Catat Kas*) untuk toko baru, serta ketuk baris transaksi untuk melihat rincian & **Hapus/Koreksi Transaksi**.
+- **Navigasi Bawah:** *Floating Pill Dock* kaca buram (*frosted glass*) melayang ramping khusus 5 ikon bersih.
 
 ---
 
 ### Modul B — Konsinyasi Kantin *(Fitur Pembeda Utama)*
 
-#### 4. Titip Jual Kantin (`ConsignmentScreen`) — *+ Peningkatan v2.0: Titip Multi-Kue*
-- Mode Switch **06:00 Antar Pagi** | **15:30 Rekap Sore** + tracker siklus harian.
-- Kartu pilih mitra kantin lapang + tombol `+ Mitra Baru` & `Direktori`.
-- **Titip Multi-Kue Sekaligus:** Tambah 1 hingga beberapa jenis kue dalam satu sesi titipan untuk satu kantin, lengkap dengan stepper ramah jempol (`Titip Pagi` & `Sisa Retur Sore`), kalkulasi otomatis **Total Wajib Setor Bersih**, pilihan **Lunas Tunai** atau **Catat Piutang**, lalu lanjut ke `ReceiptScreen`.
+#### 5. Titip Jual Kantin (`ConsignmentScreen`) — *+ Titip Multi-Kue*
+- Mode Switch **Antar Pagi** | **Rekap Sore** berpil aktif Charcoal `#121212`.
+- Deretan chip mitra kantin ringkas + tombol `+ Mitra Baru` & `Direktori`, serta tampilan kosong ramah (*Tambah Mitra Pertama*) saat toko baru belum memiliki mitra kantin.
+- **Titip Multi-Kue Sekaligus:** Tambah 1 hingga beberapa jenis kue dalam satu sesi titipan untuk satu kantin, lengkap dengan stepper `-1 / +1` & input ketik manual, kalkulasi otomatis **Total Wajib Setor Bersih**, pilihan **Lunas Tunai** atau **Catat Piutang**, lalu lanjut ke `ReceiptScreen`.
 
-#### 11. Direktori Mitra Kantin (`PartnerDirectoryScreen`)
-- Ilustrasi editorial serah-terima tampah (`partnerHandshake`), podium 3 kantin terlaris, daftar lengkap gerai mitra, tombol **Hubungi WA**, dan modal **Tambah Mitra Baru**.
+#### 12. Direktori Mitra Kantin (`PartnerDirectoryScreen`)
+- Ilustrasi editorial serah-terima tampah (`partnerHandshake`), podium 3 kantin terlaris, daftar lengkap gerai mitra, tombol **Hubungi WA**, dan modal **Tambah Mitra Baru** (edit/hapus mitra & statistik nyata dijadwalkan di Tahap 5A-2).
 
-#### 12. Buku Piutang (`DebtLedgerScreen`)
-- Total piutang tertunda, daftar tagihan aktif dengan tombol **Ingatkan WA** & **Tandai Lunas** (otomatis menambah Uang Kas di Laci), serta empty state editorial `emptyLedger` saat semua lunas.
+#### 13. Buku Piutang (`DebtLedgerScreen`)
+- Total piutang tertunda, daftar tagihan aktif dengan tombol **Ingatkan WA** & **Tandai Lunas** (otomatis menambah Uang Kas di Laci), serta empty state editorial `emptyLedger` saat semua lunas (catat piutang manual dijadwalkan di Tahap 5A-2).
 
 ---
 
 ### Modul C — Kasir Lapak & Nota Digital
 
-#### 5. Kasir Lapak POS (`PosScreen`)
-- Pencarian, pil kategori (*Semua, Gorengan Gurih, Kue Basah, Manis*), daftar/grid jajanan dengan stepper `- qty +`, **Floating Dark Checkout Bar (`#121212`)**, dan modal pembayaran cepat (*Uang Pas*, pecahan cepat, kembalian otomatis) → `ReceiptScreen`.
+#### 6. Kasir Lapak POS (`PosScreen`)
+- Pencarian, pil kategori (*Semua, Gorengan Gurih, Kue Basah, Manis*), daftar jajanan dengan stepper `- qty +`, tampilan kosong ramah untuk toko baru (*Tambah Kue Pertama*), **Floating Dark Checkout Bar (`#121212`)**, dan modal pembayaran cepat → `ReceiptScreen`.
 
-#### 8. Nota Digital WhatsApp (`ReceiptScreen`)
+#### 9. Nota Digital WhatsApp (`ReceiptScreen`)
 - Struk digital bersih untuk **Kasir Lapak** maupun **Setoran Titip Kantin Multi-Kue**, lengkap dengan tombol **Kirim ke WhatsApp**, **Salin Teks Nota**, dan **Kembali ke Beranda**.
 
 ---
 
 ### Modul D — Dapur, Resep HPP, Stok & Belanja Subuh
 
-#### 6. Katalog Resep & HPP (`HppScreen`)
+#### 7. Katalog Resep & HPP (`HppScreen`)
 - Daftar resep bersih menampilkan visual kue, **Modal HPP**, **Potongan Kantin**, **Harga Jual**, dan **Untung Bersih** sejajar (`tabular-nums`).
 
-#### 7. Racik & Edit Resep (`RecipeEditorScreen`) — *+ Peningkatan v2.0: Simulator Margin 30% / 40% / 50% + Persen Bebas*
+#### 8. Racik & Edit Resep (`RecipeEditorScreen`) — *+ Simulator Margin 30% / 40% / 50% + Persen Bebas*
 - Form nama kue, kategori, porsi, potongan kantin, rincian bahan adonan, pilih dari 10 foto studio seragam (`#F5F4F1`) atau foto asli HP (`expo-document-picker`), serta **Simulator Margin 30% / 40% / 50% + input persen bebas** dengan tombol 1 ketuk **Terapkan Harga**.
 
-#### 9. Gudang Stok Bahan (`StockScreen`)
-- Filter *Semua / Menipis*, daftar stok bersih dengan progres kapasitas, update cepat `- / +`, tambah bahan baru, dan pintasan ke Belanja Subuh.
+#### 10. Gudang Stok Bahan (`StockScreen`)
+- Filter *Semua / Menipis*, daftar stok bersih dengan progres kapasitas, update cepat `- / +` + input ketik manual, tambah bahan baru, dan pintasan ke Belanja Subuh (edit/hapus bahan & sinkronisasi otomatis dari Belanja Subuh dijadwalkan di Tahap 5A-2).
 
-#### 10. Belanja Subuh (`MarketShoppingScreen`)
+#### 11. Belanja Subuh (`MarketShoppingScreen`)
 - Checklist belanja pasar subuh dengan estimasi biaya & tombol **Selesai Belanja & Potong Kas**.
 
 ---
 
-### Modul E — Laporan & Pengaturan Toko
+### Modul E — Laporan, Catat Kas Manual & Pengaturan Toko
 
-#### 13. Laporan Laba (`FinanceReportScreen`) — *+ Peningkatan v2.0: Filter Periode & Kalender Harian Interaktif*
-- Filter periode **Hari Ini | 7 Hari | Bulan**, grid KPI 2×2 tonal hidup, grafik batang interaktif, grafik donat porsi **Kasir vs Titip Kantin**, dan riwayat transaksi lengkap.
-- **Kalender Harian Interaktif:** Kalender bulanan lengkap dengan penanda tanggal yang memiliki aktivitas transaksi; pengguna dapat mengetuk tanggal mana pun untuk langsung melihat total pemasukan, total pengeluaran, untung bersih, dan rincian transaksi khusus di hari tersebut.
+#### 14. Laporan Laba (`FinanceReportScreen`) — *+ Filter Periode, Kalender Harian Interaktif, Catat Kas Manual & Hapus Transaksi*
+- Filter periode **Hari Ini | 7 Hari | Bulan | Kalender**, tombol cepat **+ Kas** untuk Catat Kas Manual (`+ Uang Masuk` hijau / `- Uang Keluar` merah lengkap dengan chip kategori cepat seperti *Gas & Minyak*, *Listrik & Air*, *Sewa Lapak*, *Tarik Pribadi*, *Modal Tambahan*, *Pesanan Khusus*).
+- Grid KPI 2×2 tonal hidup, grafik batang interaktif nyata, grafik donat porsi **Kasir vs Titip Kantin**, dan riwayat transaksi yang dapat diketuk untuk melihat rincian serta **Hapus Transaksi** (otomatis menghitung ulang saldo kas, total hari ini, dan tren 7 hari).
+- **Kalender Harian Interaktif:** Kalender bulanan lengkap dengan penanda tanggal yang memiliki aktivitas transaksi; pengguna dapat mengetuk tanggal mana pun untuk langsung melihat ringkasan dan daftar transaksi khusus pada hari tersebut.
 
-#### 14. Akun & Pengaturan Toko (`SettingsScreen`)
+#### 15. Akun & Pengaturan Toko (`SettingsScreen`)
 - Profil dapur, ubah profil, kunci layar, ubah PIN 6 digit, simpan/pulihkan salinan data usaha lokal, dan reset data awal.
+- *(Tahap 5A-2)*: Pusat kelola multi-akun toko (daftar toko, ganti toko aktif, buat toko baru, keluar ke halaman sambutan, hapus toko), saklar Aktif/Nonaktif PIN, dan manajemen transaksi lanjutan.

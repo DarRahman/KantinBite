@@ -3,12 +3,17 @@ import { View, Text, ScrollView, Linking, Alert, StyleSheet } from 'react-native
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
+import { EDITORIAL_ASSETS } from '../assets';
 import { AppIcon } from '../components/AppIcon';
 import { ConsignmentAddSnackModal } from '../components/ConsignmentAddSnackModal';
 import { ConsignmentItemCard } from '../components/ConsignmentItemCard';
 import { ConsignmentPartnerBar } from '../components/ConsignmentPartnerBar';
 import { ConsignmentSummaryCard } from '../components/ConsignmentSummaryCard';
-import { ScalePressable, SegmentedTabs } from '../components/UiPrimitives';
+import {
+  EmptyStateView,
+  ScalePressable,
+  SegmentedTabs,
+} from '../components/UiPrimitives';
 import {
   addDebtRecord,
   addIncomeTransaction,
@@ -88,11 +93,7 @@ export const ConsignmentScreen = ({ navigation, route }) => {
     }
     const defaultProd = products[0];
     const unitNet = defaultProd
-      ? Math.max(
-          100,
-          (Number(defaultProd.price) || 1200) -
-            (Number(defaultProd.canteenCut) || 200)
-        )
+      ? Math.max(100, (Number(defaultProd.price) || 1200) - (Number(defaultProd.canteenCut) || 200))
       : 1000;
     return {
       partnerId: activeCanteen.id,
@@ -104,28 +105,24 @@ export const ConsignmentScreen = ({ navigation, route }) => {
       noteCode: '#KB-' + String(Date.now()).slice(-6),
       dateISO: new Date().toISOString(),
       items: defaultProd
-        ? [
-            {
-              productId: defaultProd.id,
-              name: defaultProd.name,
-              icon: defaultProd.icon || defaultProd.type,
-              customImageUri: defaultProd.customImageUri,
-              unitNetPrice: unitNet,
-              initialQty: 25,
-              returnQty: 0,
-              soldQty: 25,
-              subtotal: 25 * unitNet,
-            },
-          ]
+        ? [{
+            productId: defaultProd.id,
+            name: defaultProd.name,
+            icon: defaultProd.icon || defaultProd.type,
+            customImageUri: defaultProd.customImageUri,
+            unitNetPrice: unitNet,
+            initialQty: 25,
+            returnQty: 0,
+            soldQty: 25,
+            subtotal: 25 * unitNet,
+          }]
         : [],
     };
   }, [activeCanteen, sessionMap, products, mode]);
 
   const updateCurrentItems = (updater) => {
     if (!activeCanteen || !currentSession) return;
-    const nextItems = normalizeConsignmentItems(
-      updater(currentSession.items || [])
-    );
+    const nextItems = normalizeConsignmentItems(updater(currentSession.items || []));
     setSessionMap((prev) => ({
       ...prev,
       [activeCanteen.id]: {
@@ -140,10 +137,7 @@ export const ConsignmentScreen = ({ navigation, route }) => {
   };
 
   const handleAddSnack = (prod) => {
-    const unitNet = Math.max(
-      100,
-      (Number(prod.price) || 1000) - (Number(prod.canteenCut) || 0)
-    );
+    const unitNet = Math.max(100, (Number(prod.price) || 1000) - (Number(prod.canteenCut) || 0));
     updateCurrentItems((items) => [
       ...items,
       {
@@ -290,87 +284,119 @@ export const ConsignmentScreen = ({ navigation, route }) => {
           </ScalePressable>
         </View>
 
-        {/* Mode Switch */}
-        <SegmentedTabs
-          options={MODE_OPTIONS}
-          value={mode}
-          onChange={(val) => {
-            setMode(val);
-            setSavedBanner('');
-          }}
-        />
-
-        {/* Pilih Mitra Kantin */}
-        <ConsignmentPartnerBar
-          canteens={canteens}
-          selectedId={activeCanteen?.id}
-          onSelect={(id) => {
-            setSelectedPartnerId(id);
-            setSavedBanner('');
-          }}
-          onOpenDirectory={() => navigation.navigate('PartnerDirectory')}
-          onContactWa={handleContactWa}
-        />
-
-        {/* Daftar Multi-Kue Titipan */}
-        <View style={styles.itemsHeader}>
-          <View>
-            <Text style={styles.sectionTitle}>Daftar Kue Titipan</Text>
-            <Text style={styles.sectionSub}>
-              {(currentSession?.items || []).length} jenis kue untuk kantin ini
-            </Text>
-          </View>
-          <ScalePressable
-            scaleTo={0.94}
-            onPress={() => setAddSnackVisible(true)}
-            accessibilityLabel="Tambah jenis kue titipan"
-          >
-            <View style={styles.addSnackBtn}>
-              <AppIcon name="plus" size={15} color={COLORS.inkInverse} />
-              <Text style={styles.addSnackText}>Tambah Kue</Text>
-            </View>
-          </ScalePressable>
-        </View>
-
-        <View style={styles.itemsList}>
-          {(currentSession?.items || []).map((item, idx) => (
-            <ConsignmentItemCard
-              key={`${item.productId}_${idx}`}
-              item={item}
-              mode={mode}
-              canRemove={(currentSession?.items || []).length > 1}
-              onChangeInitial={(nextInit) =>
-                updateCurrentItems((arr) =>
-                  arr.map((x, i) =>
-                    i === idx ? { ...x, initialQty: nextInit } : x
-                  )
-                )
-              }
-              onChangeReturn={(nextRet) =>
-                updateCurrentItems((arr) =>
-                  arr.map((x, i) =>
-                    i === idx ? { ...x, returnQty: nextRet } : x
-                  )
-                )
-              }
-              onRemove={() =>
-                updateCurrentItems((arr) => arr.filter((_, i) => i !== idx))
-              }
+        {canteens.length === 0 ? (
+          <EmptyStateView
+            imageSource={EDITORIAL_ASSETS.partnerHandshake}
+            title="Belum Ada Mitra Kantin"
+            description="Tambahkan gerai kantin atau warung mitra dulu untuk mulai mencatat titipan pagi & rekap sore."
+            actionLabel="Tambah Mitra Pertama"
+            onAction={() => navigation.navigate('PartnerDirectory')}
+          />
+        ) : (
+          <>
+            {/* Mode Switch */}
+            <SegmentedTabs
+              options={MODE_OPTIONS}
+              value={mode}
+              onChange={(val) => {
+                setMode(val);
+                setSavedBanner('');
+              }}
             />
-          ))}
-        </View>
 
-        {/* Ringkasan Setoran */}
-        <ConsignmentSummaryCard
-          mode={mode}
-          totals={totals}
-          settlementChoice={settlementChoice}
-          savedBanner={savedBanner}
-          onChangeSettlement={setSettlementChoice}
-          onPressAction={
-            mode === 'morning' ? handleSaveMorning : handleSettleAfternoon
-          }
-        />
+            {/* Pilih Mitra Kantin */}
+            <ConsignmentPartnerBar
+              canteens={canteens}
+              selectedId={activeCanteen?.id}
+              onSelect={(id) => {
+                setSelectedPartnerId(id);
+                setSavedBanner('');
+              }}
+              onOpenDirectory={() => navigation.navigate('PartnerDirectory')}
+              onContactWa={handleContactWa}
+            />
+
+            {/* Daftar Multi-Kue Titipan */}
+            <View style={styles.itemsHeader}>
+              <View>
+                <Text style={styles.sectionTitle}>Daftar Kue Titipan</Text>
+                <Text style={styles.sectionSub}>
+                  {(currentSession?.items || []).length} jenis kue untuk kantin ini
+                </Text>
+              </View>
+              <ScalePressable
+                scaleTo={0.94}
+                onPress={() =>
+                  products.length === 0
+                    ? navigation.navigate('RecipeEditor')
+                    : setAddSnackVisible(true)
+                }
+                accessibilityLabel="Tambah jenis kue titipan"
+              >
+                <View style={styles.addSnackBtn}>
+                  <AppIcon name="plus" size={15} color={COLORS.inkInverse} />
+                  <Text style={styles.addSnackText}>Tambah Kue</Text>
+                </View>
+              </ScalePressable>
+            </View>
+
+            {(currentSession?.items || []).length === 0 ? (
+              <EmptyStateView
+                imageSource={EDITORIAL_ASSETS.emptyLedger}
+                title="Belum Ada Menu Kue"
+                description="Racik resep kue pertama Anda dulu agar bisa dititipkan ke mitra kantin."
+                actionLabel="Tambah Kue Pertama"
+                onAction={() => navigation.navigate('RecipeEditor')}
+              />
+            ) : (
+              <>
+                <View style={styles.itemsList}>
+                  {(currentSession?.items || []).map((item, idx) => (
+                    <ConsignmentItemCard
+                      key={`${item.productId}_${idx}`}
+                      item={item}
+                      mode={mode}
+                      canRemove={(currentSession?.items || []).length > 1}
+                      onChangeInitial={(nextInit) =>
+                        updateCurrentItems((arr) =>
+                          arr.map((x, i) =>
+                            i === idx ? { ...x, initialQty: nextInit } : x
+                          )
+                        )
+                      }
+                      onChangeReturn={(nextRet) =>
+                        updateCurrentItems((arr) =>
+                          arr.map((x, i) =>
+                            i === idx ? { ...x, returnQty: nextRet } : x
+                          )
+                        )
+                      }
+                      onRemove={() =>
+                        updateCurrentItems((arr) =>
+                          arr.filter((_, i) => i !== idx)
+                        )
+                      }
+                    />
+                  ))}
+                </View>
+
+                {/* Ringkasan Setoran */}
+                <ConsignmentSummaryCard
+                  mode={mode}
+                  totals={totals}
+                  settlementChoice={settlementChoice}
+                  savedBanner={savedBanner}
+                  onChangeSettlement={setSettlementChoice}
+                  onPressAction={
+                    mode === 'morning'
+                      ? handleSaveMorning
+                      : handleSettleAfternoon
+                  }
+                />
+              </>
+            )}
+          </>
+        )}
       </ScrollView>
 
       <ConsignmentAddSnackModal

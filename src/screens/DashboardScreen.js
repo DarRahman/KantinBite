@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { AllMenuSheet } from '../components/AllMenuSheet';
 import { AppIcon } from '../components/AppIcon';
+import { CashEntryModal } from '../components/CashEntryModal';
 import { PeriodBarChart } from '../components/Charts';
 import { DrawerCheckModal } from '../components/DrawerCheckModal';
 import { GlobalSearchResults } from '../components/GlobalSearchResults';
@@ -22,8 +23,11 @@ import {
 } from '../components/HomeFeedCards';
 import { HomeKpiGrid } from '../components/HomeKpiGrid';
 import { HomeMenuGrid } from '../components/HomeMenuGrid';
+import { TransactionDetailModal } from '../components/TransactionDetailModal';
 import { ScalePressable } from '../components/UiPrimitives';
 import {
+  addManualCashTransaction,
+  deleteCashflowActivity,
   getCanteens,
   getCashflow,
   getConsignment,
@@ -58,6 +62,7 @@ export const DashboardScreen = ({ navigation }) => {
   const [profile, setProfile] = useState({
     businessName: 'Dapur Berkah Bunda',
     ownerName: 'Bunda Sumiati',
+    pinEnabled: false,
   });
   const [cashflow, setCashflow] = useState({
     walletBalance: 0,
@@ -75,6 +80,8 @@ export const DashboardScreen = ({ navigation }) => {
   const [hideBalance, setHideBalance] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [drawerModalVisible, setDrawerModalVisible] = useState(false);
+  const [cashModalVisible, setCashModalVisible] = useState(false);
+  const [selectedActivity, setSelectedActivity] = useState(null);
   const [allMenuVisible, setAllMenuVisible] = useState(false);
 
   const loadAll = useCallback(async () => {
@@ -113,6 +120,14 @@ export const DashboardScreen = ({ navigation }) => {
     [navigation]
   );
 
+  const handleLockOrSwitch = useCallback(() => {
+    if (profile?.pinEnabled && profile?.pin) {
+      navigation.replace('Auth');
+    } else {
+      navigation.navigate('Welcome');
+    }
+  }, [navigation, profile]);
+
   const { totalDropped, totalSold, sellThroughPct, totalDebt } = useMemo(() => {
     const sessions = Object.values(consignment || {});
     const dropped = sessions.reduce((s, x) => s + (Number(x.initialQty) || 0), 0);
@@ -149,6 +164,16 @@ export const DashboardScreen = ({ navigation }) => {
   const handleSaveDrawerCheck = async (physicalVal) => {
     const saved = await saveDrawerCheck(cashflow.walletBalance, physicalVal);
     setDrawerCheck(saved);
+  };
+
+  const handleSaveManualCash = async (payload) => {
+    const updated = await addManualCashTransaction(payload);
+    setCashflow(updated);
+  };
+
+  const handleDeleteActivity = async (activityId) => {
+    const updated = await deleteCashflowActivity(activityId);
+    setCashflow(updated);
   };
 
   return (
@@ -192,12 +217,18 @@ export const DashboardScreen = ({ navigation }) => {
 
           <View style={styles.headerActions}>
             <ScalePressable
-              onPress={() => navigation.replace('Auth')}
+              onPress={handleLockOrSwitch}
               scaleTo={0.92}
-              accessibilityLabel="Kunci layar kas"
+              accessibilityLabel={
+                profile?.pinEnabled ? 'Kunci layar kas' : 'Ganti toko'
+              }
             >
               <View style={styles.circleBtn}>
-                <AppIcon name="lock" size={18} color={COLORS.inkPrimary} />
+                <AppIcon
+                  name={profile?.pinEnabled ? 'lock' : 'store'}
+                  size={18}
+                  color={COLORS.inkPrimary}
+                />
               </View>
             </ScalePressable>
             <ScalePressable
@@ -254,6 +285,7 @@ export const DashboardScreen = ({ navigation }) => {
               onToggleHide={() => setHideBalance((prev) => !prev)}
               drawerCheck={drawerCheck}
               onOpenDrawerCheck={() => setDrawerModalVisible(true)}
+              onOpenCashEntry={() => setCashModalVisible(true)}
             />
 
             <View style={styles.menuGridSection}>
@@ -287,11 +319,14 @@ export const DashboardScreen = ({ navigation }) => {
               products={products}
               onPressAll={() => navigateContextual('Hpp')}
               onPressItem={(item) => navigation.navigate('RecipeEditor', { product: item })}
+              onAddFirstProduct={() => navigation.navigate('RecipeEditor')}
             />
 
             <RecentCashflowSection
               activities={cashflow.activities}
               onPressAll={() => navigateContextual('FinanceReport')}
+              onPressActivity={(act) => setSelectedActivity(act)}
+              onOpenCashEntry={() => setCashModalVisible(true)}
             />
           </>
         )}
@@ -304,12 +339,25 @@ export const DashboardScreen = ({ navigation }) => {
         onSave={handleSaveDrawerCheck}
       />
 
+      <CashEntryModal
+        visible={cashModalVisible}
+        onClose={() => setCashModalVisible(false)}
+        onSubmit={handleSaveManualCash}
+      />
+
+      <TransactionDetailModal
+        visible={Boolean(selectedActivity)}
+        activity={selectedActivity}
+        onClose={() => setSelectedActivity(null)}
+        onDelete={handleDeleteActivity}
+      />
+
       <AllMenuSheet
         visible={allMenuVisible}
         onClose={() => setAllMenuVisible(false)}
         onSelectRoute={navigateContextual}
         onOpenDrawerCheck={() => setDrawerModalVisible(true)}
-        onLockScreen={() => navigation.replace('Auth')}
+        onLockScreen={handleLockOrSwitch}
       />
     </View>
   );

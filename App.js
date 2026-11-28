@@ -17,7 +17,7 @@ import {
 } from '@expo-google-fonts/plus-jakarta-sans';
 
 import { BottomDockNav, TAB_ROUTE_TO_KEY } from './src/components/BottomDockNav';
-import { initStorage } from './src/db/storage';
+import { getBootSession, initStorage } from './src/db/storage';
 import { AuthScreen } from './src/screens/AuthScreen';
 import { ConsignmentScreen } from './src/screens/ConsignmentScreen';
 import { DashboardScreen } from './src/screens/DashboardScreen';
@@ -30,6 +30,7 @@ import { PosScreen } from './src/screens/PosScreen';
 import { ReceiptScreen } from './src/screens/ReceiptScreen';
 import { RecipeEditorScreen } from './src/screens/RecipeEditorScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
+import { ShopSetupScreen } from './src/screens/ShopSetupScreen';
 import { StockScreen } from './src/screens/StockScreen';
 import { WelcomeScreen } from './src/screens/WelcomeScreen';
 import { COLORS } from './src/theme/tokens';
@@ -54,6 +55,8 @@ const detailSlideUpOptions = {
 
 export default function App() {
   const navigationRef = useNavigationContainerRef();
+  const [bootReady, setBootReady] = useState(false);
+  const [initialRoute, setInitialRoute] = useState('Welcome');
   const [currentRouteName, setCurrentRouteName] = useState('Welcome');
 
   const [fontsLoaded, fontError] = useFonts({
@@ -65,7 +68,29 @@ export default function App() {
   });
 
   useEffect(() => {
-    initStorage();
+    let active = true;
+    const bootstrap = async () => {
+      try {
+        await initStorage();
+        const session = await getBootSession();
+        if (active) {
+          const targetRoute = session?.initialRoute || 'Welcome';
+          setInitialRoute(targetRoute);
+          setCurrentRouteName(targetRoute);
+          setBootReady(true);
+        }
+      } catch {
+        if (active) {
+          setInitialRoute('Welcome');
+          setCurrentRouteName('Welcome');
+          setBootReady(true);
+        }
+      }
+    };
+    bootstrap();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const syncRoute = useCallback(() => {
@@ -84,7 +109,7 @@ export default function App() {
     [navigationRef]
   );
 
-  if (!fontsLoaded && !fontError) {
+  if ((!fontsLoaded && !fontError) || !bootReady) {
     return (
       <View style={styles.loadingRoot}>
         <StatusBar style="dark" backgroundColor={COLORS.bgPure} />
@@ -105,17 +130,22 @@ export default function App() {
           onStateChange={syncRoute}
         >
           <Stack.Navigator
-            initialRouteName="Welcome"
+            initialRouteName={initialRoute}
             screenOptions={{
               headerShown: false,
               contentStyle: { backgroundColor: COLORS.bgCanvas },
             }}
           >
-            {/* Onboarding & Keamanan */}
+            {/* Onboarding, Pendaftaran Toko Baru & Keamanan */}
             <Stack.Screen
               name="Welcome"
               component={WelcomeScreen}
               options={{ animation: 'fade' }}
+            />
+            <Stack.Screen
+              name="ShopSetup"
+              component={ShopSetupScreen}
+              options={{ animation: 'slide_from_right', animationDuration: 240 }}
             />
             <Stack.Screen
               name="Auth"
@@ -189,7 +219,7 @@ export default function App() {
           </Stack.Navigator>
         </NavigationContainer>
 
-        {/* Persistent Floating Pill Dock dengan Spring Sliding Indicator 60fps */}
+        {/* Persistent Floating Pill Dock Frosted Glass dengan Spring Sliding Indicator 60fps */}
         {activeDockTab ? (
           <BottomDockNav
             activeTab={activeDockTab}

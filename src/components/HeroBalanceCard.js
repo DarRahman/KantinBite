@@ -15,7 +15,7 @@ const formatCompactTime = (checkedAt) => {
 
 /**
  * HeroBalanceCard — Kartu Saldo Uang Kas di Laci putih murni bersih di bagian atas Beranda.
- * Status laci tampil ringkas tanpa titik online hijau agar terlihat dewasa & bersih.
+ * Dilengkapi aksi cepat Catat Kas Manual dan Cek Laci Sore yang lega pada layar 360dp.
  */
 export const HeroBalanceCard = ({
   balance = 0,
@@ -23,6 +23,7 @@ export const HeroBalanceCard = ({
   onToggleHide,
   drawerCheck,
   onOpenDrawerCheck,
+  onOpenCashEntry,
 }) => {
   const isMatched = !drawerCheck || drawerCheck.status === 'matched';
   const diffVal = Math.abs(Number(drawerCheck?.diff) || 0);
@@ -30,7 +31,7 @@ export const HeroBalanceCard = ({
   const statusText = isMatched
     ? compactTime
       ? `Laci cocok (${compactTime})`
-      : 'Laci belum dicek'
+      : 'Laci belum dicek hari ini'
     : drawerCheck.diff > 0
     ? `Laci lebih ${formatRupiah(diffVal)}`
     : `Laci kurang ${formatRupiah(diffVal)}`;
@@ -48,7 +49,9 @@ export const HeroBalanceCard = ({
         <ScalePressable
           onPress={onToggleHide}
           scaleTo={0.92}
-          accessibilityLabel={hideBalance ? 'Tampilkan saldo kas' : 'Sembunyikan saldo kas'}
+          accessibilityLabel={
+            hideBalance ? 'Tampilkan saldo kas' : 'Sembunyikan saldo kas'
+          }
         >
           <View style={styles.eyeBtn}>
             <AppIcon
@@ -64,26 +67,43 @@ export const HeroBalanceCard = ({
         {hideBalance ? 'Rp •••••••' : formatRupiah(balance)}
       </Text>
 
+      <Text
+        style={[
+          styles.statusText,
+          !isMatched && { color: COLORS.accentAmber },
+        ]}
+        numberOfLines={1}
+      >
+        {statusText}
+      </Text>
+
       <View style={styles.divider} />
 
-      <View style={styles.bottomRow}>
-        <Text
-          style={[
-            styles.statusText,
-            !isMatched && { color: COLORS.accentAmber },
-          ]}
-          numberOfLines={1}
+      <View style={styles.actionRow}>
+        <ScalePressable
+          onPress={onOpenCashEntry}
+          scaleTo={0.96}
+          style={styles.actionFlex}
+          accessibilityLabel="Catat kas manual"
         >
-          {statusText}
-        </Text>
+          <View style={styles.cashPill}>
+            <AppIcon name="plus" size={14} color={COLORS.inkInverse} />
+            <Text style={styles.cashPillText} numberOfLines={1}>
+              Catat Kas
+            </Text>
+          </View>
+        </ScalePressable>
 
         <ScalePressable
           onPress={onOpenDrawerCheck}
-          scaleTo={0.95}
+          scaleTo={0.96}
+          style={styles.actionFlex}
           accessibilityLabel="Cek Laci Sore"
         >
           <View style={styles.checkPill}>
-            <Text style={styles.checkPillText}>Cek Laci Sore</Text>
+            <Text style={styles.checkPillText} numberOfLines={1}>
+              Cek Laci Sore
+            </Text>
             <AppIcon name="chevron-right" size={14} color={COLORS.inkPrimary} />
           </View>
         </ScalePressable>
@@ -139,6 +159,14 @@ const styles = StyleSheet.create({
     letterSpacing: -0.9,
     color: COLORS.inkPrimary,
     fontVariant: ['tabular-nums'],
+  },
+  statusText: {
+    fontFamily: FONT.medium,
+    fontSize: 12,
+    lineHeight: 17,
+    color: COLORS.inkSecondary,
+    fontVariant: ['tabular-nums'],
+    marginTop: 4,
     marginBottom: 14,
   },
   divider: {
@@ -146,27 +174,37 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.borderSubtle,
     marginBottom: 12,
   },
-  bottomRow: {
+  actionRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     gap: 10,
   },
-  statusText: {
+  actionFlex: {
     flex: 1,
-    fontFamily: FONT.medium,
-    fontSize: 12,
-    lineHeight: 16,
-    color: COLORS.inkSecondary,
-    fontVariant: ['tabular-nums'],
   },
-  checkPill: {
-    minHeight: 36,
+  cashPill: {
+    minHeight: 40,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
+    paddingHorizontal: 12,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.charcoal,
+  },
+  cashPillText: {
+    fontFamily: FONT.bold,
+    fontSize: 12,
+    lineHeight: 16,
+    color: COLORS.inkInverse,
+  },
+  checkPill: {
+    minHeight: 40,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
     gap: 3,
     paddingHorizontal: 12,
-    paddingVertical: 7,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.bgSurfaceSubtle,
   },

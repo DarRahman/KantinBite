@@ -12,10 +12,24 @@ import { formatRupiah } from '../utils/formatters';
  */
 export const PosCatalogList = ({
   products = [],
+  totalProductsCount = products.length,
   cart = {},
   onUpdateQty,
   onResetFilters,
+  onAddFirstProduct,
 }) => {
+  if (totalProductsCount === 0) {
+    return (
+      <EmptyStateView
+        imageSource={EDITORIAL_ASSETS.emptyLedger}
+        title="Belum Ada Menu Jajanan"
+        description="Racik resep kue pertama Anda agar langsung bisa dijual di Kasir Lapak."
+        actionLabel="Tambah Kue Pertama"
+        onAction={onAddFirstProduct}
+      />
+    );
+  }
+
   if (products.length === 0) {
     return (
       <EmptyStateView
