@@ -16,9 +16,11 @@ import {
   PosFloatingCheckoutBar,
 } from '../components/PosCatalogList';
 import { PosCheckoutModal } from '../components/PosCheckoutModal';
+import { SuccessFeedbackOverlay } from '../components/SuccessFeedbackOverlay';
 import { ScalePressable } from '../components/UiPrimitives';
 import { addPosTransaction, getProducts } from '../db/storage';
-import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
+import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
+import { triggerLightHaptic, triggerSuccessHaptic } from '../utils/haptics';
 
 const CATEGORIES = ['Semua', 'Gorengan Gurih', 'Kue Basah', 'Manis'];
 
@@ -33,6 +35,7 @@ export const PosScreen = ({ navigation }) => {
   const [selectedCategory, setSelectedCategory] = useState('Semua');
   const [cart, setCart] = useState({});
   const [checkoutVisible, setCheckoutVisible] = useState(false);
+  const [pendingReceipt, setPendingReceipt] = useState(null);
 
   const loadProducts = useCallback(async () => {
     const list = await getProducts();
@@ -59,6 +62,7 @@ export const PosScreen = ({ navigation }) => {
   }, [products, searchQuery, selectedCategory]);
 
   const updateCartQty = (product, delta) => {
+    triggerLightHaptic();
     setCart((prev) => {
       const curr = prev[product.id] || 0;
       const maxStock = Math.max(1, Number(product.stock) || 99);
@@ -108,9 +112,10 @@ export const PosScreen = ({ navigation }) => {
       createdAt: new Date().toISOString(),
     };
     await addPosTransaction(snapshotTotal, totalQty, snapshotItems, receiptPayload);
+    triggerSuccessHaptic();
     setCart({});
     await loadProducts();
-    navigation.navigate('Receipt', receiptPayload);
+    setPendingReceipt(receiptPayload);
   };
 
   const dockClearance = Math.max(insets.bottom, 12) + 84;
@@ -121,7 +126,7 @@ export const PosScreen = ({ navigation }) => {
 
   return (
     <View style={styles.root}>
-      <StatusBar style="dark" backgroundColor={COLORS.bgCanvas} />
+      <StatusBar style="dark" backgroundColor={COLORS.bgPure} />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -245,6 +250,19 @@ export const PosScreen = ({ navigation }) => {
         onClearCart={() => setCart({})}
         onCompletePayment={handleCompletePayment}
       />
+
+      <SuccessFeedbackOverlay
+        visible={Boolean(pendingReceipt)}
+        title="Pembayaran Selesai"
+        subtitle="Kas laci otomatis bertambah"
+        onDone={() => {
+          const payload = pendingReceipt;
+          setPendingReceipt(null);
+          if (payload) {
+            navigation.navigate('Receipt', payload);
+          }
+        }}
+      />
     </View>
   );
 };
@@ -252,7 +270,7 @@ export const PosScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: COLORS.bgCanvas,
+    backgroundColor: COLORS.bgPure,
   },
   scrollContent: {
     paddingHorizontal: SPACING.base,
@@ -278,19 +296,18 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   addCircleBtn: {
-    width: 48,
-    height: 48,
+    width: 44,
+    height: 44,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgPure,
+    backgroundColor: COLORS.bgCanvas,
     alignItems: 'center',
     justifyContent: 'center',
-    ...SHADOWS.subtle,
   },
   resetPill: {
     minHeight: 40,
     paddingHorizontal: 13,
     borderRadius: RADIUS.pill,
-    backgroundColor: '#F3F3F5',
+    backgroundColor: COLORS.bgCanvas,
     borderWidth: 1,
     borderColor: COLORS.borderSubtle,
     flexDirection: 'row',
@@ -305,15 +322,14 @@ const styles = StyleSheet.create({
     color: COLORS.accentDanger,
   },
   searchBar: {
-    minHeight: 48,
+    minHeight: 46,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.bgPure,
+    backgroundColor: COLORS.bgCanvas,
     borderRadius: RADIUS.pill,
     paddingHorizontal: 15,
     gap: 10,
     marginBottom: 12,
-    ...SHADOWS.subtle,
   },
   searchInput: {
     flex: 1,
@@ -325,23 +341,22 @@ const styles = StyleSheet.create({
   },
   catScroll: {
     marginHorizontal: -SPACING.base,
-    marginBottom: 14,
+    marginBottom: 12,
   },
   catRow: {
     paddingHorizontal: SPACING.base,
     gap: 8,
   },
   catPill: {
-    minHeight: 40,
+    minHeight: 38,
     paddingHorizontal: 15,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgPure,
+    backgroundColor: COLORS.bgCanvas,
     alignItems: 'center',
     justifyContent: 'center',
-    ...SHADOWS.subtle,
   },
   catPillActive: {
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
   },
   catPillText: {
     fontFamily: FONT.semiBold,

@@ -1,12 +1,18 @@
-import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { COLORS, FONT, RADIUS } from '../theme/tokens';
-import { formatRupiah } from '../utils/formatters';
+import {
+  formatRupiah,
+  formatRupiahCompact,
+  isCompactedRupiah,
+} from '../utils/formatters';
+import { triggerLightHaptic } from '../utils/haptics';
 import { AppIcon } from './AppIcon';
 import { ScalePressable } from './UiPrimitives';
 
 /**
- * HomeKpiGrid — Grid Metrik 2x2 tonal hidup ala Sales Management.
+ * HomeKpiGrid — Grid Metrik 2x2 tonal lembut anti-terpotong (...).
+ * Nominal besar diringkas rapi (Rp 12,5 jt / Rp 1,11 M) dengan detail nominal penuh saat diketuk.
  */
 export const HomeKpiGrid = ({
   incomeToday = 0,
@@ -17,102 +23,207 @@ export const HomeKpiGrid = ({
   totalDebt = 0,
   debtCount = 0,
   onSelectRoute,
-}) => (
-  <View style={styles.grid}>
-    <ScalePressable
-      onPress={() => onSelectRoute('FinanceReport')}
-      scaleTo={0.96}
-      style={styles.cellWrap}
-      accessibilityLabel="Masuk hari ini"
-    >
-      <View style={[styles.tile, { backgroundColor: COLORS.tileSage }]}>
-        <View style={styles.topRow}>
-          <View style={styles.iconCircle}>
-            <AppIcon name="arrow-down-left" size={16} color={COLORS.accentEmerald} />
-          </View>
-          <Text style={styles.label}>Masuk Hari Ini</Text>
-        </View>
-        <Text style={styles.value} numberOfLines={1} adjustsFontSizeToFit>
-          {formatRupiah(incomeToday)}
-        </Text>
-        <Text style={styles.sub}>Kasir & setoran</Text>
-      </View>
-    </ScalePressable>
+}) => {
+  const [expandedDetail, setExpandedDetail] = useState(null);
 
-    <ScalePressable
-      onPress={() => onSelectRoute('MarketShopping')}
-      scaleTo={0.96}
-      style={styles.cellWrap}
-      accessibilityLabel="Belanja subuh"
-    >
-      <View style={[styles.tile, { backgroundColor: COLORS.tileRose }]}>
-        <View style={styles.topRow}>
-          <View style={styles.iconCircle}>
-            <AppIcon name="shopping-basket" size={16} color={COLORS.accentDanger} />
-          </View>
-          <Text style={styles.label}>Belanja Subuh</Text>
-        </View>
-        <Text style={styles.value} numberOfLines={1} adjustsFontSizeToFit>
-          {formatRupiah(expenseToday)}
-        </Text>
-        <Text style={styles.sub}>Modal pasar pagi</Text>
-      </View>
-    </ScalePressable>
+  const handleTilePress = ({ key, label, amount, route }) => {
+    triggerLightHaptic();
+    if (isCompactedRupiah(amount)) {
+      if (expandedDetail?.key === key) {
+        setExpandedDetail(null);
+        onSelectRoute(route);
+      } else {
+        setExpandedDetail({ key, label, amount, route });
+      }
+      return;
+    }
+    setExpandedDetail(null);
+    onSelectRoute(route);
+  };
 
-    <ScalePressable
-      onPress={() => onSelectRoute('Consignment')}
-      scaleTo={0.96}
-      style={styles.cellWrap}
-      accessibilityLabel="Kue laku hari ini"
-    >
-      <View style={[styles.tile, { backgroundColor: COLORS.tileSand }]}>
-        <View style={styles.topRow}>
-          <View style={styles.iconCircle}>
-            <AppIcon name="trending-up" size={16} color={COLORS.accentPandan} />
+  return (
+    <View style={styles.wrap}>
+      <View style={styles.grid}>
+        <ScalePressable
+          onPress={() =>
+            handleTilePress({
+              key: 'income',
+              label: 'Masuk Hari Ini',
+              amount: incomeToday,
+              route: 'FinanceReport',
+            })
+          }
+          scaleTo={0.96}
+          style={styles.cellWrap}
+          accessibilityLabel="Masuk hari ini"
+        >
+          <View style={[styles.tile, { backgroundColor: COLORS.tileSage }]}>
+            <View style={styles.topRow}>
+              <View style={styles.iconCircle}>
+                <AppIcon name="arrow-down-left" size={16} color={COLORS.accentEmerald} />
+              </View>
+              <Text style={styles.label} numberOfLines={2}>
+                Masuk Hari Ini
+              </Text>
+            </View>
+            <Text
+              style={styles.value}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.72}
+            >
+              {formatRupiahCompact(incomeToday)}
+            </Text>
+            <Text style={styles.sub} numberOfLines={1}>
+              Kasir & setoran
+            </Text>
           </View>
-          <Text style={styles.label}>Kue Laku</Text>
-        </View>
-        <View style={styles.inlineRow}>
-          <Text style={styles.value}>{totalSold} pcs</Text>
-          <View style={styles.pctChip}>
-            <Text style={styles.pctText}>{sellThroughPct}%</Text>
-          </View>
-        </View>
-        <Text style={styles.sub}>Dari {totalDropped} titip pagi</Text>
-      </View>
-    </ScalePressable>
+        </ScalePressable>
 
-    <ScalePressable
-      onPress={() => onSelectRoute('DebtLedger')}
-      scaleTo={0.96}
-      style={styles.cellWrap}
-      accessibilityLabel="Piutang kantin"
-    >
-      <View style={[styles.tile, { backgroundColor: COLORS.tileLilac }]}>
-        <View style={styles.topRow}>
-          <View style={styles.iconCircle}>
-            <AppIcon name="file-text" size={16} color={COLORS.inkPrimary} />
+        <ScalePressable
+          onPress={() =>
+            handleTilePress({
+              key: 'expense',
+              label: 'Belanja Subuh',
+              amount: expenseToday,
+              route: 'MarketShopping',
+            })
+          }
+          scaleTo={0.96}
+          style={styles.cellWrap}
+          accessibilityLabel="Belanja subuh"
+        >
+          <View style={[styles.tile, { backgroundColor: COLORS.tileRose }]}>
+            <View style={styles.topRow}>
+              <View style={styles.iconCircle}>
+                <AppIcon name="shopping-basket" size={16} color={COLORS.accentDanger} />
+              </View>
+              <Text style={styles.label} numberOfLines={2}>
+                Belanja Subuh
+              </Text>
+            </View>
+            <Text
+              style={styles.value}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.72}
+            >
+              {formatRupiahCompact(expenseToday)}
+            </Text>
+            <Text style={styles.sub} numberOfLines={1}>
+              Modal pasar pagi
+            </Text>
           </View>
-          <Text style={styles.label}>Piutang Kantin</Text>
-        </View>
-        <Text style={styles.value} numberOfLines={1} adjustsFontSizeToFit>
-          {formatRupiah(totalDebt)}
-        </Text>
-        <Text style={styles.sub}>
-          {debtCount > 0 ? `${debtCount} gerai belum setor` : 'Semua sudah lunas'}
-        </Text>
+        </ScalePressable>
+
+        <ScalePressable
+          onPress={() => {
+            triggerLightHaptic();
+            setExpandedDetail(null);
+            onSelectRoute('Consignment');
+          }}
+          scaleTo={0.96}
+          style={styles.cellWrap}
+          accessibilityLabel="Kue laku hari ini"
+        >
+          <View style={[styles.tile, { backgroundColor: COLORS.tileSand }]}>
+            <View style={styles.topRow}>
+              <View style={styles.iconCircle}>
+                <AppIcon name="trending-up" size={16} color={COLORS.accentPandan} />
+              </View>
+              <Text style={styles.label} numberOfLines={2}>
+                Kue Laku
+              </Text>
+            </View>
+            <View style={styles.inlineRow}>
+              <Text
+                style={styles.value}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.78}
+              >
+                {totalSold} pcs
+              </Text>
+              <View style={styles.pctChip}>
+                <Text style={styles.pctText}>{sellThroughPct}%</Text>
+              </View>
+            </View>
+            <Text style={styles.sub} numberOfLines={1}>
+              Dari {totalDropped} titip pagi
+            </Text>
+          </View>
+        </ScalePressable>
+
+        <ScalePressable
+          onPress={() =>
+            handleTilePress({
+              key: 'debt',
+              label: 'Piutang Kantin',
+              amount: totalDebt,
+              route: 'DebtLedger',
+            })
+          }
+          scaleTo={0.96}
+          style={styles.cellWrap}
+          accessibilityLabel="Piutang kantin"
+        >
+          <View style={[styles.tile, { backgroundColor: COLORS.tileLilac }]}>
+            <View style={styles.topRow}>
+              <View style={styles.iconCircle}>
+                <AppIcon name="file-text" size={16} color={COLORS.inkPrimary} />
+              </View>
+              <Text style={styles.label} numberOfLines={2}>
+                Piutang Kantin
+              </Text>
+            </View>
+            <Text
+              style={styles.value}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.72}
+            >
+              {formatRupiahCompact(totalDebt)}
+            </Text>
+            <Text style={styles.sub} numberOfLines={1}>
+              {debtCount > 0 ? `${debtCount} gerai belum setor` : 'Semua sudah lunas'}
+            </Text>
+          </View>
+        </ScalePressable>
       </View>
-    </ScalePressable>
-  </View>
-);
+
+      {expandedDetail ? (
+        <View style={styles.detailStrip}>
+          <View style={styles.detailTextCol}>
+            <Text style={styles.detailLabel}>Nominal penuh {expandedDetail.label}</Text>
+            <Text style={styles.detailAmount}>{formatRupiah(expandedDetail.amount)}</Text>
+          </View>
+          <TouchableOpacity
+            onPress={() => {
+              const target = expandedDetail.route;
+              setExpandedDetail(null);
+              onSelectRoute(target);
+            }}
+            style={styles.detailOpenBtn}
+            activeOpacity={0.8}
+          >
+            <Text style={styles.detailOpenText}>Buka</Text>
+            <AppIcon name="chevron-right" size={14} color={COLORS.accentPandan} />
+          </TouchableOpacity>
+        </View>
+      ) : null}
+    </View>
+  );
+};
 
 const styles = StyleSheet.create({
+  wrap: {
+    marginTop: 14,
+  },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
     gap: 12,
-    marginTop: 14,
   },
   cellWrap: {
     width: '48%',
@@ -176,5 +287,48 @@ const styles = StyleSheet.create({
     lineHeight: 16,
     color: COLORS.inkSecondary,
     marginTop: 4,
+  },
+  detailStrip: {
+    marginTop: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: COLORS.accentPandanSoft,
+    borderRadius: RADIUS.lg,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    gap: 10,
+  },
+  detailTextCol: {
+    flex: 1,
+  },
+  detailLabel: {
+    fontFamily: FONT.medium,
+    fontSize: 12,
+    lineHeight: 16,
+    color: COLORS.accentPandan,
+  },
+  detailAmount: {
+    fontFamily: FONT.extraBold,
+    fontSize: 15,
+    lineHeight: 20,
+    color: COLORS.inkPrimary,
+    fontVariant: ['tabular-nums'],
+    marginTop: 1,
+  },
+  detailOpenBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    backgroundColor: COLORS.bgPure,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: RADIUS.pill,
+  },
+  detailOpenText: {
+    fontFamily: FONT.bold,
+    fontSize: 12,
+    lineHeight: 16,
+    color: COLORS.accentPandan,
   },
 });

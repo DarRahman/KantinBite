@@ -4,6 +4,7 @@ import {
   Text,
   ScrollView,
   Alert,
+  Platform,
   StyleSheet,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
@@ -11,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EDITORIAL_ASSETS } from '../assets';
 import { AppHeader } from '../components/AppHeader';
 import { AppIcon } from '../components/AppIcon';
+import { DateSelectorField } from '../components/DateSelectorField';
 import { MarketAddModal } from '../components/MarketAddModal';
 import {
   MarketChecklistRow,
@@ -30,12 +32,14 @@ import {
 } from '../db/storage';
 import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
 import { formatRupiah } from '../utils/formatters';
+import { triggerLightHaptic, triggerSuccessHaptic } from '../utils/haptics';
 
 export const MarketShoppingScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
   const [items, setItems] = useState([]);
   const [lowStockSuggestions, setLowStockSuggestions] = useState([]);
   const [addVisible, setAddVisible] = useState(false);
+  const [selectedDateISO, setSelectedDateISO] = useState(() => new Date().toISOString());
   const [bannerMsg, setBannerMsg] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -83,6 +87,7 @@ export const MarketShoppingScreen = ({ navigation }) => {
   }, [items]);
 
   const handleToggleItem = useCallback((itemId) => {
+    triggerLightHaptic();
     setBannerMsg('');
     setItems((prev) => {
       const next = prev.map((it) =>
@@ -144,8 +149,43 @@ export const MarketShoppingScreen = ({ navigation }) => {
     );
   }, []);
 
+  const executeCheckoutMarket = useCallback(async () => {
+    setSubmitting(true);
+    try {
+      const checkedItems = items.filter((it) => it.checked);
+      const itemSummary = checkedItems
+        .slice(0, 3)
+        .map((it) => it.name)
+        .join(', ');
+      await addExpenseTransaction(
+        'Belanja Pasar Subuh',
+        selectedTotal,
+        'Belanja Subuh',
+        'market_shopping',
+        itemSummary || `${checkedItems.length} item pasar`,
+        selectedDateISO
+      );
+      const restockRes = await restockFromMarketItems(checkedItems);
+      const remaining = items.filter((it) => !it.checked);
+      await saveMarketItems(remaining);
+      await loadData();
+      triggerSuccessHaptic();
+      setBannerMsg(
+        restockRes.restockedCount > 0
+          ? `Pengeluaran -${formatRupiah(selectedTotal)} dicatat & ${restockRes.restockedCount} bahan gudang otomatis terisi.`
+          : `Pengeluaran -${formatRupiah(selectedTotal)} dicatat & kas laci terpotong.`
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }, [items, selectedTotal, selectedDateISO, loadData]);
+
   const handleCheckoutMarket = useCallback(() => {
     if (selectedTotal <= 0 || checkedCount === 0 || submitting) return;
+    if (Platform.OS === 'web') {
+      executeCheckoutMarket();
+      return;
+    }
     Alert.alert(
       'Potong Uang Kas di Laci?',
       `Catat pengeluaran Belanja Subuh sebesar ${formatRupiah(
@@ -155,38 +195,11 @@ export const MarketShoppingScreen = ({ navigation }) => {
         { text: 'Batal', style: 'cancel' },
         {
           text: 'Catat & Potong Kas',
-          onPress: async () => {
-            setSubmitting(true);
-            try {
-              const checkedItems = items.filter((it) => it.checked);
-              const itemSummary = checkedItems
-                .slice(0, 3)
-                .map((it) => it.name)
-                .join(', ');
-              await addExpenseTransaction(
-                'Belanja Pasar Subuh',
-                selectedTotal,
-                'Belanja Subuh',
-                'market_shopping',
-                itemSummary || `${checkedItems.length} item pasar`
-              );
-              const restockRes = await restockFromMarketItems(checkedItems);
-              const remaining = items.filter((it) => !it.checked);
-              await saveMarketItems(remaining);
-              await loadData();
-              setBannerMsg(
-                restockRes.restockedCount > 0
-                  ? `Pengeluaran -${formatRupiah(selectedTotal)} dicatat & ${restockRes.restockedCount} bahan gudang otomatis terisi.`
-                  : `Pengeluaran -${formatRupiah(selectedTotal)} dicatat & kas laci terpotong.`
-              );
-            } finally {
-              setSubmitting(false);
-            }
-          },
+          onPress: executeCheckoutMarket,
         },
       ]
     );
-  }, [selectedTotal, checkedCount, submitting, items, loadData]);
+  }, [selectedTotal, checkedCount, submitting, executeCheckoutMarket]);
 
   const addAction = (
     <ScalePressable
@@ -243,6 +256,13 @@ export const MarketShoppingScreen = ({ navigation }) => {
             </Text>
           </View>
         </View>
+
+        <DateSelectorField
+          label="Tanggal Belanja"
+          valueISO={selectedDateISO}
+          onChange={setSelectedDateISO}
+          compact
+        />
 
         <MarketLowStockBanner
           suggestions={lowStockSuggestions}
@@ -316,7 +336,7 @@ export const MarketShoppingScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: COLORS.bgCanvas,
+    backgroundColor: COLORS.bgPure,
   },
   content: {
     paddingHorizontal: SPACING.base,
@@ -327,7 +347,7 @@ const styles = StyleSheet.create({
     minHeight: 38,
     paddingHorizontal: 13,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -388,12 +408,10 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   listCard: {
-    backgroundColor: COLORS.bgPure,
-    borderRadius: RADIUS.xl,
-    paddingHorizontal: 15,
-    paddingTop: 15,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.borderSubtle,
+    paddingTop: 14,
     paddingBottom: 6,
-    ...SHADOWS.card,
   },
   listHeader: {
     flexDirection: 'row',

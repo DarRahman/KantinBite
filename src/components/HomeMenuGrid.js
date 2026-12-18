@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
+import { COLORS, FONT, SPACING } from '../theme/tokens';
+import { triggerLightHaptic } from '../utils/haptics';
 import { MenuDuotoneIcon } from './MenuDuotoneIcon';
 import { ScalePressable } from './UiPrimitives';
 
@@ -16,18 +17,19 @@ const MENU_ITEMS = [
 ];
 
 /**
- * HomeMenuGrid — Kartu putih bersih grid 4x2 (7 fitur utama + tombol ke-8 "Semua Menu").
- * Terinspirasi kejelasan tata letak DANA namun 100% selaras gaya bersih KantinBite 2.0.
+ * HomeMenuGrid — Grid 4x2 bersih tanpa tumpukan kotak berat,
+ * dengan ikon warna lembut khas GoFood Merchant agar mudah dihafal sekilas.
  */
 export const HomeMenuGrid = ({ onSelectRoute, onOpenAllMenu }) => {
   return (
-    <View style={styles.card}>
+    <View style={styles.container}>
       <View style={styles.grid}>
         {MENU_ITEMS.map((item) => (
           <ScalePressable
             key={item.key}
             scaleTo={0.92}
             onPress={() => {
+              triggerLightHaptic();
               if (item.key === 'ALL_MENU') {
                 onOpenAllMenu && onOpenAllMenu();
               } else {
@@ -39,7 +41,7 @@ export const HomeMenuGrid = ({ onSelectRoute, onOpenAllMenu }) => {
           >
             <View style={styles.cellInner}>
               <View style={styles.iconStage}>
-                <MenuDuotoneIcon name={item.icon} size={21} containerSize={46} />
+                <MenuDuotoneIcon name={item.icon} size={22} containerSize={48} />
               </View>
               <Text style={styles.cellLabel} numberOfLines={2}>
                 {item.label}
@@ -53,17 +55,13 @@ export const HomeMenuGrid = ({ onSelectRoute, onOpenAllMenu }) => {
 };
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: COLORS.bgPure,
-    borderRadius: RADIUS.xl,
-    paddingHorizontal: SPACING.sm,
-    paddingVertical: SPACING.base,
-    ...SHADOWS.card,
+  container: {
+    paddingVertical: SPACING.xs,
   },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    rowGap: 16,
+    rowGap: 14,
   },
   cellWrap: {
     width: '25%',

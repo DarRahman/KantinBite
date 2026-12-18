@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
-import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
+import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import { formatRupiah } from '../utils/formatters';
+import { triggerLightHaptic } from '../utils/haptics';
 import { AppIcon } from './AppIcon';
 import { ScalePressable } from './UiPrimitives';
 
@@ -49,7 +50,10 @@ export const ConsignmentPartnerBar = ({
             <ScalePressable
               key={c.id}
               scaleTo={0.95}
-              onPress={() => onSelect && onSelect(c.id)}
+              onPress={() => {
+                triggerLightHaptic();
+                onSelect && onSelect(c.id);
+              }}
               accessibilityLabel={c.name}
             >
               <View style={[styles.chip, isSelected && styles.chipActive]}>
@@ -130,13 +134,13 @@ const styles = StyleSheet.create({
     gap: 2,
     paddingHorizontal: 11,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgPure,
+    backgroundColor: COLORS.bgCanvas,
   },
   dirPillText: {
     fontFamily: FONT.semiBold,
     fontSize: 12,
     lineHeight: 16,
-    color: COLORS.inkPrimary,
+    color: COLORS.accentPandan,
   },
   scroll: {
     marginHorizontal: -SPACING.base,
@@ -150,13 +154,15 @@ const styles = StyleSheet.create({
     minHeight: 40,
     paddingHorizontal: 15,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgPure,
+    backgroundColor: COLORS.bgCanvas,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
     alignItems: 'center',
     justifyContent: 'center',
-    ...SHADOWS.subtle,
   },
   chipActive: {
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
+    borderColor: COLORS.accentPandan,
   },
   chipText: {
     fontFamily: FONT.semiBold,
@@ -169,19 +175,20 @@ const styles = StyleSheet.create({
   },
   activeInfoCard: {
     marginTop: 10,
-    backgroundColor: COLORS.bgPure,
+    backgroundColor: COLORS.bgCanvas,
     borderRadius: RADIUS.xl,
     padding: 14,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    ...SHADOWS.card,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
   },
   infoIconCircle: {
     width: 44,
     height: 44,
     borderRadius: RADIUS.pill,
-    backgroundColor: '#F3F3F5',
+    backgroundColor: COLORS.bgPure,
     alignItems: 'center',
     justifyContent: 'center',
   },

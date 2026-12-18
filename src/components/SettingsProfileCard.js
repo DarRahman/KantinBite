@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, Image, Switch, StyleSheet } from 'react-native';
-import { COLORS, FONT, RADIUS, SHADOWS } from '../theme/tokens';
+import { COLORS, FONT, RADIUS } from '../theme/tokens';
+import { triggerLightHaptic } from '../utils/haptics';
 import { AppIcon } from './AppIcon';
 import { ScalePressable } from './UiPrimitives';
 
@@ -13,7 +14,6 @@ const getInitials = (name = 'Dapur Bunda') => {
 
 /**
  * SettingsProfileCard — Kartu identitas dapur/toko aktif di bagian atas Pengaturan.
- * Mendukung logo foto toko pilihan sendiri atau monogram Charcoal bawaan.
  */
 export const SettingsProfileCard = ({ profile, onEditProfile }) => {
   const biz = profile?.businessName || 'Dapur Kue';
@@ -43,7 +43,7 @@ export const SettingsProfileCard = ({ profile, onEditProfile }) => {
             </Text>
             {profile?.isDemoMode ? (
               <View style={styles.demoBadge}>
-                <Text style={styles.demoBadgeText}>Mode Demo</Text>
+                <Text style={styles.demoBadgeText}>Toko Contoh</Text>
               </View>
             ) : null}
           </View>
@@ -54,7 +54,10 @@ export const SettingsProfileCard = ({ profile, onEditProfile }) => {
 
         <ScalePressable
           scaleTo={0.95}
-          onPress={onEditProfile}
+          onPress={() => {
+            triggerLightHaptic();
+            onEditProfile && onEditProfile();
+          }}
           accessibilityLabel="Ubah profil dapur"
         >
           <View style={styles.editPill}>
@@ -67,13 +70,13 @@ export const SettingsProfileCard = ({ profile, onEditProfile }) => {
 
       <View style={styles.metaGrid}>
         <View style={styles.metaItem}>
-          <AppIcon name="message-circle" size={14} color={COLORS.inkSecondary} />
+          <AppIcon name="message-circle" size={14} color={COLORS.accentPandan} />
           <Text style={styles.metaText} numberOfLines={1}>
             {phone}
           </Text>
         </View>
         <View style={styles.metaItem}>
-          <AppIcon name="store" size={14} color={COLORS.inkSecondary} />
+          <AppIcon name="store" size={14} color={COLORS.accentPandan} />
           <Text style={styles.metaText} numberOfLines={1}>
             {address}
           </Text>
@@ -84,7 +87,7 @@ export const SettingsProfileCard = ({ profile, onEditProfile }) => {
 };
 
 /**
- * SettingsMenuRow — Baris menu pengaturan monokrom bersih ala aplikasi POS komersial.
+ * SettingsMenuRow — Baris menu pengaturan bersih mengalir dengan garis pemisah tipis.
  */
 export const SettingsMenuRow = ({
   icon,
@@ -98,7 +101,10 @@ export const SettingsMenuRow = ({
   <View>
     <ScalePressable
       scaleTo={0.985}
-      onPress={onPress}
+      onPress={() => {
+        triggerLightHaptic();
+        onPress && onPress();
+      }}
       accessibilityLabel={title}
     >
       <View style={styles.row}>
@@ -106,7 +112,7 @@ export const SettingsMenuRow = ({
           <AppIcon
             name={icon}
             size={18}
-            color={danger ? COLORS.accentDanger : COLORS.charcoal}
+            color={danger ? COLORS.accentDanger : COLORS.accentPandan}
           />
         </View>
         <View style={styles.rowBody}>
@@ -117,7 +123,7 @@ export const SettingsMenuRow = ({
             {title}
           </Text>
           {subtitle ? (
-            <Text style={styles.rowSub} numberOfLines={1}>
+            <Text style={styles.rowSub} numberOfLines={2}>
               {subtitle}
             </Text>
           ) : null}
@@ -135,7 +141,7 @@ export const SettingsMenuRow = ({
 );
 
 /**
- * SettingsSwitchRow — Baris pengaturan langsung dengan sakelar (Switch) aktif Charcoal.
+ * SettingsSwitchRow — Baris pengaturan langsung dengan sakelar aktif Deep Pandan.
  */
 export const SettingsSwitchRow = ({
   icon,
@@ -148,7 +154,7 @@ export const SettingsSwitchRow = ({
   <View>
     <View style={styles.row}>
       <View style={styles.rowIconWrap}>
-        <AppIcon name={icon} size={18} color={COLORS.charcoal} />
+        <AppIcon name={icon} size={18} color={COLORS.accentPandan} />
       </View>
       <View style={styles.rowBody}>
         <Text style={styles.rowTitle} numberOfLines={1}>
@@ -163,7 +169,7 @@ export const SettingsSwitchRow = ({
       <Switch
         value={Boolean(value)}
         onValueChange={onValueChange}
-        trackColor={{ false: '#E2E2E6', true: COLORS.charcoal }}
+        trackColor={{ false: '#E2E2E6', true: COLORS.accentPandan }}
         thumbColor={COLORS.bgPure}
         accessibilityLabel={title}
       />
@@ -174,10 +180,11 @@ export const SettingsSwitchRow = ({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: COLORS.bgPure,
+    backgroundColor: COLORS.bgCanvas,
     borderRadius: RADIUS.xl,
     padding: 16,
-    ...SHADOWS.card,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
   },
   topRow: {
     flexDirection: 'row',
@@ -188,7 +195,7 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -196,7 +203,7 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgCanvas,
+    backgroundColor: COLORS.bgPure,
   },
   avatarText: {
     fontFamily: FONT.extraBold,
@@ -210,6 +217,7 @@ const styles = StyleSheet.create({
   nameRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexWrap: 'wrap',
     gap: 6,
   },
   bizName: {
@@ -223,13 +231,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.tileSand,
+    backgroundColor: COLORS.accentPandanSoft,
   },
   demoBadgeText: {
     fontFamily: FONT.bold,
     fontSize: 12,
     lineHeight: 15,
-    color: COLORS.inkPrimary,
+    color: COLORS.accentPandan,
   },
   ownerName: {
     fontFamily: FONT.medium,
@@ -242,7 +250,9 @@ const styles = StyleSheet.create({
     minHeight: 36,
     paddingHorizontal: 14,
     borderRadius: RADIUS.pill,
-    backgroundColor: '#F3F3F5',
+    backgroundColor: COLORS.bgPure,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -276,15 +286,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: 62,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
+    paddingVertical: 13,
+    paddingHorizontal: 2,
     gap: 12,
   },
   rowIconWrap: {
-    width: 40,
-    height: 40,
+    width: 38,
+    height: 38,
     borderRadius: RADIUS.pill,
-    backgroundColor: '#F3F3F5',
+    backgroundColor: COLORS.accentPandanSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -311,7 +321,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: RADIUS.pill,
-    backgroundColor: '#F3F3F5',
+    backgroundColor: COLORS.bgCanvas,
   },
   rightBadgeText: {
     fontFamily: FONT.bold,
@@ -323,6 +333,6 @@ const styles = StyleSheet.create({
   rowDivider: {
     height: 1,
     backgroundColor: COLORS.borderSubtle,
-    marginLeft: 66,
+    marginLeft: 52,
   },
 });

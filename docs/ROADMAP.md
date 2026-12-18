@@ -83,6 +83,15 @@ Peta jalan pengerjaan bertahap **KantinBite 2.0** di atas Expo SDK 58 (*Clean Co
 
 ---
 
+## Fase 5A-3 — Final Polish UI 60-30-10, Motion, Haptics, Backdate & Bahasa Alami *(Selesai)*
+- [x] Penerapan keseimbangan warna 60-30-10 dengan **Deep Pandan (`#115E48`)** pada 10% titik fokus (CTA utama, tab & pil aktif, indikator dock, grafik sorotan), pengurangan kartu putih bertumpuk dengan daftar mengalir ber-hairline divider, warna pastel lembut pembeda fungsi pada Grid Menu 4×2, dan label 1 kata rapi di `BottomDockNav`.
+- [x] **Branded Animated Loading Screen** monogram `KB` di `App.js` serta rombak total `WelcomeScreen` dengan ilustrasi 2D datar tampak samping tinta hitam murni (`welcome_editorial_flat_1797593046672.jpg`), 1 tombol CTA utama lega + tautan teks bersih, dan animasi *staggered fade-up*.
+- [x] Integrasi `expo-haptics` aman lintas platform (`Platform.OS !== 'web'`) serta micro-interactions berbasis `Animated` & `PanResponder`: centang sukses SVG *spring pop* (Kasir & Piutang Lunas), pantulan badge keranjang Kasir, efek goyang PIN salah, dan *swipe-down* pada seluruh bottom sheet.
+- [x] Pemberantasan teks & nominal terpotong (`formatRupiahCompact` + ketuk tampilkan penuh di KPI 2 kolom, riwayat transaksi terkelompok per header tanggal *Hari Ini / Kemarin / 27 Nov*), dukungan pilih tanggal mundur (*backdate*) di Catat Kas, Belanja Subuh, & Titip Kantin, serta **Rincian Kue Laku** harian (*Kasir* vs *Titip*) di Kalender Laporan Laba.
+- [x] Pembersihan menyeluruh bahasa antarmuka alami di `WelcomeScreen`, `SettingsScreen`, `LocalDataModal`, `AllMenuSheet`, dan `GlobalSearchResults`.
+
+---
+
 ## Fase 5B — Migrasi Penyimpanan ke `expo-sqlite` *(Terencana)*
 - [ ] Migrasi lapisan penyimpanan multi-toko dari `AsyncStorage` ke basis data lokal `expo-sqlite` dengan skema relasional ber-`shop_id` dan migrasi data otomatis tanpa kehilangan catatan.
 

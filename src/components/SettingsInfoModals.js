@@ -110,7 +110,7 @@ export const QuickGuideModal = ({ visible, onClose }) => {
             {DAILY_STEPS.map((step) => (
               <View key={step.time} style={styles.stepCard}>
                 <View style={styles.stepIcon}>
-                  <AppIcon name={step.icon} size={18} color={COLORS.charcoal} />
+                  <AppIcon name={step.icon} size={18} color={COLORS.accentPandan} />
                 </View>
                 <View style={styles.stepBody}>
                   <View style={styles.stepTop}>
@@ -382,7 +382,7 @@ const styles = StyleSheet.create({
   closeCta: {
     minHeight: 50,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     alignItems: 'center',
     justifyContent: 'center',
   },

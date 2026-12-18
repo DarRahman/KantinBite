@@ -7,12 +7,15 @@ import {
   ScrollView,
   Animated,
   Alert,
+  Platform,
   StyleSheet,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
+import { triggerLightHaptic } from '../utils/haptics';
 import { AppIcon } from './AppIcon';
 import { ScalePressable } from './UiPrimitives';
+import { useSwipeDismiss } from './useSwipeDismiss';
 
 const getInitials = (name = 'KB') => {
   const parts = String(name).trim().split(/\s+/).filter(Boolean);
@@ -36,9 +39,11 @@ export const ShopManagerModal = ({
   const insets = useSafeAreaInsets();
   const slideY = useRef(new Animated.Value(300)).current;
   const fade = useRef(new Animated.Value(0)).current;
+  const { dragY, panHandlers, resetDrag } = useSwipeDismiss(onClose);
 
   useEffect(() => {
     if (visible) {
+      resetDrag();
       slideY.setValue(300);
       fade.setValue(0);
       Animated.parallel([
@@ -51,9 +56,14 @@ export const ShopManagerModal = ({
         }),
       ]).start();
     }
-  }, [visible, fade, slideY]);
+  }, [visible, fade, slideY, resetDrag]);
 
   const confirmDelete = (shop) => {
+    triggerLightHaptic();
+    if (Platform.OS === 'web') {
+      onDeleteShop(shop);
+      return;
+    }
     Alert.alert(
       'Hapus Toko Ini?',
       `Seluruh catatan kas, resep, dan mitra milik "${shop.businessName}" akan dihapus permanen dari HP ini.`,
@@ -80,11 +90,13 @@ export const ShopManagerModal = ({
             styles.sheet,
             {
               paddingBottom: Math.max(insets.bottom, 16) + 12,
-              transform: [{ translateY: slideY }],
+              transform: [{ translateY: Animated.add(slideY, dragY) }],
             },
           ]}
         >
-          <View style={styles.handle} />
+          <View {...panHandlers} style={styles.handleZone}>
+            <View style={styles.handle} />
+          </View>
 
           <View style={styles.headerRow}>
             <View style={styles.headerLeft}>
@@ -117,12 +129,18 @@ export const ShopManagerModal = ({
                     scaleTo={0.985}
                     style={styles.shopMainPress}
                     onPress={() => {
+                      triggerLightHaptic();
                       if (!isActive) onSwitchShop(shop);
                       else onClose();
                     }}
                   >
                     <View style={styles.shopMain}>
-                      <View style={styles.avatar}>
+                      <View
+                        style={[
+                          styles.avatar,
+                          isActive && styles.avatarActive,
+                        ]}
+                      >
                         <Text style={styles.avatarText}>
                           {getInitials(shop.businessName)}
                         </Text>
@@ -139,13 +157,13 @@ export const ShopManagerModal = ({
                           ) : null}
                           {shop.isDemoMode ? (
                             <View style={styles.demoBadge}>
-                              <Text style={styles.demoBadgeText}>Demo</Text>
+                              <Text style={styles.demoBadgeText}>Toko Contoh</Text>
                             </View>
                           ) : null}
                         </View>
                         <Text style={styles.shopOwner} numberOfLines={1}>
                           {shop.ownerName}
-                          {shop.pinEnabled ? ' • PIN Aktif' : ''}
+                          {shop.pinEnabled ? ', PIN Aktif' : ''}
                         </Text>
                       </View>
                     </View>
@@ -170,6 +188,7 @@ export const ShopManagerModal = ({
           <ScalePressable
             scaleTo={0.97}
             onPress={() => {
+              triggerLightHaptic();
               onClose();
               onCreateShop();
             }}
@@ -199,16 +218,18 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: RADIUS.xxl,
     borderTopRightRadius: RADIUS.xxl,
     paddingHorizontal: SPACING.lg,
-    paddingTop: 10,
+    paddingTop: 6,
     maxHeight: '80%',
+  },
+  handleZone: {
+    paddingVertical: 10,
+    alignItems: 'center',
   },
   handle: {
     width: 40,
     height: 4,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.borderStrong,
-    alignSelf: 'center',
-    marginBottom: 14,
   },
   headerRow: {
     flexDirection: 'row',
@@ -256,7 +277,7 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   shopRowActive: {
-    borderColor: COLORS.charcoal,
+    borderColor: COLORS.accentPandan,
     backgroundColor: COLORS.bgPure,
   },
   shopMainPress: {
@@ -275,6 +296,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  avatarActive: {
+    backgroundColor: COLORS.accentPandan,
+  },
   avatarText: {
     fontFamily: FONT.bold,
     fontSize: 14,
@@ -287,6 +311,7 @@ const styles = StyleSheet.create({
   nameRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexWrap: 'wrap',
     gap: 6,
   },
   shopName: {
@@ -312,13 +337,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.tileSand,
+    backgroundColor: COLORS.accentPandanSoft,
   },
   demoBadgeText: {
     fontFamily: FONT.bold,
     fontSize: 12,
     lineHeight: 15,
-    color: COLORS.inkPrimary,
+    color: COLORS.accentPandan,
   },
   shopOwner: {
     fontFamily: FONT.regular,
@@ -331,14 +356,14 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: RADIUS.pill,
-    backgroundColor: '#F3F3F5',
+    backgroundColor: COLORS.bgPure,
     alignItems: 'center',
     justifyContent: 'center',
   },
   createBtn: {
     minHeight: 52,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

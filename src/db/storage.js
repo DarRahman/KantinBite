@@ -122,20 +122,22 @@ const computeTodayTotals = (activities = [], referenceDate = new Date()) => {
 };
 
 const hydrateCashflow = (rawCashflow) => {
-  const activities = (rawCashflow?.activities || []).map((act) => ({
-    ...act,
-    amount: Math.round(Number(act.amount) || 0),
-    dateISO: act.dateISO || daysAgoISO(0, 9, 0),
-    source:
-      act.source ||
-      (act.tag === 'Modal Awal'
-        ? 'opening_balance'
-        : act.type === 'expense'
-        ? 'market_shopping'
-        : (act.tag || '').toLowerCase().includes('kasir')
-        ? 'pos'
-        : 'consignment'),
-  }));
+  const activities = (rawCashflow?.activities || [])
+    .map((act) => ({
+      ...act,
+      amount: Math.round(Number(act.amount) || 0),
+      dateISO: act.dateISO || daysAgoISO(0, 9, 0),
+      source:
+        act.source ||
+        (act.tag === 'Modal Awal'
+          ? 'opening_balance'
+          : act.type === 'expense'
+          ? 'market_shopping'
+          : (act.tag || '').toLowerCase().includes('kasir')
+          ? 'pos'
+          : 'consignment'),
+    }))
+    .sort((a, b) => new Date(b.dateISO || 0).getTime() - new Date(a.dateISO || 0).getTime());
   const { totalIncomeToday, totalExpenseToday } = computeTodayTotals(activities);
   const weeklyTrend = computeWeeklyTrendFromActivities(activities);
   return {
@@ -656,19 +658,27 @@ const saveCashflowRaw = async (shopId, cashflow) => {
   return hydrated;
 };
 
+const resolveTransactionDate = (customDateISO) => {
+  const now = new Date();
+  if (!customDateISO) return now;
+  const parsed = customDateISO instanceof Date ? customDateISO : new Date(customDateISO);
+  return isNaN(parsed.getTime()) ? now : parsed;
+};
+
 export const addIncomeTransaction = async (
   title,
   subtitle,
   amount,
   tag = 'Setoran Kantin',
   source = 'consignment',
-  receiptData = null
+  receiptData = null,
+  customDateISO = null
 ) => {
   try {
     const shopId = await resolveShopId();
     const cash = await getCashflow();
     const val = Math.max(0, Math.round(Number(amount) || 0));
-    const now = new Date();
+    const txDate = resolveTransactionDate(customDateISO);
     const newActivity = {
       id: 'inc_' + Date.now(),
       title: title || 'Pemasukan Usaha',
@@ -677,8 +687,8 @@ export const addIncomeTransaction = async (
       type: 'income',
       source,
       tag,
-      time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      dateISO: now.toISOString(),
+      time: txDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      dateISO: txDate.toISOString(),
       ...(receiptData ? { receiptData } : {}),
     };
     return await saveCashflowRaw(shopId, {
@@ -695,13 +705,14 @@ export const addExpenseTransaction = async (
   amount,
   tag = 'Belanja Subuh',
   source = 'market_shopping',
-  subtitle = ''
+  subtitle = '',
+  customDateISO = null
 ) => {
   try {
     const shopId = await resolveShopId();
     const cash = await getCashflow();
     const cost = Math.max(0, Math.round(Number(amount) || 0));
-    const now = new Date();
+    const txDate = resolveTransactionDate(customDateISO);
     const newActivity = {
       id: 'exp_' + Date.now(),
       title: title || 'Pengeluaran Dapur',
@@ -710,8 +721,8 @@ export const addExpenseTransaction = async (
       type: 'expense',
       source,
       tag,
-      time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      dateISO: now.toISOString(),
+      time: txDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      dateISO: txDate.toISOString(),
     };
     return await saveCashflowRaw(shopId, {
       walletBalance: Math.max(0, Math.round((Number(cash.walletBalance) || 0) - cost)),
@@ -727,6 +738,7 @@ export const addManualCashTransaction = async ({
   amount = 0,
   category = 'Lainnya',
   note = '',
+  dateISO = null,
 }) => {
   const cleanAmount = Math.max(0, Math.round(Number(amount) || 0));
   if (cleanAmount <= 0) {
@@ -741,7 +753,9 @@ export const addManualCashTransaction = async ({
       cleanNote || 'Catat uang masuk manual',
       cleanAmount,
       cleanCat,
-      'manual_income'
+      'manual_income',
+      null,
+      dateISO
     );
   }
   return await addExpenseTransaction(
@@ -749,7 +763,8 @@ export const addManualCashTransaction = async ({
     cleanAmount,
     cleanCat,
     'manual_expense',
-    cleanNote || 'Catat uang keluar manual'
+    cleanNote || 'Catat uang keluar manual',
+    dateISO
   );
 };
 

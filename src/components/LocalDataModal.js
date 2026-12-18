@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Animated,
   Alert,
+  Platform,
   StyleSheet,
 } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
@@ -13,8 +14,10 @@ import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
+import { triggerLightHaptic } from '../utils/haptics';
 import { AppIcon } from './AppIcon';
 import { ScalePressable } from './UiPrimitives';
+import { useSwipeDismiss } from './useSwipeDismiss';
 
 const writeTextFileSafe = async (filename, content) => {
   if (typeof FileSystem.File === 'function' && FileSystem.Paths?.cache) {
@@ -41,10 +44,8 @@ const readTextFileSafe = async (uri) => {
 };
 
 /**
- * LocalDataModal — Pusat Cadangan & Data Lokal dalam 1 lembar bersih:
- * - 1 ketuk Simpan Berkas Cadangan (bagikan ke WA / Drive / Files HP)
- * - 1 ketuk Pulihkan dari Berkas HP (pilih berkas langsung tanpa tempel teks panjang)
- * - Aksi bahaya terpisah di bawah (Kosongkan Catatan / Muat Ulang Data Demo)
+ * LocalDataModal — Pusat Simpan & Pindah Data dalam 1 lembar bersih
+ * dengan swipe-down grab handle dan bahasa sehari-hari.
  */
 export const LocalDataModal = ({
   visible,
@@ -62,12 +63,14 @@ export const LocalDataModal = ({
 
   const slideY = useRef(new Animated.Value(300)).current;
   const fade = useRef(new Animated.Value(0)).current;
+  const { dragY, panHandlers, resetDrag } = useSwipeDismiss(onClose);
 
   useEffect(() => {
     if (visible) {
       setBusyAction('');
       setStatusMsg('');
       setStatusError(false);
+      resetDrag();
       slideY.setValue(300);
       fade.setValue(0);
       Animated.parallel([
@@ -80,9 +83,10 @@ export const LocalDataModal = ({
         }),
       ]).start();
     }
-  }, [visible, fade, slideY]);
+  }, [visible, fade, slideY, resetDrag]);
 
   const handleExportFile = async () => {
+    triggerLightHaptic();
     try {
       setBusyAction('export');
       setStatusMsg('');
@@ -92,26 +96,27 @@ export const LocalDataModal = ({
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '_')
         .slice(0, 24);
-      const filename = `cadangan_${safeSlug}_${new Date().toISOString().slice(0, 10)}.txt`;
+      const filename = `salinan_${safeSlug}_${new Date().toISOString().slice(0, 10)}.txt`;
       const uri = await writeTextFileSafe(filename, rawText);
       const canShare = await Sharing.isAvailableAsync();
       if (canShare) {
         await Sharing.shareAsync(uri, {
-          dialogTitle: 'Simpan Berkas Cadangan KantinBite',
+          dialogTitle: 'Simpan Salinan Data KantinBite',
         });
-        setStatusMsg('Berkas cadangan siap disimpan ke HP atau WhatsApp.');
+        setStatusMsg('Salinan data siap disimpan ke HP atau WhatsApp.');
       } else {
-        setStatusMsg('Berkas cadangan berhasil dibuat di penyimpanan HP.');
+        setStatusMsg('Salinan data berhasil dibuat di penyimpanan HP.');
       }
     } catch {
       setStatusError(true);
-      setStatusMsg('Gagal membuat berkas cadangan. Silakan coba lagi.');
+      setStatusMsg('Gagal membuat salinan data. Silakan coba lagi.');
     } finally {
       setBusyAction('');
     }
   };
 
   const handlePickRestoreFile = async () => {
+    triggerLightHaptic();
     try {
       setBusyAction('restore');
       setStatusMsg('');
@@ -127,19 +132,25 @@ export const LocalDataModal = ({
       const uri = picked.assets[0].uri;
       const content = await readTextFileSafe(uri);
       await onRestoreText(content);
-      setStatusMsg('Data toko berhasil dipulihkan dari berkas pilihan.');
+      setStatusMsg('Data toko berhasil diambil dari berkas pilihan.');
     } catch {
       setStatusError(true);
-      setStatusMsg('Berkas cadangan tidak dikenali atau rusak.');
+      setStatusMsg('Berkas salinan tidak dikenali atau rusak.');
     } finally {
       setBusyAction('');
     }
   };
 
-  const confirmReset = () => {
-    const title = isDemoMode ? 'Muat Ulang Data Demo?' : 'Kosongkan Catatan Toko Ini?';
+  const confirmReset = async () => {
+    triggerLightHaptic();
+    if (Platform.OS === 'web') {
+      await onResetShopData();
+      onClose();
+      return;
+    }
+    const title = isDemoMode ? 'Muat Ulang Toko Contoh?' : 'Kosongkan Catatan Toko Ini?';
     const message = isDemoMode
-      ? 'Seluruh contoh transaksi, mitra, dan resep demo akan dikembalikan seperti semula.'
+      ? 'Seluruh contoh transaksi, mitra, dan resep akan dikembalikan seperti semula.'
       : `Seluruh catatan kas, resep, stok, dan piutang di "${businessName}" akan dikosongkan ke Rp 0. Profil toko tetap tersimpan.`;
     Alert.alert(title, message, [
       { text: 'Batal', style: 'cancel' },
@@ -166,14 +177,17 @@ export const LocalDataModal = ({
             styles.sheet,
             {
               paddingBottom: Math.max(insets.bottom, 16) + 12,
-              transform: [{ translateY: slideY }],
+              transform: [{ translateY: Animated.add(slideY, dragY) }],
             },
           ]}
         >
-          <View style={styles.handle} />
+          <View {...panHandlers} style={styles.handleZone}>
+            <View style={styles.handle} />
+          </View>
+
           <View style={styles.headerRow}>
             <View style={styles.headerLeft}>
-              <Text style={styles.title}>Cadangan & Data Lokal</Text>
+              <Text style={styles.title}>Simpan & Pindah Data</Text>
               <Text style={styles.subtitle}>
                 Seluruh catatan usaha tersimpan aman di HP ini
               </Text>
@@ -181,7 +195,7 @@ export const LocalDataModal = ({
             <TouchableOpacity
               onPress={onClose}
               style={styles.closeBtn}
-              accessibilityLabel="Tutup menu data lokal"
+              accessibilityLabel="Tutup menu data"
             >
               <AppIcon name="x" size={18} color={COLORS.inkPrimary} />
             </TouchableOpacity>
@@ -223,8 +237,8 @@ export const LocalDataModal = ({
                 <View style={styles.actionBody}>
                   <Text style={styles.primaryTitle}>
                     {busyAction === 'export'
-                      ? 'Menyiapkan Berkas...'
-                      : 'Simpan Berkas Cadangan'}
+                      ? 'Menyiapkan Salinan...'
+                      : 'Simpan Salinan Data'}
                   </Text>
                   <Text style={styles.primarySub}>
                     Kirim berkas salinan ke WhatsApp, Drive, atau HP
@@ -241,16 +255,16 @@ export const LocalDataModal = ({
             >
               <View style={styles.secondaryAction}>
                 <View style={styles.actionIconLight}>
-                  <AppIcon name="file-text" size={18} color={COLORS.charcoal} />
+                  <AppIcon name="file-text" size={18} color={COLORS.accentPandan} />
                 </View>
                 <View style={styles.actionBody}>
                   <Text style={styles.secondaryTitle}>
                     {busyAction === 'restore'
-                      ? 'Memulihkan Data...'
-                      : 'Pulihkan dari Berkas HP'}
+                      ? 'Mengambil Data...'
+                      : 'Ambil Data dari HP'}
                   </Text>
                   <Text style={styles.secondarySub}>
-                    Pilih berkas cadangan yang pernah disimpan
+                    Pilih berkas salinan yang pernah disimpan
                   </Text>
                 </View>
                 <AppIcon name="chevron-right" size={18} color={COLORS.inkMuted} />
@@ -264,7 +278,7 @@ export const LocalDataModal = ({
             <View style={styles.dangerBtn}>
               <AppIcon name="trash" size={17} color={COLORS.accentDanger} />
               <Text style={styles.dangerBtnText}>
-                {isDemoMode ? 'Muat Ulang Data Demo' : 'Kosongkan Catatan Toko Ini'}
+                {isDemoMode ? 'Muat Ulang Toko Contoh' : 'Kosongkan Catatan Toko Ini'}
               </Text>
             </View>
           </ScalePressable>
@@ -288,15 +302,17 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: RADIUS.xxl,
     borderTopRightRadius: RADIUS.xxl,
     paddingHorizontal: SPACING.lg,
-    paddingTop: 10,
+    paddingTop: 6,
+  },
+  handleZone: {
+    paddingVertical: 10,
+    alignItems: 'center',
   },
   handle: {
     width: 40,
     height: 4,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.borderStrong,
-    alignSelf: 'center',
-    marginBottom: 14,
   },
   headerRow: {
     flexDirection: 'row',
@@ -358,7 +374,7 @@ const styles = StyleSheet.create({
   primaryAction: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     borderRadius: RADIUS.xl,
     padding: 14,
     gap: 12,
@@ -367,7 +383,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: RADIUS.pill,
-    backgroundColor: 'rgba(255,255,255,0.14)',
+    backgroundColor: 'rgba(255,255,255,0.18)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -384,7 +400,7 @@ const styles = StyleSheet.create({
     fontFamily: FONT.regular,
     fontSize: 12,
     lineHeight: 16,
-    color: 'rgba(255,255,255,0.72)',
+    color: 'rgba(255,255,255,0.8)',
     marginTop: 2,
   },
   secondaryAction: {
@@ -424,7 +440,7 @@ const styles = StyleSheet.create({
   dangerBtn: {
     minHeight: 50,
     borderRadius: RADIUS.pill,
-    backgroundColor: '#F3F3F5',
+    backgroundColor: COLORS.bgCanvas,
     borderWidth: 1,
     borderColor: COLORS.borderSubtle,
     flexDirection: 'row',

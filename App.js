@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Animated, StyleSheet, Text, View } from 'react-native';
 import {
   NavigationContainer,
   useNavigationContainerRef,
@@ -33,7 +33,7 @@ import { SettingsScreen } from './src/screens/SettingsScreen';
 import { ShopSetupScreen } from './src/screens/ShopSetupScreen';
 import { StockScreen } from './src/screens/StockScreen';
 import { WelcomeScreen } from './src/screens/WelcomeScreen';
-import { COLORS } from './src/theme/tokens';
+import { COLORS, FONT, RADIUS } from './src/theme/tokens';
 
 const Stack = createNativeStackNavigator();
 
@@ -53,9 +53,118 @@ const detailSlideUpOptions = {
   animationDuration: 260,
 };
 
+/**
+ * BrandedBootSplash — Layar pembuka bermerek putih bersih dengan logo monogram KB
+ * memantul lembut (spring pulse) lalu memudar halus masuk ke layar awal.
+ */
+const BrandedBootSplash = ({ ready, fontsLoaded, onFinished }) => {
+  const fadeOut = useRef(new Animated.Value(1)).current;
+  const logoScale = useRef(new Animated.Value(0.76)).current;
+  const ringScale = useRef(new Animated.Value(0.88)).current;
+  const ringOpacity = useRef(new Animated.Value(0.35)).current;
+
+  useEffect(() => {
+    Animated.spring(logoScale, {
+      toValue: 1,
+      tension: 88,
+      friction: 7,
+      useNativeDriver: true,
+    }).start();
+
+    const pulseLoop = Animated.loop(
+      Animated.sequence([
+        Animated.parallel([
+          Animated.timing(ringScale, {
+            toValue: 1.18,
+            duration: 620,
+            useNativeDriver: true,
+          }),
+          Animated.timing(ringOpacity, {
+            toValue: 0.08,
+            duration: 620,
+            useNativeDriver: true,
+          }),
+        ]),
+        Animated.parallel([
+          Animated.timing(ringScale, {
+            toValue: 0.92,
+            duration: 540,
+            useNativeDriver: true,
+          }),
+          Animated.timing(ringOpacity, {
+            toValue: 0.3,
+            duration: 540,
+            useNativeDriver: true,
+          }),
+        ]),
+      ])
+    );
+    pulseLoop.start();
+    return () => pulseLoop.stop();
+  }, [logoScale, ringOpacity, ringScale]);
+
+  useEffect(() => {
+    if (!ready) return;
+    const timer = setTimeout(() => {
+      Animated.timing(fadeOut, {
+        toValue: 0,
+        duration: 280,
+        useNativeDriver: true,
+      }).start(() => {
+        onFinished();
+      });
+    }, 340);
+    return () => clearTimeout(timer);
+  }, [ready, fadeOut, onFinished]);
+
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[styles.splashOverlay, { opacity: fadeOut }]}
+    >
+      <StatusBar style="dark" backgroundColor={COLORS.bgPure} />
+      <View style={styles.splashCenter}>
+        <Animated.View
+          style={[
+            styles.splashHalo,
+            {
+              opacity: ringOpacity,
+              transform: [{ scale: ringScale }],
+            },
+          ]}
+        />
+        <Animated.View
+          style={[
+            styles.splashMonogram,
+            { transform: [{ scale: logoScale }] },
+          ]}
+        >
+          <Text
+            style={[
+              styles.splashMonogramText,
+              fontsLoaded && { fontFamily: FONT.extraBold },
+            ]}
+          >
+            KB
+          </Text>
+        </Animated.View>
+        <Text
+          style={[
+            styles.splashBrandName,
+            fontsLoaded && { fontFamily: FONT.bold },
+          ]}
+        >
+          KantinBite
+        </Text>
+      </View>
+    </Animated.View>
+  );
+};
+
 export default function App() {
   const navigationRef = useNavigationContainerRef();
   const [bootReady, setBootReady] = useState(false);
+  const [splashDone, setSplashDone] = useState(false);
   const [initialRoute, setInitialRoute] = useState('Welcome');
   const [currentRouteName, setCurrentRouteName] = useState('Welcome');
 
@@ -109,121 +218,121 @@ export default function App() {
     [navigationRef]
   );
 
-  if ((!fontsLoaded && !fontError) || !bootReady) {
-    return (
-      <View style={styles.loadingRoot}>
-        <StatusBar style="dark" backgroundColor={COLORS.bgPure} />
-        <ActivityIndicator size="large" color={COLORS.charcoal} />
-      </View>
-    );
-  }
-
+  const appReady = (fontsLoaded || fontError) && bootReady;
   const activeDockTab = TAB_ROUTE_TO_KEY[currentRouteName] || null;
 
   return (
     <SafeAreaProvider>
       <StatusBar style="dark" backgroundColor={COLORS.bgCanvas} />
       <View style={styles.appShell}>
-        <NavigationContainer
-          ref={navigationRef}
-          onReady={syncRoute}
-          onStateChange={syncRoute}
-        >
-          <Stack.Navigator
-            initialRouteName={initialRoute}
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: COLORS.bgCanvas },
-            }}
-          >
-            {/* Onboarding, Pendaftaran Toko Baru & Keamanan */}
-            <Stack.Screen
-              name="Welcome"
-              component={WelcomeScreen}
-              options={{ animation: 'fade' }}
-            />
-            <Stack.Screen
-              name="ShopSetup"
-              component={ShopSetupScreen}
-              options={{ animation: 'slide_from_right', animationDuration: 240 }}
-            />
-            <Stack.Screen
-              name="Auth"
-              component={AuthScreen}
-              options={{ animation: 'slide_from_right', animationDuration: 240 }}
-            />
+        {appReady ? (
+          <>
+            <NavigationContainer
+              ref={navigationRef}
+              onReady={syncRoute}
+              onStateChange={syncRoute}
+            >
+              <Stack.Navigator
+                initialRouteName={initialRoute}
+                screenOptions={{
+                  headerShown: false,
+                  contentStyle: { backgroundColor: COLORS.bgCanvas },
+                }}
+              >
+                <Stack.Screen
+                  name="Welcome"
+                  component={WelcomeScreen}
+                  options={{ animation: 'fade' }}
+                />
+                <Stack.Screen
+                  name="ShopSetup"
+                  component={ShopSetupScreen}
+                  options={{ animation: 'slide_from_right', animationDuration: 240 }}
+                />
+                <Stack.Screen
+                  name="Auth"
+                  component={AuthScreen}
+                  options={{ animation: 'slide_from_right', animationDuration: 240 }}
+                />
 
-            {/* 5 Tab Utama dengan Transisi Geser Kiri/Kanan Kontekstual */}
-            <Stack.Screen
-              name="Dashboard"
-              component={DashboardScreen}
-              options={tabTransitionOptions}
-            />
-            <Stack.Screen
-              name="Consignment"
-              component={ConsignmentScreen}
-              options={tabTransitionOptions}
-            />
-            <Stack.Screen
-              name="Pos"
-              component={PosScreen}
-              options={tabTransitionOptions}
-            />
-            <Stack.Screen
-              name="Hpp"
-              component={HppScreen}
-              options={tabTransitionOptions}
-            />
-            <Stack.Screen
-              name="Settings"
-              component={SettingsScreen}
-              options={tabTransitionOptions}
-            />
+                <Stack.Screen
+                  name="Dashboard"
+                  component={DashboardScreen}
+                  options={tabTransitionOptions}
+                />
+                <Stack.Screen
+                  name="Consignment"
+                  component={ConsignmentScreen}
+                  options={tabTransitionOptions}
+                />
+                <Stack.Screen
+                  name="Pos"
+                  component={PosScreen}
+                  options={tabTransitionOptions}
+                />
+                <Stack.Screen
+                  name="Hpp"
+                  component={HppScreen}
+                  options={tabTransitionOptions}
+                />
+                <Stack.Screen
+                  name="Settings"
+                  component={SettingsScreen}
+                  options={tabTransitionOptions}
+                />
 
-            {/* Layar Detail & Operasional Sekunder — Meluncur Halus dari Bawah */}
-            <Stack.Screen
-              name="RecipeEditor"
-              component={RecipeEditorScreen}
-              options={detailSlideUpOptions}
-            />
-            <Stack.Screen
-              name="Receipt"
-              component={ReceiptScreen}
-              options={detailSlideUpOptions}
-            />
-            <Stack.Screen
-              name="Stock"
-              component={StockScreen}
-              options={detailSlideUpOptions}
-            />
-            <Stack.Screen
-              name="MarketShopping"
-              component={MarketShoppingScreen}
-              options={detailSlideUpOptions}
-            />
-            <Stack.Screen
-              name="PartnerDirectory"
-              component={PartnerDirectoryScreen}
-              options={detailSlideUpOptions}
-            />
-            <Stack.Screen
-              name="DebtLedger"
-              component={DebtLedgerScreen}
-              options={detailSlideUpOptions}
-            />
-            <Stack.Screen
-              name="FinanceReport"
-              component={FinanceReportScreen}
-              options={detailSlideUpOptions}
-            />
-          </Stack.Navigator>
-        </NavigationContainer>
+                <Stack.Screen
+                  name="RecipeEditor"
+                  component={RecipeEditorScreen}
+                  options={detailSlideUpOptions}
+                />
+                <Stack.Screen
+                  name="Receipt"
+                  component={ReceiptScreen}
+                  options={detailSlideUpOptions}
+                />
+                <Stack.Screen
+                  name="Stock"
+                  component={StockScreen}
+                  options={detailSlideUpOptions}
+                />
+                <Stack.Screen
+                  name="MarketShopping"
+                  component={MarketShoppingScreen}
+                  options={detailSlideUpOptions}
+                />
+                <Stack.Screen
+                  name="PartnerDirectory"
+                  component={PartnerDirectoryScreen}
+                  options={detailSlideUpOptions}
+                />
+                <Stack.Screen
+                  name="DebtLedger"
+                  component={DebtLedgerScreen}
+                  options={detailSlideUpOptions}
+                />
+                <Stack.Screen
+                  name="FinanceReport"
+                  component={FinanceReportScreen}
+                  options={detailSlideUpOptions}
+                />
+              </Stack.Navigator>
+            </NavigationContainer>
 
-        {/* Persistent Floating Pill Dock Frosted Glass dengan Spring Sliding Indicator 60fps */}
-        {activeDockTab ? (
-          <BottomDockNav
-            activeTab={activeDockTab}
-            onSelectTab={handleSelectDockTab}
+            {activeDockTab ? (
+              <BottomDockNav
+                activeTab={activeDockTab}
+                onSelectTab={handleSelectDockTab}
+              />
+            ) : null}
+          </>
+        ) : null}
+
+        {!splashDone ? (
+          <BrandedBootSplash
+            ready={Boolean(appReady)}
+            fontsLoaded={Boolean(fontsLoaded)}
+            onFinished={() => setSplashDone(true)}
           />
         ) : null}
       </View>
@@ -236,10 +345,44 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.bgCanvas,
   },
-  loadingRoot: {
-    flex: 1,
+  splashOverlay: {
+    ...StyleSheet.absoluteFillObject,
     backgroundColor: COLORS.bgPure,
     alignItems: 'center',
     justifyContent: 'center',
+    zIndex: 100,
+  },
+  splashCenter: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  splashHalo: {
+    position: 'absolute',
+    width: 108,
+    height: 108,
+    borderRadius: 34,
+    backgroundColor: COLORS.accentPandanSoft,
+    top: -16,
+  },
+  splashMonogram: {
+    width: 76,
+    height: 76,
+    borderRadius: 24,
+    backgroundColor: COLORS.accentPandan,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16,
+  },
+  splashMonogramText: {
+    fontSize: 28,
+    lineHeight: 34,
+    letterSpacing: -1,
+    color: COLORS.inkInverse,
+  },
+  splashBrandName: {
+    fontSize: 17,
+    lineHeight: 22,
+    letterSpacing: -0.3,
+    color: COLORS.inkPrimary,
   },
 });

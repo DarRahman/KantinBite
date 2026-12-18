@@ -7,13 +7,14 @@ export const FONT = {
 };
 
 export const COLORS = {
-  // Permukaan & Kanvas (Sogee POS + Sales Management)
+  // Permukaan & Kanvas (90% Bersih & Tenang ala Finora + Onigakari)
   bgPure: '#FFFFFF',
-  bgCanvas: '#F5F5F7',
+  bgCanvas: '#F7F8F9',
   bgSurface: '#FFFFFF',
-  bgSurfaceSubtle: '#EFEFF3',
-  bgSurfaceMuted: '#E9E9EE',
+  bgSurfaceSubtle: '#F1F2F5',
+  bgSurfaceMuted: '#E9ECEF',
   bgTonalPandan: '#E8F4EE',
+  overlay: 'rgba(18, 18, 18, 0.44)',
 
   // Tipografi & Tinta Utama (Charcoal Hitam Tajam)
   inkPrimary: '#121212',
@@ -21,12 +22,14 @@ export const COLORS = {
   inkMuted: '#8E929B',
   inkInverse: '#FFFFFF',
 
-  // Aksen Primer & Semantik Terukur
+  // Aksen Merek 10% (Deep Pandan #115E48) & Semantik Finansial
   charcoal: '#121212',
   charcoalSoft: '#262629',
   accentPandan: '#115E48',
+  accentPandanDark: '#0D4A38',
   accentPandanLight: '#187B5E',
   accentPandanSoft: '#E6F4EE',
+  accentPandanBorder: '#C7E4D8',
   accentEmerald: '#15803D',
   accentEmeraldSoft: '#DCFCE7',
   accentDanger: '#DC2626',
@@ -34,24 +37,25 @@ export const COLORS = {
   accentAmber: '#B45309',
   accentAmberSoft: '#FEF3C7',
 
-  // Kartu Metrik Tonal Hidup (2x2 KPI Grid ala Sales Management)
-  tileSage: '#ECF5EC',
+  // Kartu Metrik Tonal Lembut (2x2 KPI Grid)
+  tileSage: '#EAF5F0',
   tileRose: '#FBECEB',
   tileSand: '#F7F1E8',
   tileLilac: '#EFEDF8',
 
-  // Grafik Tren (Sales Management)
+  // Grafik Tren (Harmonisasi Deep Pandan)
+  chartBar: '#B6DFD1',
   chartCoral: '#F29C96',
-  chartActive: '#B9B6F8',
-  chartTrack: '#F2F2F5',
+  chartActive: '#115E48',
+  chartTrack: '#F2F4F5',
 
   // Floating Pill Dock
-  pillDockBg: '#EBEAE6',
+  pillDockBg: '#EFF1F3',
   pillActiveBg: '#FFFFFF',
 
-  // Garis Halus
-  borderSubtle: '#EAEAEF',
-  borderStrong: '#DCDCE2',
+  // Garis Pemisah Tipis (Hairline Divider)
+  borderSubtle: '#ECEEF1',
+  borderStrong: '#DCDFE4',
 };
 
 export const SPACING = {

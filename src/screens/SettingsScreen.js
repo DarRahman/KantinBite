@@ -28,15 +28,13 @@ import {
   saveProfile,
   switchActiveShop,
 } from '../db/storage';
-import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
+import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import { formatRupiah } from '../utils/formatters';
+import { triggerLightHaptic } from '../utils/haptics';
 
 /**
- * SettingsScreen — Pengaturan Toko Komersial 4 Grup:
- * 1. Kelola Toko & Akun (Multi-Toko)
- * 2. Preferensi Kasir & Nota
- * 3. Keamanan Aplikasi (PIN Fleksibel)
- * 4. Data & Bantuan
+ * SettingsScreen — Pengaturan Toko bersih mengalir di atas kanvas putih
+ * dengan 4 grup rapi dan bahasa pasar yang alami.
  */
 export const SettingsScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
@@ -80,6 +78,7 @@ export const SettingsScreen = ({ navigation }) => {
   };
 
   const handleTogglePin = (nextValue) => {
+    triggerLightHaptic();
     if (nextValue) {
       setPinModalMode('setup');
     } else if (profile?.pin) {
@@ -94,7 +93,7 @@ export const SettingsScreen = ({ navigation }) => {
       { pin: newPin, pinEnabled: true },
       pinModalMode === 'setup'
         ? 'Kunci PIN 6 angka berhasil diaktifkan.'
-        : 'PIN keamanan berhasil diperbarui.'
+        : 'PIN kunci layar berhasil diperbarui.'
     );
   };
 
@@ -128,6 +127,7 @@ export const SettingsScreen = ({ navigation }) => {
   };
 
   const handleLockOrExit = async () => {
+    triggerLightHaptic();
     if (profile?.pinEnabled && profile?.pin) {
       navigation.reset({ index: 0, routes: [{ name: 'Auth' }] });
     } else {
@@ -139,7 +139,7 @@ export const SettingsScreen = ({ navigation }) => {
   const handleRestoreData = async (rawText) => {
     await restoreBackupJSON(rawText);
     await loadData();
-    setBannerMsg('Data usaha berhasil dipulihkan dari berkas cadangan.');
+    setBannerMsg('Data usaha berhasil diambil dari berkas salinan.');
   };
 
   const handleResetShopData = async () => {
@@ -147,7 +147,7 @@ export const SettingsScreen = ({ navigation }) => {
     await loadData();
     setBannerMsg(
       profile?.isDemoMode
-        ? 'Data contoh Mode Demo berhasil dimuat ulang.'
+        ? 'Data Toko Contoh berhasil dimuat ulang.'
         : 'Catatan toko berhasil dikosongkan ke Rp 0.'
     );
   };
@@ -156,11 +156,11 @@ export const SettingsScreen = ({ navigation }) => {
   const shopCountBadge = `${Math.max(1, shops.length)} toko`;
   const defaultCutText = `${formatRupiah(
     profile?.defaultCanteenCut ?? 300
-  )}/pcs • ${profile?.defaultDropSchedule || '06:30 Pagi'}`;
+  )}/pcs, ${profile?.defaultDropSchedule || '06:30 Pagi'}`;
 
   return (
     <View style={styles.root}>
-      <StatusBar style="dark" backgroundColor={COLORS.bgCanvas} />
+      <StatusBar style="dark" backgroundColor={COLORS.bgPure} />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -172,12 +172,9 @@ export const SettingsScreen = ({ navigation }) => {
           },
         ]}
       >
-        {/* Header */}
+        {/* Header Bersih */}
         <View style={styles.headerBlock}>
           <Text style={styles.title}>Pengaturan</Text>
-          <Text style={styles.subtitle}>
-            Kelola toko, preferensi nota, keamanan PIN & data lokal
-          </Text>
         </View>
 
         {bannerMsg ? (
@@ -193,9 +190,9 @@ export const SettingsScreen = ({ navigation }) => {
           onEditProfile={() => setProfileModalOpen(true)}
         />
 
-        {/* Grup 1 — Kelola Toko & Akun */}
+        {/* Grup 1: Kelola Toko & Akun */}
         <Text style={styles.groupTitle}>Kelola Toko & Akun</Text>
-        <View style={styles.groupCard}>
+        <View style={styles.groupBlock}>
           <SettingsMenuRow
             icon="store"
             title="Ganti & Kelola Toko"
@@ -215,9 +212,9 @@ export const SettingsScreen = ({ navigation }) => {
           ) : null}
         </View>
 
-        {/* Grup 2 — Preferensi Kasir & Nota */}
+        {/* Grup 2: Preferensi Kasir & Nota */}
         <Text style={styles.groupTitle}>Preferensi Kasir & Nota</Text>
-        <View style={styles.groupCard}>
+        <View style={styles.groupBlock}>
           <SettingsMenuRow
             icon="file-text"
             title="Pengaturan Nota & Struk WA"
@@ -235,21 +232,22 @@ export const SettingsScreen = ({ navigation }) => {
             title="Sembunyikan Saldo Otomatis"
             subtitle="Samarkan nominal laci saat Beranda dibuka"
             value={Boolean(profile?.hideBalanceOnLaunch)}
-            onValueChange={(val) =>
+            onValueChange={(val) => {
+              triggerLightHaptic();
               updateProfilePrefs(
                 { hideBalanceOnLaunch: val },
                 val
                   ? 'Saldo laci akan otomatis disamarkan di Beranda.'
                   : 'Saldo laci tampil normal di Beranda.'
-              )
-            }
+              );
+            }}
             showDivider={false}
           />
         </View>
 
-        {/* Grup 3 — Keamanan Aplikasi */}
-        <Text style={styles.groupTitle}>Keamanan Aplikasi</Text>
-        <View style={styles.groupCard}>
+        {/* Grup 3: Kunci Layar */}
+        <Text style={styles.groupTitle}>Kunci Layar</Text>
+        <View style={styles.groupBlock}>
           <SettingsSwitchRow
             icon="lock"
             title="Kunci PIN 6 Angka"
@@ -264,7 +262,7 @@ export const SettingsScreen = ({ navigation }) => {
           {isPinActive ? (
             <SettingsMenuRow
               icon="settings"
-              title="Ubah PIN Keamanan"
+              title="Ubah PIN Kunci Layar"
               subtitle="Ganti 6 angka kunci buku kas toko ini"
               onPress={() => setPinModalMode('change')}
             />
@@ -282,13 +280,13 @@ export const SettingsScreen = ({ navigation }) => {
           />
         </View>
 
-        {/* Grup 4 — Data & Bantuan */}
+        {/* Grup 4: Data & Bantuan */}
         <Text style={styles.groupTitle}>Data & Bantuan</Text>
-        <View style={styles.groupCard}>
+        <View style={styles.groupBlock}>
           <SettingsMenuRow
             icon="share"
-            title="Cadangan & Data Lokal"
-            subtitle="Simpan berkas cadangan, pulihkan data, atau bersihkan"
+            title="Simpan & Pindah Data"
+            subtitle="Simpan salinan data, ambil dari HP, atau kosongkan"
             onPress={() => setLocalDataOpen(true)}
           />
           <SettingsMenuRow
@@ -300,13 +298,13 @@ export const SettingsScreen = ({ navigation }) => {
           <SettingsMenuRow
             icon="alert-circle"
             title="Tentang KantinBite"
-            subtitle="Versi 2.0.0 • Penyimpanan mandiri di HP"
+            subtitle="Versi 2.0.0"
             onPress={() => setAboutOpen(true)}
             showDivider={false}
           />
         </View>
 
-        <Text style={styles.versionFoot}>KantinBite v2.0.0</Text>
+        <Text style={styles.versionFoot}>KantinBite Versi 2.0.0</Text>
       </ScrollView>
 
       {/* Modals */}
@@ -375,7 +373,7 @@ export const SettingsScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: COLORS.bgCanvas,
+    backgroundColor: COLORS.bgPure,
   },
   scrollContent: {
     paddingHorizontal: SPACING.base,
@@ -389,13 +387,6 @@ const styles = StyleSheet.create({
     lineHeight: 28,
     letterSpacing: -0.5,
     color: COLORS.inkPrimary,
-  },
-  subtitle: {
-    fontFamily: FONT.regular,
-    fontSize: 13,
-    lineHeight: 18,
-    color: COLORS.inkSecondary,
-    marginTop: 2,
   },
   banner: {
     flexDirection: 'row',
@@ -419,14 +410,13 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 18,
     color: COLORS.inkSecondary,
-    marginTop: 18,
-    marginBottom: 8,
-    marginLeft: 4,
+    marginTop: 22,
+    marginBottom: 4,
   },
-  groupCard: {
-    backgroundColor: COLORS.bgPure,
-    borderRadius: RADIUS.xl,
-    ...SHADOWS.card,
+  groupBlock: {
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: COLORS.borderSubtle,
   },
   versionFoot: {
     fontFamily: FONT.medium,
@@ -434,7 +424,7 @@ const styles = StyleSheet.create({
     lineHeight: 17,
     color: COLORS.inkMuted,
     textAlign: 'center',
-    marginTop: 20,
+    marginTop: 22,
     fontVariant: ['tabular-nums'],
   },
 });

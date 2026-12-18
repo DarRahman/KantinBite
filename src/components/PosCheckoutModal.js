@@ -17,6 +17,7 @@ import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import { formatRupiah } from '../utils/formatters';
 import { AppIcon } from './AppIcon';
 import { PrimaryButton, ScalePressable } from './UiPrimitives';
+import { useSwipeDismiss } from './useSwipeDismiss';
 
 const QUICK_AMOUNTS = [5000, 10000, 20000, 50000];
 
@@ -37,6 +38,7 @@ export const PosCheckoutModal = ({
   const [cashInput, setCashInput] = useState('');
   const backdropOpacity = useRef(new Animated.Value(0)).current;
   const sheetTranslateY = useRef(new Animated.Value(460)).current;
+  const { dragY, panHandlers } = useSwipeDismiss(visible, () => onClose && onClose());
 
   useEffect(() => {
     if (visible) {
@@ -110,11 +112,13 @@ export const PosCheckoutModal = ({
             styles.sheet,
             {
               paddingBottom: Math.max(insets.bottom, 20) + 12,
-              transform: [{ translateY: sheetTranslateY }],
+              transform: [{ translateY: Animated.add(sheetTranslateY, dragY) }],
             },
           ]}
         >
-          <View style={styles.handle} />
+          <View style={styles.handleTouch} {...panHandlers}>
+            <View style={styles.handle} />
+          </View>
 
           <View style={styles.header}>
             <View>
@@ -297,13 +301,16 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     maxHeight: '86%',
   },
+  handleTouch: {
+    paddingVertical: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   handle: {
     width: 42,
     height: 4,
     borderRadius: 2,
     backgroundColor: COLORS.borderStrong,
-    alignSelf: 'center',
-    marginBottom: 14,
   },
   header: {
     flexDirection: 'row',
@@ -452,7 +459,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   quickChipActive: {
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
   },
   quickChipText: {
     fontFamily: FONT.semiBold,

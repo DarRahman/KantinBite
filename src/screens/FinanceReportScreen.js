@@ -12,6 +12,7 @@ import { AppHeader } from '../components/AppHeader';
 import { AppIcon } from '../components/AppIcon';
 import { CashEntryModal } from '../components/CashEntryModal';
 import { IncomeDonutCard, PeriodBarChart } from '../components/Charts';
+import { DailySnackBreakdownCard } from '../components/DailySnackBreakdownCard';
 import {
   FinanceCalendarCard,
   formatDateKeyLong,
@@ -26,7 +27,9 @@ import {
   deleteCashflowActivity,
   getCashflow,
 } from '../db/storage';
-import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
+import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
+import { extractDailySnackBreakdown } from '../utils/calculations';
+import { triggerLightHaptic } from '../utils/haptics';
 
 const PERIOD_TABS = [
   { value: 'today', label: 'Hari Ini' },
@@ -69,7 +72,6 @@ export const FinanceReportScreen = ({ navigation }) => {
     }, [loadData])
   );
 
-  // Peta tanggal -> ringkasan masuk/keluar untuk penanda titik di Kalender Harian
   const activityByDateMap = useMemo(() => {
     const map = {};
     for (const act of activities) {
@@ -88,7 +90,6 @@ export const FinanceReportScreen = ({ navigation }) => {
     return map;
   }, [activities]);
 
-  // Filter transaksi sesuai periode aktif (Hari Ini | 7 Hari | Bulan | Kalender)
   const filteredActivities = useMemo(() => {
     const now = new Date();
     const todayStart = startOfLocalDay(now);
@@ -110,7 +111,16 @@ export const FinanceReportScreen = ({ navigation }) => {
     });
   }, [activities, period, selectedDateKey]);
 
-  // Agregasi KPI & porsi sumber pemasukan (kecualikan saldo pembukaan)
+  const dailySnackBreakdown = useMemo(() => {
+    if (period !== 'calendar') return [];
+    return extractDailySnackBreakdown(filteredActivities);
+  }, [period, filteredActivities]);
+
+  const totalDailyPcs = useMemo(
+    () => dailySnackBreakdown.reduce((sum, s) => sum + s.totalQty, 0),
+    [dailySnackBreakdown]
+  );
+
   const metrics = useMemo(() => {
     let income = 0;
     let expense = 0;
@@ -141,7 +151,6 @@ export const FinanceReportScreen = ({ navigation }) => {
     };
   }, [filteredActivities]);
 
-  // Data grafik batang dinamis sesuai periode aktif
   const barChartConfig = useMemo(() => {
     if (period === 'today') {
       const buckets = [
@@ -184,7 +193,6 @@ export const FinanceReportScreen = ({ navigation }) => {
       };
     }
 
-    // Mode Bulan: 4 pekan terakhir (Pkn 1 - Pkn 4)
     const now = new Date();
     const todayStart = startOfLocalDay(now);
     const weeks = [
@@ -250,12 +258,14 @@ export const FinanceReportScreen = ({ navigation }) => {
     <View style={styles.root}>
       <AppHeader
         title="Laporan Laba"
-        subtitle="Arus kas, tren & kalender harian"
         onBack={() => navigation.goBack()}
         rightAction={
           <ScalePressable
             scaleTo={0.94}
-            onPress={() => setCashModalVisible(true)}
+            onPress={() => {
+              triggerLightHaptic();
+              setCashModalVisible(true);
+            }}
             accessibilityLabel="Catat kas manual"
           >
             <View style={styles.addKasPill}>
@@ -273,7 +283,7 @@ export const FinanceReportScreen = ({ navigation }) => {
           { paddingBottom: Math.max(insets.bottom, 20) + 32 },
         ]}
       >
-        {/* Filter 4 Periode Kompak 1 Baris (Anti Terpotong 360dp) */}
+        {/* Filter 4 Periode Kompak 1 Baris */}
         <View style={styles.segTrack}>
           {PERIOD_TABS.map((tab) => {
             const active = period === tab.value;
@@ -281,7 +291,10 @@ export const FinanceReportScreen = ({ navigation }) => {
               <TouchableOpacity
                 key={tab.value}
                 activeOpacity={0.8}
-                onPress={() => setPeriod(tab.value)}
+                onPress={() => {
+                  triggerLightHaptic();
+                  setPeriod(tab.value);
+                }}
                 style={[styles.segBtn, active && styles.segBtnActive]}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: active }}
@@ -313,10 +326,15 @@ export const FinanceReportScreen = ({ navigation }) => {
               onSelectToday={handleSelectToday}
             />
 
+            <DailySnackBreakdownCard
+              items={dailySnackBreakdown}
+              totalPcs={totalDailyPcs}
+            />
+
             <FinanceTransactionList
               title={`Transaksi ${formatDateKeyLong(selectedDateKey)}`}
               activities={filteredActivities}
-              showDateBadge={false}
+              grouped={false}
               emptyTitle="Belum Ada Catatan di Tanggal Ini"
               emptyDescription="Ketuk tanggal lain yang memiliki penanda titik di kalender untuk melihat rincian transaksinya."
               onPressActivity={setSelectedActivity}
@@ -347,7 +365,7 @@ export const FinanceReportScreen = ({ navigation }) => {
             <FinanceTransactionList
               title="Riwayat Transaksi"
               activities={filteredActivities}
-              showDateBadge={period !== 'today'}
+              grouped
               emptyTitle="Belum Ada Transaksi"
               emptyDescription="Catat penjualan kasir, setoran kantin, atau kas manual agar langsung tercatat di laporan ini."
               onPressActivity={setSelectedActivity}
@@ -379,20 +397,21 @@ export const FinanceReportScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: COLORS.bgCanvas,
+    backgroundColor: COLORS.bgPure,
   },
   content: {
     paddingHorizontal: SPACING.base,
-    paddingTop: 10,
-    gap: 14,
+    paddingTop: 12,
+    gap: 16,
   },
   segTrack: {
     flexDirection: 'row',
-    backgroundColor: COLORS.bgPure,
+    backgroundColor: COLORS.bgCanvas,
     borderRadius: RADIUS.pill,
     padding: 4,
     gap: 3,
-    ...SHADOWS.subtle,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
   },
   segBtn: {
     flex: 1,
@@ -403,7 +422,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   segBtnActive: {
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
   },
   segLabel: {
     fontFamily: FONT.semiBold,
@@ -417,9 +436,9 @@ const styles = StyleSheet.create({
   },
   addKasPill: {
     minHeight: 38,
-    paddingHorizontal: 13,
+    paddingHorizontal: 14,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

@@ -25,7 +25,7 @@ import {
   getProfile,
   updateCanteen,
 } from '../db/storage';
-import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
+import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 
 const formatWaNumber = (rawPhone) => {
   const digits = String(rawPhone || '').replace(/[^0-9]/g, '');
@@ -236,18 +236,18 @@ export const PartnerDirectoryScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: COLORS.bgCanvas,
+    backgroundColor: COLORS.bgPure,
   },
   content: {
     paddingHorizontal: SPACING.base,
-    paddingTop: 10,
+    paddingTop: 12,
     gap: 14,
   },
   headerActionPill: {
     minHeight: 38,
     paddingHorizontal: 13,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -266,7 +266,8 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 18,
     alignItems: 'center',
-    ...SHADOWS.card,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
   },
   heroImage: {
     width: 210,

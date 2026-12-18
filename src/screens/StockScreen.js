@@ -19,7 +19,7 @@ import {
   SegmentedTabs,
 } from '../components/UiPrimitives';
 import { getStockItems, saveStockItems } from '../db/storage';
-import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
+import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 
 const FILTER_OPTIONS = [
   { value: 'all', label: 'Semua' },
@@ -254,18 +254,18 @@ export const StockScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: COLORS.bgCanvas,
+    backgroundColor: COLORS.bgPure,
   },
   content: {
     paddingHorizontal: SPACING.base,
-    paddingTop: 10,
+    paddingTop: 12,
     gap: 14,
   },
   headerActionPill: {
     minHeight: 38,
     paddingHorizontal: 13,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -307,19 +307,20 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   marketBanner: {
-    backgroundColor: COLORS.bgPure,
+    backgroundColor: COLORS.bgCanvas,
     borderRadius: RADIUS.xl,
     padding: 14,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    ...SHADOWS.card,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
   },
   bannerIconCircle: {
     width: 44,
     height: 44,
     borderRadius: RADIUS.pill,
-    backgroundColor: '#F3F3F5',
+    backgroundColor: COLORS.accentPandanSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -340,12 +341,9 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   listCard: {
-    backgroundColor: COLORS.bgPure,
-    borderRadius: RADIUS.xl,
-    paddingHorizontal: 16,
-    paddingTop: 15,
-    paddingBottom: 6,
-    ...SHADOWS.card,
+    borderTopWidth: 1,
+    borderColor: COLORS.borderSubtle,
+    paddingTop: 14,
   },
   listHeader: {
     flexDirection: 'row',

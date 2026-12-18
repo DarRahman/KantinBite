@@ -1,14 +1,14 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { COLORS, FONT, RADIUS, SHADOWS } from '../theme/tokens';
-import { formatRupiah } from '../utils/formatters';
+import { COLORS, FONT, RADIUS } from '../theme/tokens';
+import { formatRupiah, groupActivitiesByDate } from '../utils/formatters';
 import { AppIcon } from './AppIcon';
 import { SnackThumbnail } from './SnackThumbnail';
 import { ScalePressable, SectionHeader } from './UiPrimitives';
 
 /**
- * SnackShowcaseSection — Etalase Jajanan Pagi bergaya vertikal bersih ala Sogee POS
- * dengan foto studio kuliner, ruang teks lega, & tampilan kosong ramah untuk toko baru.
+ * SnackShowcaseSection — Etalase Jajanan Pagi mengalir bersih di permukaan putih
+ * dengan garis pemisah tipis (hairline divider) tanpa kotak bertumpuk.
  */
 export const SnackShowcaseSection = ({
   products = [],
@@ -24,11 +24,11 @@ export const SnackShowcaseSection = ({
       onAction={products.length > 0 ? onPressAll : undefined}
     />
 
-    <View style={styles.listCard}>
+    <View style={styles.flatListWrap}>
       {products.length === 0 ? (
         <View style={styles.emptyInner}>
           <View style={styles.emptyIconCircle}>
-            <AppIcon name="recipe" size={20} color={COLORS.inkPrimary} />
+            <AppIcon name="recipe" size={20} color={COLORS.accentPandan} />
           </View>
           <Text style={styles.emptyTitle}>Belum ada menu kue</Text>
           <Text style={styles.emptyDesc}>
@@ -47,7 +47,7 @@ export const SnackShowcaseSection = ({
         products.slice(0, 4).map((item, idx, arr) => (
           <ScalePressable
             key={item.id}
-            scaleTo={0.98}
+            scaleTo={0.985}
             onPress={() => onPressItem(item)}
           >
             <View
@@ -59,12 +59,12 @@ export const SnackShowcaseSection = ({
               <SnackThumbnail
                 icon={item.icon || item.type}
                 customImageUri={item.customImageUri}
-                size={54}
-                borderRadius={15}
+                size={52}
+                borderRadius={14}
               />
               <View style={styles.rowBody}>
                 <Text style={styles.rowTitle}>{item.name}</Text>
-                <Text style={styles.rowSub} numberOfLines={1}>
+                <Text style={styles.rowSub}>
                   {item.category}, Sisa {item.stock} pcs
                 </Text>
               </View>
@@ -83,125 +83,151 @@ export const SnackShowcaseSection = ({
 );
 
 /**
- * RecentCashflowSection — Catatan Kas Terbaru dengan pemasukan hijau (+Rp), pengeluaran merah (-Rp),
- * dukungan ketuk untuk rincian/hapus transaksi, dan tampilan kosong toko baru.
+ * RecentCashflowSection — Catatan Kas Terbaru dikelompokkan rapi per tanggal ("Hari Ini", "Kemarin")
+ * ala Finora agar catatan mengalir ringan tanpa teks terpotong.
  */
 export const RecentCashflowSection = ({
   activities = [],
   onPressAll,
   onPressActivity,
   onOpenCashEntry,
-}) => (
-  <View style={styles.sectionBlock}>
-    <SectionHeader
-      title="Catatan Kas Terbaru"
-      subtitle={activities.length > 0 ? 'Ketuk baris untuk rincian atau hapus' : undefined}
-      actionLabel={activities.length > 0 ? 'Riwayat' : undefined}
-      onAction={activities.length > 0 ? onPressAll : undefined}
-    />
+}) => {
+  const groupedRecent = useMemo(
+    () => groupActivitiesByDate((activities || []).slice(0, 5)),
+    [activities]
+  );
 
-    <View style={styles.listCard}>
-      {activities.length === 0 ? (
-        <View style={styles.emptyInner}>
-          <View style={styles.emptyIconCircle}>
-            <AppIcon name="wallet" size={20} color={COLORS.inkPrimary} />
+  return (
+    <View style={styles.sectionBlock}>
+      <SectionHeader
+        title="Catatan Kas Terbaru"
+        subtitle={activities.length > 0 ? 'Ketuk baris untuk rincian atau hapus' : undefined}
+        actionLabel={activities.length > 0 ? 'Riwayat' : undefined}
+        onAction={activities.length > 0 ? onPressAll : undefined}
+      />
+
+      <View style={styles.flatListWrap}>
+        {activities.length === 0 ? (
+          <View style={styles.emptyInner}>
+            <View style={styles.emptyIconCircle}>
+              <AppIcon name="wallet" size={20} color={COLORS.accentPandan} />
+            </View>
+            <Text style={styles.emptyTitle}>Belum ada catatan kas</Text>
+            <Text style={styles.emptyDesc}>
+              Catat uang masuk, belanja pasar, atau mulai berjualan di Kasir Lapak.
+            </Text>
+            {onOpenCashEntry ? (
+              <ScalePressable scaleTo={0.96} onPress={onOpenCashEntry}>
+                <View style={styles.emptyCta}>
+                  <AppIcon name="plus" size={14} color={COLORS.inkInverse} />
+                  <Text style={styles.emptyCtaText}>Catat Kas Sekarang</Text>
+                </View>
+              </ScalePressable>
+            ) : null}
           </View>
-          <Text style={styles.emptyTitle}>Belum ada catatan kas</Text>
-          <Text style={styles.emptyDesc}>
-            Catat uang masuk, belanja pasar, atau mulai berjualan di Kasir Lapak.
-          </Text>
-          {onOpenCashEntry ? (
-            <ScalePressable scaleTo={0.96} onPress={onOpenCashEntry}>
-              <View style={styles.emptyCta}>
-                <AppIcon name="plus" size={14} color={COLORS.inkInverse} />
-                <Text style={styles.emptyCtaText}>Catat Kas Sekarang</Text>
-              </View>
-            </ScalePressable>
-          ) : null}
-        </View>
-      ) : (
-        activities.slice(0, 4).map((act, idx, arr) => {
-          const isIncome = act.type === 'income';
-          return (
-            <ScalePressable
-              key={act.id}
-              scaleTo={0.985}
-              onPress={() => onPressActivity && onPressActivity(act)}
-              accessibilityLabel={`Rincian transaksi ${act.title}`}
-            >
-              <View
-                style={[
-                  styles.activityRow,
-                  idx < arr.length - 1 && styles.rowDivider,
-                ]}
-              >
-                <View
-                  style={[
-                    styles.activityIcon,
-                    {
-                      backgroundColor: isIncome
-                        ? COLORS.tileSage
-                        : COLORS.tileRose,
-                    },
-                  ]}
-                >
-                  <AppIcon
-                    name={isIncome ? 'arrow-down-left' : 'arrow-up-right'}
-                    size={17}
-                    color={isIncome ? COLORS.accentEmerald : COLORS.accentDanger}
-                  />
-                </View>
-                <View style={styles.rowBody}>
-                  <Text style={styles.rowTitle} numberOfLines={1}>
-                    {act.title}
-                  </Text>
-                  <Text style={styles.rowSub} numberOfLines={1}>
-                    {act.subtitle} ({act.time})
-                  </Text>
-                </View>
-                <Text
-                  style={[
-                    styles.activityAmount,
-                    {
-                      color: isIncome
-                        ? COLORS.accentEmerald
-                        : COLORS.accentDanger,
-                    },
-                  ]}
-                >
-                  {isIncome ? '+' : '-'}
-                  {formatRupiah(act.amount)}
-                </Text>
-              </View>
-            </ScalePressable>
-          );
-        })
-      )}
+        ) : (
+          groupedRecent.map((group, gIdx) => (
+            <View key={group.dateKey} style={gIdx > 0 && styles.groupSpacer}>
+              <Text style={styles.dateGroupHeader}>{group.label}</Text>
+              {group.items.map((act, idx) => {
+                const isIncome = act.type === 'income';
+                const isLastInGroup = idx === group.items.length - 1;
+                return (
+                  <ScalePressable
+                    key={act.id}
+                    scaleTo={0.985}
+                    onPress={() => onPressActivity && onPressActivity(act)}
+                    accessibilityLabel={`Rincian transaksi ${act.title}`}
+                  >
+                    <View
+                      style={[
+                        styles.activityRow,
+                        !isLastInGroup && styles.rowDivider,
+                      ]}
+                    >
+                      <View
+                        style={[
+                          styles.activityIcon,
+                          {
+                            backgroundColor: isIncome
+                              ? COLORS.tileSage
+                              : COLORS.tileRose,
+                          },
+                        ]}
+                      >
+                        <AppIcon
+                          name={isIncome ? 'arrow-down-left' : 'arrow-up-right'}
+                          size={17}
+                          color={isIncome ? COLORS.accentEmerald : COLORS.accentDanger}
+                        />
+                      </View>
+                      <View style={styles.rowBody}>
+                        <Text style={styles.rowTitle} numberOfLines={2}>
+                          {act.title}
+                        </Text>
+                        <Text style={styles.rowSub} numberOfLines={2}>
+                          {act.subtitle}
+                        </Text>
+                      </View>
+                      <View style={styles.rowRight}>
+                        <Text
+                          style={[
+                            styles.activityAmount,
+                            {
+                              color: isIncome
+                                ? COLORS.accentEmerald
+                                : COLORS.accentDanger,
+                            },
+                          ]}
+                        >
+                          {isIncome ? '+' : '-'}
+                          {formatRupiah(act.amount)}
+                        </Text>
+                        {act.time ? (
+                          <Text style={styles.activityTime}>{act.time}</Text>
+                        ) : null}
+                      </View>
+                    </View>
+                  </ScalePressable>
+                );
+              })}
+            </View>
+          ))
+        )}
+      </View>
     </View>
-  </View>
-);
+  );
+};
 
 const styles = StyleSheet.create({
   sectionBlock: {
-    marginTop: 20,
+    marginTop: 22,
   },
-  listCard: {
-    backgroundColor: COLORS.bgPure,
-    borderRadius: RADIUS.xl,
-    paddingHorizontal: 14,
-    paddingVertical: 4,
-    ...SHADOWS.card,
+  flatListWrap: {
+    borderTopWidth: 1,
+    borderTopColor: COLORS.borderSubtle,
+  },
+  groupSpacer: {
+    marginTop: 12,
+  },
+  dateGroupHeader: {
+    fontFamily: FONT.bold,
+    fontSize: 12,
+    lineHeight: 16,
+    color: COLORS.inkMuted,
+    paddingTop: 10,
+    paddingBottom: 2,
   },
   emptyInner: {
     alignItems: 'center',
-    paddingVertical: 22,
+    paddingVertical: 24,
     paddingHorizontal: 12,
   },
   emptyIconCircle: {
     width: 44,
     height: 44,
     borderRadius: RADIUS.pill,
-    backgroundColor: '#F3F3F5',
+    backgroundColor: COLORS.accentPandanSoft,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 10,
@@ -227,7 +253,7 @@ const styles = StyleSheet.create({
     minHeight: 40,
     paddingHorizontal: 16,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -243,7 +269,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 12,
-    gap: 11,
+    gap: 12,
   },
   activityRow: {
     flexDirection: 'row',
@@ -264,7 +290,7 @@ const styles = StyleSheet.create({
   },
   rowBody: {
     flex: 1,
-    paddingRight: 4,
+    paddingRight: 6,
   },
   rowTitle: {
     fontFamily: FONT.semiBold,
@@ -304,5 +330,13 @@ const styles = StyleSheet.create({
     lineHeight: 19,
     fontVariant: ['tabular-nums'],
     flexShrink: 0,
+  },
+  activityTime: {
+    fontFamily: FONT.regular,
+    fontSize: 12,
+    lineHeight: 16,
+    color: COLORS.inkMuted,
+    fontVariant: ['tabular-nums'],
+    marginTop: 2,
   },
 });

@@ -227,6 +227,10 @@ export const createDemoActivities = () => [
     tag: 'Setoran Kantin',
     time: '16:10',
     dateISO: daysAgoISO(0, 16, 10),
+    itemsSold: [
+      { name: 'Risol Ayam', qty: 25, source: 'consignment' },
+      { name: 'Pastel Sayur', qty: 12, source: 'consignment' },
+    ],
   },
   {
     id: 'act2',
@@ -238,6 +242,11 @@ export const createDemoActivities = () => [
     tag: 'Kasir Lapak',
     time: '10:25',
     dateISO: daysAgoISO(0, 10, 25),
+    itemsSold: [
+      { name: 'Risol Ayam', qty: 18, source: 'pos' },
+      { name: 'Donat Kentang', qty: 12, source: 'pos' },
+      { name: 'Klepon', qty: 18, source: 'pos' },
+    ],
   },
   {
     id: 'act3',
@@ -249,6 +258,10 @@ export const createDemoActivities = () => [
     tag: 'Setoran Kantin',
     time: '15:40',
     dateISO: daysAgoISO(0, 15, 40),
+    itemsSold: [
+      { name: 'Dadar Gulung', qty: 20, source: 'consignment' },
+      { name: 'Lemper Ayam', qty: 15, source: 'consignment' },
+    ],
   },
   {
     id: 'act4',
@@ -271,6 +284,11 @@ export const createDemoActivities = () => [
     tag: 'Pelunasan Piutang',
     time: '16:05',
     dateISO: daysAgoISO(1, 16, 5),
+    itemsSold: [
+      { name: 'Pastel Sayur', qty: 28, source: 'consignment' },
+      { name: 'Risol Ayam', qty: 30, source: 'consignment' },
+      { name: 'Lemper Ayam', qty: 14, source: 'consignment' },
+    ],
   },
   {
     id: 'act6',
@@ -293,6 +311,11 @@ export const createDemoActivities = () => [
     tag: 'Kasir Lapak',
     time: '13:30',
     dateISO: daysAgoISO(2, 13, 30),
+    itemsSold: [
+      { name: 'Risol Ayam', qty: 35, source: 'pos' },
+      { name: 'Pastel Sayur', qty: 24, source: 'pos' },
+      { name: 'Dadar Gulung', qty: 20, source: 'consignment' },
+    ],
   },
   {
     id: 'act8',
@@ -304,6 +327,11 @@ export const createDemoActivities = () => [
     tag: 'Kasir Lapak',
     time: '11:15',
     dateISO: daysAgoISO(3, 11, 15),
+    itemsSold: [
+      { name: 'Risol Ayam', qty: 25, source: 'pos' },
+      { name: 'Donat Kentang', qty: 20, source: 'pos' },
+      { name: 'Klepon', qty: 20, source: 'pos' },
+    ],
   },
   {
     id: 'act9',
@@ -315,6 +343,11 @@ export const createDemoActivities = () => [
     tag: 'Setoran Kantin',
     time: '16:20',
     dateISO: daysAgoISO(4, 16, 20),
+    itemsSold: [
+      { name: 'Risol Ayam', qty: 40, source: 'consignment' },
+      { name: 'Pastel Sayur', qty: 26, source: 'consignment' },
+      { name: 'Dadar Gulung', qty: 18, source: 'consignment' },
+    ],
   },
   {
     id: 'act10',
@@ -326,6 +359,10 @@ export const createDemoActivities = () => [
     tag: 'Kasir Lapak',
     time: '10:50',
     dateISO: daysAgoISO(5, 10, 50),
+    itemsSold: [
+      { name: 'Lemper Ayam', qty: 30, source: 'pos' },
+      { name: 'Risol Ayam', qty: 30, source: 'pos' },
+    ],
   },
   {
     id: 'act11',
@@ -337,6 +374,10 @@ export const createDemoActivities = () => [
     tag: 'Setoran Kantin',
     time: '16:45',
     dateISO: daysAgoISO(6, 16, 45),
+    itemsSold: [
+      { name: 'Pastel Sayur', qty: 32, source: 'consignment' },
+      { name: 'Dadar Gulung', qty: 28, source: 'consignment' },
+    ],
   },
   {
     id: 'act12',
@@ -348,6 +389,10 @@ export const createDemoActivities = () => [
     tag: 'Setoran Kantin',
     time: '16:40',
     dateISO: daysAgoISO(10, 16, 40),
+    itemsSold: [
+      { name: 'Risol Ayam', qty: 50, source: 'consignment' },
+      { name: 'Pastel Sayur', qty: 35, source: 'consignment' },
+    ],
   },
 ];
 

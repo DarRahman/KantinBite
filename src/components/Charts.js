@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
+import Svg, { Circle, G } from 'react-native-svg';
 import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
 import { formatRupiah } from '../utils/formatters';
 import { AppIcon } from './AppIcon';
@@ -112,18 +112,23 @@ export const PeriodBarChart = ({
               </Text>
             </View>
           </View>
-          <Text style={styles.calloutAmount}>
+          <Text
+            style={styles.calloutAmount}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.75}
+          >
             {formatRupiah(activeItem.amount)}
           </Text>
         </View>
 
         <View style={styles.legendCol}>
           <View style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: COLORS.chartCoral }]} />
+            <View style={[styles.legendDot, { backgroundColor: COLORS.chartBar }]} />
             <Text style={styles.legendText}>Harian</Text>
           </View>
           <View style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: COLORS.chartActive }]} />
+            <View style={[styles.legendDot, { backgroundColor: COLORS.accentPandan }]} />
             <Text style={styles.legendText}>Dipilih</Text>
           </View>
         </View>
@@ -153,8 +158,8 @@ export const PeriodBarChart = ({
                     {
                       height: barHeight,
                       backgroundColor: isSelected
-                        ? COLORS.chartActive
-                        : COLORS.chartCoral,
+                        ? COLORS.accentPandan
+                        : COLORS.chartBar,
                     },
                   ]}
                 >
@@ -208,26 +213,26 @@ export const IncomeDonutCard = ({
       <View style={styles.donutRow}>
         <View style={styles.donutWrap}>
           <Svg width={size} height={size}>
-            <Circle
-              cx={size / 2}
-              cy={size / 2}
-              r={radius}
-              stroke={COLORS.chartCoral}
-              strokeWidth={strokeWidth}
-              fill="none"
-            />
-            <Circle
-              cx={size / 2}
-              cy={size / 2}
-              r={radius}
-              stroke={COLORS.accentPandan}
-              strokeWidth={strokeWidth}
-              strokeDasharray={`${consStroke} ${circumference}`}
-              strokeLinecap="round"
-              rotation="-90"
-              origin={`${size / 2}, ${size / 2}`}
-              fill="none"
-            />
+            <G transform={`rotate(-90 ${size / 2} ${size / 2})`}>
+              <Circle
+                cx={size / 2}
+                cy={size / 2}
+                r={radius}
+                stroke={COLORS.chartBar}
+                strokeWidth={strokeWidth}
+                fill="none"
+              />
+              <Circle
+                cx={size / 2}
+                cy={size / 2}
+                r={radius}
+                stroke={COLORS.accentPandan}
+                strokeWidth={strokeWidth}
+                strokeDasharray={`${consStroke} ${circumference}`}
+                strokeLinecap="round"
+                fill="none"
+              />
+            </G>
           </Svg>
           <View style={styles.donutCenter}>
             <Text style={styles.donutPct}>{consPct}%</Text>
@@ -246,7 +251,7 @@ export const IncomeDonutCard = ({
             </View>
           </View>
           <View style={styles.donutLegendItem}>
-            <View style={[styles.legendDot, { backgroundColor: COLORS.chartCoral }]} />
+            <View style={[styles.legendDot, { backgroundColor: COLORS.chartBar }]} />
             <View style={{ flex: 1 }}>
               <Text style={styles.donutLegendLabel}>Kasir Lapak Langsung</Text>
               <Text style={styles.donutLegendVal}>
@@ -265,7 +270,8 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.bgPure,
     borderRadius: RADIUS.xl,
     padding: SPACING.lg,
-    ...SHADOWS.card,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
   },
   headerRow: {
     flexDirection: 'row',
@@ -391,7 +397,7 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: COLORS.inkPrimary,
+    backgroundColor: COLORS.accentPandan,
     borderWidth: 2,
     borderColor: COLORS.bgPure,
     marginTop: -5,
@@ -411,7 +417,7 @@ const styles = StyleSheet.create({
   tickLineActive: {
     height: 10,
     width: 2,
-    backgroundColor: COLORS.inkPrimary,
+    backgroundColor: COLORS.accentPandan,
   },
   dayLabel: {
     fontFamily: FONT.medium,
@@ -422,7 +428,7 @@ const styles = StyleSheet.create({
   },
   dayLabelActive: {
     fontFamily: FONT.bold,
-    color: COLORS.inkPrimary,
+    color: COLORS.accentPandan,
   },
   donutRow: {
     flexDirection: 'row',

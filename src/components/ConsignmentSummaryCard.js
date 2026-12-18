@@ -159,7 +159,8 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.bgPure,
     borderRadius: RADIUS.xl,
     padding: SPACING.base,
-    ...SHADOWS.card,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
   },
   morningTopRow: {
     flexDirection: 'row',

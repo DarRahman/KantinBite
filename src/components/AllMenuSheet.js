@@ -10,10 +10,12 @@ import {
   Pressable,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
+import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
+import { triggerLightHaptic } from '../utils/haptics';
 import { AppIcon } from './AppIcon';
 import { MenuDuotoneIcon } from './MenuDuotoneIcon';
 import { ScalePressable } from './UiPrimitives';
+import { useSwipeDismiss } from './useSwipeDismiss';
 
 const MENU_GROUPS = [
   {
@@ -46,8 +48,8 @@ const MENU_GROUPS = [
 ];
 
 /**
- * AllMenuSheet — Lembar bawah "Semua Menu Dapur" yang meluncur naik 60fps,
- * mengelompokkan seluruh fitur aplikasi dalam 3 kartu kategori bersih.
+ * AllMenuSheet — Lembar bawah "Semua Menu" bersih dengan grab handle swipe-down
+ * dan pengelompokan 3 bagian tanpa kotak bertumpuk.
  */
 export const AllMenuSheet = ({
   visible,
@@ -99,7 +101,10 @@ export const AllMenuSheet = ({
     });
   };
 
+  const { dragY, panHandlers } = useSwipeDismiss(visible, () => onClose && onClose());
+
   const handleItemPress = (key) => {
+    triggerLightHaptic();
     handleClose(() => {
       if (key === 'ACTION_DRAWER') {
         onOpenDrawerCheck && onOpenDrawerCheck();
@@ -129,17 +134,16 @@ export const AllMenuSheet = ({
             styles.sheet,
             {
               paddingBottom: Math.max(insets.bottom, 18) + 12,
-              transform: [{ translateY: sheetTranslateY }],
+              transform: [{ translateY: Animated.add(sheetTranslateY, dragY) }],
             },
           ]}
         >
-          <View style={styles.handle} />
+          <View style={styles.handleTouch} {...panHandlers}>
+            <View style={styles.handle} />
+          </View>
 
           <View style={styles.header}>
-            <View>
-              <Text style={styles.title}>Semua Menu Dapur</Text>
-              <Text style={styles.subtitle}>Pilih fitur usaha harian Anda</Text>
-            </View>
+            <Text style={styles.title}>Semua Menu</Text>
             <TouchableOpacity
               onPress={() => handleClose()}
               activeOpacity={0.75}
@@ -155,8 +159,11 @@ export const AllMenuSheet = ({
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.scrollContent}
           >
-            {MENU_GROUPS.map((group) => (
-              <View key={group.title} style={styles.groupCard}>
+            {MENU_GROUPS.map((group, gIdx) => (
+              <View
+                key={group.title}
+                style={[styles.groupSection, gIdx > 0 && styles.groupDivider]}
+              >
                 <Text style={styles.groupTitle}>{group.title}</Text>
                 <View style={styles.groupGrid}>
                   {group.items.map((item) => (
@@ -169,7 +176,7 @@ export const AllMenuSheet = ({
                     >
                       <View style={styles.cellInner}>
                         <View style={styles.iconStage}>
-                          <MenuDuotoneIcon name={item.icon} size={21} containerSize={46} />
+                          <MenuDuotoneIcon name={item.icon} size={22} containerSize={48} />
                         </View>
                         <Text style={styles.cellLabel} numberOfLines={2}>
                           {item.label}
@@ -194,29 +201,32 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(18, 18, 18, 0.44)',
+    backgroundColor: COLORS.overlay,
   },
   sheet: {
-    backgroundColor: COLORS.bgCanvas,
+    backgroundColor: COLORS.bgPure,
     borderTopLeftRadius: RADIUS.xxl,
     borderTopRightRadius: RADIUS.xxl,
-    paddingTop: 10,
+    paddingTop: 4,
     maxHeight: '84%',
+  },
+  handleTouch: {
+    paddingVertical: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   handle: {
     width: 42,
     height: 4,
     borderRadius: 2,
     backgroundColor: COLORS.borderStrong,
-    alignSelf: 'center',
-    marginBottom: 14,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: SPACING.lg,
-    marginBottom: 14,
+    marginBottom: 8,
   },
   title: {
     fontFamily: FONT.bold,
@@ -225,41 +235,30 @@ const styles = StyleSheet.create({
     letterSpacing: -0.3,
     color: COLORS.inkPrimary,
   },
-  subtitle: {
-    fontFamily: FONT.regular,
-    fontSize: 12,
-    lineHeight: 17,
-    color: COLORS.inkSecondary,
-    marginTop: 2,
-  },
   closeBtn: {
     width: 40,
     height: 40,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgPure,
+    backgroundColor: COLORS.bgCanvas,
     alignItems: 'center',
     justifyContent: 'center',
-    ...SHADOWS.subtle,
   },
   scrollContent: {
-    paddingHorizontal: SPACING.base,
-    gap: 12,
-    paddingBottom: 6,
+    paddingHorizontal: SPACING.lg,
+    paddingBottom: 8,
   },
-  groupCard: {
-    backgroundColor: COLORS.bgPure,
-    borderRadius: RADIUS.xl,
-    paddingHorizontal: SPACING.sm,
-    paddingTop: 15,
-    paddingBottom: 16,
-    ...SHADOWS.subtle,
+  groupSection: {
+    paddingVertical: 14,
+  },
+  groupDivider: {
+    borderTopWidth: 1,
+    borderTopColor: COLORS.borderSubtle,
   },
   groupTitle: {
     fontFamily: FONT.bold,
-    fontSize: 14,
-    lineHeight: 19,
-    color: COLORS.inkPrimary,
-    paddingHorizontal: 10,
+    fontSize: 13,
+    lineHeight: 18,
+    color: COLORS.inkSecondary,
     marginBottom: 14,
   },
   groupGrid: {

@@ -1,5 +1,5 @@
 export const EDITORIAL_ASSETS = {
-  welcomeEditorial: require('./images/img_welcome_editorial.jpg'),
+  welcomeEditorial: require('./images/welcome_editorial_flat_1797593046672.jpg'),
   emptyLedger: require('./images/img_empty_ledger.jpg'),
   emptySearch: require('./images/img_empty_search.jpg'),
   partnerHandshake: require('./images/img_partner_handshake.jpg'),

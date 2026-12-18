@@ -3,15 +3,32 @@ import { View, StyleSheet } from 'react-native';
 import Svg, { Path, Circle, Rect, Line, Polyline, G } from 'react-native-svg';
 import { COLORS, RADIUS } from '../theme/tokens';
 
+const ICON_PALETTE = {
+  kasir: { bg: '#E6F4EE', stroke: '#115E48' },
+  titip: { bg: '#E8F1FD', stroke: '#1D4ED8' },
+  belanja: { bg: '#FEF3D6', stroke: '#B45309' },
+  hpp: { bg: '#EFEAFC', stroke: '#6D28D9' },
+  stok: { bg: '#E6F6F5', stroke: '#0F766E' },
+  piutang: { bg: '#FDECEC', stroke: '#BE123C' },
+  laporan: { bg: '#EAEFFB', stroke: '#3730A3' },
+  mitra: { bg: '#EAF5EC', stroke: '#15803D' },
+  racik: { bg: '#FBF0E6', stroke: '#C2410C' },
+  laci: { bg: '#E6F4EE', stroke: '#115E48' },
+  pengaturan: { bg: '#EFF1F5', stroke: '#374151' },
+  kunci: { bg: '#F3EFFA', stroke: '#5B21B6' },
+  semua: { bg: '#F0F2F4', stroke: COLORS.inkPrimary },
+};
+
 /**
- * MenuDuotoneIcon — Ikon garis hitam monokrom (Charcoal #121212) yang bersih dan presisi
- * di atas lingkaran netral tipis (#F3F3F5), selaras dengan nuansa minimalis Sogee POS.
+ * MenuDuotoneIcon — Ikon garis presisi dengan sentuhan warna pastel lembut
+ * yang berbeda & serasi per fungsi (terinspirasi kemudahan pindai GoFood Merchant).
  */
 export const MenuDuotoneIcon = ({ name = 'kasir', size = 21, containerSize = 46 }) => {
-  const stroke = COLORS.inkPrimary;
+  const palette = ICON_PALETTE[name] || ICON_PALETTE.semua;
+  const stroke = palette.stroke;
   const common = {
     stroke,
-    strokeWidth: 1.85,
+    strokeWidth: 1.9,
     strokeLinecap: 'round',
     strokeLinejoin: 'round',
     fill: 'none',
@@ -55,10 +72,10 @@ export const MenuDuotoneIcon = ({ name = 'kasir', size = 21, containerSize = 46 
           <G>
             <Rect x="5" y="3.5" width="14" height="17" rx="2.5" {...common} />
             <Line x1="8.5" y1="8" x2="15.5" y2="8" {...common} />
-            <Circle cx="9" cy="12.5" r="0.9" fill={stroke} stroke="none" />
-            <Circle cx="12" cy="12.5" r="0.9" fill={stroke} stroke="none" />
-            <Circle cx="15" cy="12.5" r="0.9" fill={stroke} stroke="none" />
-            <Circle cx="9" cy="16" r="0.9" fill={stroke} stroke="none" />
+            <Circle cx="9" cy="12.5" r="0.95" fill={stroke} stroke="none" />
+            <Circle cx="12" cy="12.5" r="0.95" fill={stroke} stroke="none" />
+            <Circle cx="15" cy="12.5" r="0.95" fill={stroke} stroke="none" />
+            <Circle cx="9" cy="16" r="0.95" fill={stroke} stroke="none" />
             <Line x1="12" y1="16" x2="15.5" y2="16" {...common} />
           </G>
         );
@@ -150,6 +167,7 @@ export const MenuDuotoneIcon = ({ name = 'kasir', size = 21, containerSize = 46 
           width: containerSize,
           height: containerSize,
           borderRadius: RADIUS.pill,
+          backgroundColor: palette.bg,
         },
       ]}
     >
@@ -164,7 +182,6 @@ export const MenuLineIcon = MenuDuotoneIcon;
 
 const styles = StyleSheet.create({
   circleWrap: {
-    backgroundColor: '#F3F3F5',
     alignItems: 'center',
     justifyContent: 'center',
   },

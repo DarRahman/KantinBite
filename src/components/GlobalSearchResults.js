@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { EDITORIAL_ASSETS } from '../assets';
-import { COLORS, FONT, RADIUS, SHADOWS } from '../theme/tokens';
+import { COLORS, FONT, RADIUS } from '../theme/tokens';
 import { formatRupiah } from '../utils/formatters';
 import { AppIcon } from './AppIcon';
 import { SnackThumbnail } from './SnackThumbnail';
@@ -25,7 +25,7 @@ export const GlobalSearchResults = ({
           imageSource={EDITORIAL_ASSETS.emptySearch}
           title="Belum ada yang cocok"
           description={`Tidak ditemukan kue atau kantin dengan kata "${query}".`}
-          actionLabel="Reset Pencarian"
+          actionLabel="Hapus Pencarian"
           onAction={onReset}
         />
       </View>
@@ -35,7 +35,7 @@ export const GlobalSearchResults = ({
   return (
     <View style={styles.wrap}>
       {products.length > 0 ? (
-        <View style={styles.listCard}>
+        <View style={styles.listGroup}>
           <Text style={styles.groupLabel}>Kue & Resep</Text>
           {products.map((item, idx) => (
             <ScalePressable
@@ -58,7 +58,7 @@ export const GlobalSearchResults = ({
                 <View style={styles.rowBody}>
                   <Text style={styles.rowTitle}>{item.name}</Text>
                   <Text style={styles.rowSub} numberOfLines={1}>
-                    {item.category} • Stok {item.stock} pcs
+                    {item.category}, Stok {item.stock} pcs
                   </Text>
                 </View>
                 <View style={styles.rowRight}>
@@ -74,7 +74,7 @@ export const GlobalSearchResults = ({
       ) : null}
 
       {canteens.length > 0 ? (
-        <View style={styles.listCard}>
+        <View style={styles.listGroup}>
           <Text style={styles.groupLabel}>Mitra Kantin</Text>
           {canteens.map((c, idx) => (
             <ScalePressable
@@ -89,12 +89,12 @@ export const GlobalSearchResults = ({
                 ]}
               >
                 <View style={styles.canteenIconWrap}>
-                  <AppIcon name="store" size={18} color={COLORS.inkPrimary} />
+                  <AppIcon name="store" size={18} color={COLORS.accentPandan} />
                 </View>
                 <View style={styles.rowBody}>
                   <Text style={styles.rowTitle}>{c.name}</Text>
                   <Text style={styles.rowSub} numberOfLines={1}>
-                    {c.pic} • {c.dropSchedule}
+                    {c.pic}, {c.dropSchedule}
                   </Text>
                 </View>
                 <Text
@@ -119,15 +119,13 @@ export const GlobalSearchResults = ({
 
 const styles = StyleSheet.create({
   wrap: {
-    gap: 14,
+    gap: 18,
     marginTop: 4,
   },
-  listCard: {
-    backgroundColor: COLORS.bgPure,
-    borderRadius: RADIUS.xl,
-    paddingHorizontal: 14,
-    paddingVertical: 4,
-    ...SHADOWS.card,
+  listGroup: {
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: COLORS.borderSubtle,
   },
   groupLabel: {
     fontFamily: FONT.bold,
@@ -151,7 +149,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: RADIUS.md,
-    backgroundColor: COLORS.bgCanvas,
+    backgroundColor: COLORS.accentPandanSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },

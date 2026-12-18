@@ -13,6 +13,7 @@ import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import { formatDateIndo, formatRupiah } from '../utils/formatters';
 import { AppIcon } from './AppIcon';
 import { ScalePressable } from './UiPrimitives';
+import { useSwipeDismiss } from './useSwipeDismiss';
 
 /**
  * TransactionDetailModal — Rincian catatan kas & aksi Hapus Transaksi (koreksi saldo otomatis).
@@ -27,6 +28,7 @@ export const TransactionDetailModal = ({
   const insets = useSafeAreaInsets();
   const slideY = useRef(new Animated.Value(280)).current;
   const fade = useRef(new Animated.Value(0)).current;
+  const { dragY, panHandlers } = useSwipeDismiss(visible, onClose);
 
   useEffect(() => {
     if (visible) {
@@ -96,11 +98,13 @@ export const TransactionDetailModal = ({
             styles.sheet,
             {
               paddingBottom: Math.max(insets.bottom, 16) + 14,
-              transform: [{ translateY: slideY }],
+              transform: [{ translateY: Animated.add(slideY, dragY) }],
             },
           ]}
         >
-          <View style={styles.handle} />
+          <View style={styles.handleTouch} {...panHandlers}>
+            <View style={styles.handle} />
+          </View>
 
           <View style={styles.headerRow}>
             <View
@@ -220,13 +224,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
     paddingTop: 10,
   },
+  handleTouch: {
+    paddingVertical: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   handle: {
     width: 40,
     height: 4,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.borderStrong,
-    alignSelf: 'center',
-    marginBottom: 14,
   },
   headerRow: {
     flexDirection: 'row',
@@ -302,7 +309,7 @@ const styles = StyleSheet.create({
   receiptBtn: {
     minHeight: 52,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

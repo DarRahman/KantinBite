@@ -174,7 +174,7 @@ export const ShopSetupScreen = ({ navigation }) => {
                 setPinEnabled(val);
                 if (!val) setPinValue('');
               }}
-              trackColor={{ false: '#E2E4E8', true: COLORS.charcoal }}
+              trackColor={{ false: '#E2E4E8', true: COLORS.accentPandan }}
               thumbColor={COLORS.bgPure}
             />
           </View>
@@ -200,7 +200,7 @@ export const ShopSetupScreen = ({ navigation }) => {
           <PrimaryButton
             label={submitting ? 'Menyiapkan Toko...' : 'Buka Buku Kas'}
             icon="arrow-right"
-            variant="charcoal"
+            variant="pandan"
             disabled={submitting}
             onPress={handleSubmit}
             style={styles.ctaBtn}

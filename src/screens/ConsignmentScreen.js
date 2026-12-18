@@ -9,6 +9,7 @@ import { ConsignmentAddSnackModal } from '../components/ConsignmentAddSnackModal
 import { ConsignmentItemCard } from '../components/ConsignmentItemCard';
 import { ConsignmentPartnerBar } from '../components/ConsignmentPartnerBar';
 import { ConsignmentSummaryCard } from '../components/ConsignmentSummaryCard';
+import { DateSelectorField } from '../components/DateSelectorField';
 import {
   EmptyStateView,
   ScalePressable,
@@ -22,11 +23,13 @@ import {
   getProducts,
   saveConsignment,
 } from '../db/storage';
-import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
+import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import {
   calculateConsignmentBatchTotals,
   normalizeConsignmentItems,
 } from '../utils/calculations';
+import { formatShortDateIndo, toDateKeyLocal } from '../utils/formatters';
+import { triggerSuccessHaptic } from '../utils/haptics';
 
 const MODE_OPTIONS = [
   { value: 'morning', label: 'Antar Pagi' },
@@ -52,6 +55,7 @@ export const ConsignmentScreen = ({ navigation, route }) => {
   const [selectedPartnerId, setSelectedPartnerId] = useState('');
   const [mode, setMode] = useState('afternoon');
   const [settlementChoice, setSettlementChoice] = useState('paid');
+  const [selectedDateISO, setSelectedDateISO] = useState(() => new Date().toISOString());
   const [addSnackVisible, setAddSnackVisible] = useState(false);
   const [savedBanner, setSavedBanner] = useState('');
 
@@ -169,11 +173,12 @@ export const ConsignmentScreen = ({ navigation, route }) => {
         items: cleanMorningItems,
         mode: 'morning',
         status: 'active',
-        dateISO: new Date().toISOString(),
+        dateISO: selectedDateISO,
       },
     };
     const saved = await saveConsignment(updatedMap);
     setSessionMap(saved);
+    triggerSuccessHaptic();
     setSavedBanner(`Titipan pagi untuk ${activeCanteen.name} tersimpan.`);
   };
 
@@ -194,7 +199,7 @@ export const ConsignmentScreen = ({ navigation, route }) => {
         status: 'settled',
         isPaid,
         noteCode,
-        dateISO: new Date().toISOString(),
+        dateISO: selectedDateISO,
       },
     };
     const saved = await saveConsignment(updatedMap);
@@ -212,8 +217,10 @@ export const ConsignmentScreen = ({ navigation, route }) => {
       totalRet: totals.totalRet,
       totalSold: totals.totalSold,
       totalAmount: totals.totalDue,
-      createdAt: new Date().toISOString(),
+      createdAt: selectedDateISO,
     };
+
+    const isBackdated = toDateKeyLocal(selectedDateISO) !== toDateKeyLocal(new Date());
 
     if (totals.totalDue > 0) {
       if (isPaid) {
@@ -223,7 +230,8 @@ export const ConsignmentScreen = ({ navigation, route }) => {
           totals.totalDue,
           'Setoran Kantin',
           'consignment',
-          receiptPayload
+          receiptPayload,
+          selectedDateISO
         );
       } else {
         await addDebtRecord({
@@ -232,11 +240,15 @@ export const ConsignmentScreen = ({ navigation, route }) => {
           pic: activeCanteen.pic,
           phone: activeCanteen.phone,
           amount: totals.totalDue,
+          dueDate: isBackdated
+            ? `${formatShortDateIndo(selectedDateISO)} (Sesi Sore)`
+            : 'Hari Ini (Sesi Sore)',
           items: itemsSummary || `${totals.totalSold} kue titipan`,
         });
       }
     }
 
+    triggerSuccessHaptic();
     navigation.navigate('Receipt', receiptPayload);
   };
 
@@ -256,7 +268,7 @@ export const ConsignmentScreen = ({ navigation, route }) => {
 
   return (
     <View style={styles.root}>
-      <StatusBar style="dark" backgroundColor={COLORS.bgCanvas} />
+      <StatusBar style="dark" backgroundColor={COLORS.bgPure} />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -306,6 +318,15 @@ export const ConsignmentScreen = ({ navigation, route }) => {
                 setSavedBanner('');
               }}
             />
+
+            <View style={styles.datePickerWrap}>
+              <DateSelectorField
+                label="Tanggal Titipan"
+                valueISO={selectedDateISO}
+                onChange={setSelectedDateISO}
+                compact
+              />
+            </View>
 
             {/* Pilih Mitra Kantin */}
             <ConsignmentPartnerBar
@@ -410,85 +431,36 @@ export const ConsignmentScreen = ({ navigation, route }) => {
 };
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: COLORS.bgCanvas,
-  },
-  scrollContent: {
-    paddingHorizontal: SPACING.base,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 14,
-  },
-  title: {
-    fontFamily: FONT.extraBold,
-    fontSize: 22,
-    lineHeight: 28,
-    letterSpacing: -0.5,
-    color: COLORS.inkPrimary,
-  },
-  subtitle: {
-    fontFamily: FONT.regular,
-    fontSize: 13,
-    lineHeight: 18,
-    color: COLORS.inkSecondary,
-    marginTop: 2,
-  },
+  root: { flex: 1, backgroundColor: COLORS.bgPure },
+  scrollContent: { paddingHorizontal: SPACING.base },
+  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
+  title: { fontFamily: FONT.extraBold, fontSize: 22, lineHeight: 28, letterSpacing: -0.5, color: COLORS.inkPrimary },
+  subtitle: { fontFamily: FONT.regular, fontSize: 13, lineHeight: 18, color: COLORS.inkSecondary, marginTop: 2 },
   debtPill: {
     minHeight: 40,
     paddingHorizontal: 13,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgPure,
+    backgroundColor: COLORS.bgCanvas,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    ...SHADOWS.subtle,
   },
-  debtPillText: {
-    fontFamily: FONT.semiBold,
-    fontSize: 12,
-    lineHeight: 16,
-    color: COLORS.inkPrimary,
-  },
-  itemsHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 18,
-    marginBottom: 10,
-  },
-  sectionTitle: {
-    fontFamily: FONT.bold,
-    fontSize: 15,
-    lineHeight: 20,
-    color: COLORS.inkPrimary,
-  },
-  sectionSub: {
-    fontFamily: FONT.regular,
-    fontSize: 12,
-    lineHeight: 16,
-    color: COLORS.inkSecondary,
-    marginTop: 2,
-  },
+  debtPillText: { fontFamily: FONT.semiBold, fontSize: 12, lineHeight: 16, color: COLORS.inkPrimary },
+  datePickerWrap: { marginTop: 12 },
+  itemsHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 16, marginBottom: 10 },
+  sectionTitle: { fontFamily: FONT.bold, fontSize: 15, lineHeight: 20, color: COLORS.inkPrimary },
+  sectionSub: { fontFamily: FONT.regular, fontSize: 12, lineHeight: 16, color: COLORS.inkSecondary, marginTop: 2 },
   addSnackBtn: {
     minHeight: 40,
     paddingHorizontal: 13,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
   },
-  addSnackText: {
-    fontFamily: FONT.semiBold,
-    fontSize: 12,
-    lineHeight: 16,
-    color: COLORS.inkInverse,
-  },
-  itemsList: {
-    gap: 10,
-  },
+  addSnackText: { fontFamily: FONT.semiBold, fontSize: 12, lineHeight: 16, color: COLORS.inkInverse },
+  itemsList: { gap: 10 },
 });

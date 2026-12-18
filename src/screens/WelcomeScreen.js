@@ -1,5 +1,5 @@
-import React, { useCallback, useState } from 'react';
-import { View, Text, Image, StyleSheet } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Animated, Image, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -9,17 +9,66 @@ import { SavedShopsModal } from '../components/SavedShopsModal';
 import { PrimaryButton, ScalePressable } from '../components/UiPrimitives';
 import { enterDemoShop, getShops, switchActiveShop } from '../db/storage';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
+import { triggerLightHaptic } from '../utils/haptics';
 
 /**
- * WelcomeScreen — Layar sambutan perdana putih murni (#FFFFFF) terinspirasi Sogee POS.
- * Menyediakan 2 jalur utama (Buat Toko Baru & Coba Mode Demo) serta pintasan
- * Masuk ke Toko Tersimpan jika pengguna sudah memiliki akun toko di perangkat.
+ * WelcomeScreen — Layar sambutan putih murni (#FFFFFF) lega bergaya Onigakari POS.
+ * Memadukan ilustrasi 2D datar tinta hitam, 1 CTA utama Deep Pandan, tautan teks bersih,
+ * serta animasi masuk bertahap (staggered fade-up) yang halus.
  */
 export const WelcomeScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
   const [savedShops, setSavedShops] = useState([]);
   const [shopPickerVisible, setShopPickerVisible] = useState(false);
   const [loadingDemo, setLoadingDemo] = useState(false);
+
+  const topOpacity = useRef(new Animated.Value(0)).current;
+  const topY = useRef(new Animated.Value(16)).current;
+  const artOpacity = useRef(new Animated.Value(0)).current;
+  const artY = useRef(new Animated.Value(18)).current;
+  const footerOpacity = useRef(new Animated.Value(0)).current;
+  const footerY = useRef(new Animated.Value(18)).current;
+
+  useEffect(() => {
+    Animated.stagger(90, [
+      Animated.parallel([
+        Animated.timing(topOpacity, {
+          toValue: 1,
+          duration: 360,
+          useNativeDriver: true,
+        }),
+        Animated.timing(topY, {
+          toValue: 0,
+          duration: 360,
+          useNativeDriver: true,
+        }),
+      ]),
+      Animated.parallel([
+        Animated.timing(artOpacity, {
+          toValue: 1,
+          duration: 420,
+          useNativeDriver: true,
+        }),
+        Animated.timing(artY, {
+          toValue: 0,
+          duration: 420,
+          useNativeDriver: true,
+        }),
+      ]),
+      Animated.parallel([
+        Animated.timing(footerOpacity, {
+          toValue: 1,
+          duration: 380,
+          useNativeDriver: true,
+        }),
+        Animated.timing(footerY, {
+          toValue: 0,
+          duration: 380,
+          useNativeDriver: true,
+        }),
+      ]),
+    ]).start();
+  }, [artOpacity, artY, footerOpacity, footerY, topOpacity, topY]);
 
   useFocusEffect(
     useCallback(() => {
@@ -35,6 +84,7 @@ export const WelcomeScreen = ({ navigation }) => {
 
   const handleTryDemo = async () => {
     try {
+      triggerLightHaptic();
       setLoadingDemo(true);
       await enterDemoShop();
       navigation.reset({
@@ -47,6 +97,7 @@ export const WelcomeScreen = ({ navigation }) => {
   };
 
   const handleSelectSavedShop = async (shop) => {
+    triggerLightHaptic();
     setShopPickerVisible(false);
     const { profile } = await switchActiveShop(shop.id);
     if (profile?.pinEnabled && profile?.pin) {
@@ -64,16 +115,23 @@ export const WelcomeScreen = ({ navigation }) => {
       style={[
         styles.root,
         {
-          paddingTop: Math.max(insets.top, 20) + 12,
-          paddingBottom: Math.max(insets.bottom, 20) + 14,
+          paddingTop: Math.max(insets.top, 20) + 14,
+          paddingBottom: Math.max(insets.bottom, 20) + 18,
         },
       ]}
     >
       <StatusBar style="dark" backgroundColor={COLORS.bgPure} />
 
-      <View style={styles.topBlock}>
+      <Animated.View
+        style={[
+          styles.topBlock,
+          { opacity: topOpacity, transform: [{ translateY: topY }] },
+        ]}
+      >
         <View style={styles.brandRow}>
-          <View style={styles.brandDot} />
+          <View style={styles.brandMark}>
+            <Text style={styles.brandMarkText}>KB</Text>
+          </View>
           <Text style={styles.brandText}>KantinBite</Text>
         </View>
 
@@ -82,57 +140,78 @@ export const WelcomeScreen = ({ navigation }) => {
         </Text>
 
         <Text style={styles.subtitle}>
-          Catat belanja subuh, titipan pagi, kasir lapak, hingga cek laci sore
-          langsung dari HP tanpa ribet.
+          Catat belanja subuh, titipan kantin, kasir lapak, sampai cek laci sore
+          dalam satu buku kas.
         </Text>
-      </View>
+      </Animated.View>
 
-      <View style={styles.illustrationStage}>
+      <Animated.View
+        style={[
+          styles.illustrationStage,
+          { opacity: artOpacity, transform: [{ translateY: artY }] },
+        ]}
+      >
         <Image
           source={EDITORIAL_ASSETS.welcomeEditorial}
           style={styles.illustration}
           resizeMode="contain"
-          accessibilityLabel="Ilustrasi pedagang jajanan pasar mendorong gerobak kue"
+          accessibilityLabel="Ilustrasi editorial pedagang mendorong troli jajanan pasar"
         />
-      </View>
+      </Animated.View>
 
-      <View style={styles.footerBlock}>
+      <Animated.View
+        style={[
+          styles.footerBlock,
+          { opacity: footerOpacity, transform: [{ translateY: footerY }] },
+        ]}
+      >
         <PrimaryButton
-          label="Buat Toko Baru"
+          label="Mulai Usaha Baru"
           icon="arrow-right"
-          variant="charcoal"
-          onPress={() => navigation.navigate('ShopSetup')}
+          variant="pandan"
+          onPress={() => {
+            triggerLightHaptic();
+            navigation.navigate('ShopSetup');
+          }}
           style={styles.ctaButton}
         />
 
-        <ScalePressable
-          scaleTo={0.97}
-          disabled={loadingDemo}
-          onPress={handleTryDemo}
-          accessibilityLabel="Coba Mode Demo"
-        >
-          <View style={styles.demoBtn}>
-            <Text style={styles.demoBtnText}>
-              {loadingDemo ? 'Membuka Mode Demo...' : 'Coba Mode Demo'}
-            </Text>
-          </View>
-        </ScalePressable>
-
-        {savedShops.length > 0 ? (
+        <View style={styles.linksRow}>
           <ScalePressable
-            scaleTo={0.97}
-            onPress={() => setShopPickerVisible(true)}
-            accessibilityLabel="Masuk ke toko tersimpan"
+            scaleTo={0.96}
+            disabled={loadingDemo}
+            onPress={handleTryDemo}
+            accessibilityLabel="Lihat Contoh Toko"
           >
-            <View style={styles.savedLinkRow}>
-              <AppIcon name="store" size={15} color={COLORS.inkSecondary} />
-              <Text style={styles.savedLinkText}>
-                Masuk ke Toko Tersimpan ({savedShops.length})
+            <View style={styles.textLinkTouch}>
+              <Text style={styles.demoLinkText}>
+                {loadingDemo ? 'Membuka Contoh...' : 'Lihat Contoh Toko'}
               </Text>
             </View>
           </ScalePressable>
-        ) : null}
-      </View>
+
+          {savedShops.length > 0 ? (
+            <>
+              <View style={styles.linkDivider} />
+              <ScalePressable
+                scaleTo={0.96}
+                onPress={() => {
+                  triggerLightHaptic();
+                  setShopPickerVisible(true);
+                }}
+                accessibilityLabel={`Toko Tersimpan (${savedShops.length})`}
+              >
+                <View style={styles.textLinkTouch}>
+                  <AppIcon name="store" size={14} color={COLORS.inkSecondary} />
+                  <Text style={styles.savedLinkText}>
+                    Toko Tersimpan ({savedShops.length})
+                  </Text>
+                </View>
+              </ScalePressable>
+            </>
+          ) : null}
+        </View>
+      </Animated.View>
 
       <SavedShopsModal
         visible={shopPickerVisible}
@@ -152,32 +231,41 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   topBlock: {
-    marginTop: 4,
+    marginTop: 6,
   },
   brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginBottom: 16,
+    marginBottom: 18,
   },
-  brandDot: {
-    width: 10,
-    height: 10,
-    borderRadius: RADIUS.pill,
+  brandMark: {
+    width: 26,
+    height: 26,
+    borderRadius: 8,
     backgroundColor: COLORS.accentPandan,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  brandMarkText: {
+    fontFamily: FONT.extraBold,
+    fontSize: 12,
+    lineHeight: 15,
+    color: COLORS.inkInverse,
+    letterSpacing: -0.4,
   },
   brandText: {
     fontFamily: FONT.bold,
-    fontSize: 14,
-    lineHeight: 18,
-    letterSpacing: -0.2,
+    fontSize: 15,
+    lineHeight: 20,
+    letterSpacing: -0.25,
     color: COLORS.inkPrimary,
   },
   headline: {
     fontFamily: FONT.extraBold,
-    fontSize: 32,
-    lineHeight: 40,
-    letterSpacing: -0.9,
+    fontSize: 33,
+    lineHeight: 41,
+    letterSpacing: -1,
     color: COLORS.inkPrimary,
   },
   subtitle: {
@@ -185,46 +273,56 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 21,
     color: COLORS.inkSecondary,
-    marginTop: 10,
-    maxWidth: 310,
+    marginTop: 12,
+    maxWidth: 300,
   },
   illustrationStage: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    marginVertical: 8,
+    marginVertical: 10,
   },
   illustration: {
     width: '100%',
     height: '100%',
-    maxHeight: 260,
+    maxHeight: 280,
   },
   footerBlock: {
+    alignItems: 'center',
     gap: 10,
-    paddingTop: 4,
+    paddingTop: 6,
   },
   ctaButton: {
-    minHeight: 56,
+    minHeight: 54,
+    minWidth: 248,
+    paddingHorizontal: 28,
   },
-  demoBtn: {
-    minHeight: 50,
-    borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgCanvas,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  demoBtnText: {
-    fontFamily: FONT.bold,
-    fontSize: 14,
-    lineHeight: 19,
-    color: COLORS.inkPrimary,
-  },
-  savedLinkRow: {
-    minHeight: 44,
+  linksRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 7,
+    flexWrap: 'wrap',
+    gap: 6,
+    marginTop: 2,
+  },
+  textLinkTouch: {
+    minHeight: 44,
+    paddingHorizontal: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  demoLinkText: {
+    fontFamily: FONT.bold,
+    fontSize: 14,
+    lineHeight: 19,
+    color: COLORS.accentPandan,
+  },
+  linkDivider: {
+    width: 1,
+    height: 14,
+    backgroundColor: COLORS.borderStrong,
   },
   savedLinkText: {
     fontFamily: FONT.semiBold,

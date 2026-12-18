@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
+import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
+import { triggerLightHaptic } from '../utils/haptics';
 import { AppIcon } from './AppIcon';
 
 export const AppHeader = ({
@@ -9,16 +10,24 @@ export const AppHeader = ({
   subtitle,
   onBack,
   rightAction,
-  backgroundColor = COLORS.bgCanvas,
+  backgroundColor = COLORS.bgPure,
 }) => {
   const insets = useSafeAreaInsets();
 
   return (
-    <View style={[styles.wrap, { paddingTop: Math.max(insets.top, 12) + 6, backgroundColor }]}>
+    <View
+      style={[
+        styles.wrap,
+        { paddingTop: Math.max(insets.top, 12) + 6, backgroundColor },
+      ]}
+    >
       <View style={styles.row}>
         {onBack ? (
           <TouchableOpacity
-            onPress={onBack}
+            onPress={() => {
+              triggerLightHaptic();
+              onBack();
+            }}
             activeOpacity={0.75}
             style={styles.backBtn}
             accessibilityRole="button"
@@ -50,7 +59,9 @@ export const AppHeader = ({
 const styles = StyleSheet.create({
   wrap: {
     paddingHorizontal: SPACING.base,
-    paddingBottom: 12,
+    paddingBottom: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.borderSubtle,
   },
   row: {
     minHeight: 48,
@@ -63,10 +74,9 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgPure,
+    backgroundColor: COLORS.bgCanvas,
     alignItems: 'center',
     justifyContent: 'center',
-    ...SHADOWS.subtle,
   },
   spacer: {
     width: 44,

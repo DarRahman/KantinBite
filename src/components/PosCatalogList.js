@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, View, Text, StyleSheet } from 'react-native';
 import { EDITORIAL_ASSETS } from '../assets';
 import { AppIcon } from './AppIcon';
 import { SnackThumbnail } from './SnackThumbnail';
@@ -8,7 +8,7 @@ import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
 import { formatRupiah } from '../utils/formatters';
 
 /**
- * Daftar menu jajanan kasir gaya Sogee POS dengan stepper cepat 48dp-friendly.
+ * Daftar menu jajanan kasir mengalir lega dengan hairline divider tanpa kotak bertumpuk.
  */
 export const PosCatalogList = ({
   products = [],
@@ -43,7 +43,7 @@ export const PosCatalogList = ({
   }
 
   return (
-    <View style={styles.listCard}>
+    <View style={styles.listSurface}>
       {products.map((item, idx) => {
         const qty = cart[item.id] || 0;
         const stockLeft = Number(item.stock) || 0;
@@ -127,7 +127,7 @@ export const PosCatalogList = ({
 };
 
 /**
- * Floating Dark Checkout Bar (#121212) melayang presisi di atas Floating Pill Dock.
+ * Floating Deep Pandan Checkout Bar dengan spring bounce pada badge jumlah keranjang.
  */
 export const PosFloatingCheckoutBar = ({
   totalQty,
@@ -135,6 +135,19 @@ export const PosFloatingCheckoutBar = ({
   bottomOffset,
   onPressPay,
 }) => {
+  const badgeScale = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    if (!totalQty || totalQty <= 0) return;
+    badgeScale.setValue(0.8);
+    Animated.spring(badgeScale, {
+      toValue: 1,
+      friction: 4,
+      tension: 180,
+      useNativeDriver: true,
+    }).start();
+  }, [totalQty, badgeScale]);
+
   if (!totalQty || totalQty <= 0) return null;
 
   return (
@@ -149,9 +162,14 @@ export const PosFloatingCheckoutBar = ({
       >
         <View style={styles.checkoutBar}>
           <View style={styles.checkoutLeft}>
-            <View style={styles.countBadge}>
+            <Animated.View
+              style={[
+                styles.countBadge,
+                { transform: [{ scale: badgeScale }] },
+              ]}
+            >
               <Text style={styles.countBadgeText}>{totalQty}</Text>
-            </View>
+            </Animated.View>
             <View>
               <Text style={styles.checkoutLabel}>Total Keranjang</Text>
               <Text style={styles.checkoutTotal}>
@@ -162,7 +180,7 @@ export const PosFloatingCheckoutBar = ({
 
           <View style={styles.payPill}>
             <Text style={styles.payPillText}>Bayar</Text>
-            <AppIcon name="arrow-right" size={16} color={COLORS.inkPrimary} />
+            <AppIcon name="arrow-right" size={16} color={COLORS.accentPandan} />
           </View>
         </View>
       </ScalePressable>
@@ -171,12 +189,9 @@ export const PosFloatingCheckoutBar = ({
 };
 
 const styles = StyleSheet.create({
-  listCard: {
-    backgroundColor: COLORS.bgPure,
-    borderRadius: RADIUS.xl,
-    paddingHorizontal: 14,
-    paddingVertical: 4,
-    ...SHADOWS.card,
+  listSurface: {
+    borderTopWidth: 1,
+    borderTopColor: COLORS.borderSubtle,
   },
   itemRow: {
     flexDirection: 'row',
@@ -220,7 +235,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -241,7 +256,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   stepBtnPlus: {
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
   },
   stepQty: {
     minWidth: 22,
@@ -260,7 +275,7 @@ const styles = StyleSheet.create({
   },
   checkoutBar: {
     minHeight: 62,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     borderRadius: RADIUS.pill,
     paddingLeft: 14,
     paddingRight: 10,
@@ -279,7 +294,7 @@ const styles = StyleSheet.create({
     minWidth: 34,
     height: 34,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.charcoalSoft,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 8,
@@ -295,7 +310,7 @@ const styles = StyleSheet.create({
     fontFamily: FONT.regular,
     fontSize: 12,
     lineHeight: 15,
-    color: '#D1D5DB',
+    color: '#D5EDE4',
   },
   checkoutTotal: {
     fontFamily: FONT.extraBold,
@@ -317,6 +332,6 @@ const styles = StyleSheet.create({
     fontFamily: FONT.bold,
     fontSize: 14,
     lineHeight: 18,
-    color: COLORS.inkPrimary,
+    color: COLORS.accentPandan,
   },
 });

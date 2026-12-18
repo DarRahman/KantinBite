@@ -1,7 +1,8 @@
 import React, { useMemo } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { COLORS, FONT, RADIUS, SHADOWS } from '../theme/tokens';
-import { formatRupiah } from '../utils/formatters';
+import { COLORS, FONT, RADIUS } from '../theme/tokens';
+import { formatRupiahCompact } from '../utils/formatters';
+import { triggerLightHaptic } from '../utils/haptics';
 import { AppIcon } from './AppIcon';
 import { ScalePressable } from './UiPrimitives';
 
@@ -85,7 +86,10 @@ export const FinanceCalendarCard = ({
       <View style={styles.monthHeader}>
         <ScalePressable
           scaleTo={0.92}
-          onPress={onPrevMonth}
+          onPress={() => {
+            triggerLightHaptic();
+            onPrevMonth && onPrevMonth();
+          }}
           accessibilityLabel="Bulan sebelumnya"
         >
           <View style={styles.navCircle}>
@@ -99,7 +103,10 @@ export const FinanceCalendarCard = ({
           </Text>
           {selectedDateKey !== todayKey ? (
             <TouchableOpacity
-              onPress={onSelectToday}
+              onPress={() => {
+                triggerLightHaptic();
+                onSelectToday && onSelectToday();
+              }}
               hitSlop={{ top: 6, bottom: 6, left: 10, right: 10 }}
               accessibilityLabel="Kembali ke tanggal hari ini"
             >
@@ -110,7 +117,10 @@ export const FinanceCalendarCard = ({
 
         <ScalePressable
           scaleTo={0.92}
-          onPress={onNextMonth}
+          onPress={() => {
+            triggerLightHaptic();
+            onNextMonth && onNextMonth();
+          }}
           accessibilityLabel="Bulan berikutnya"
         >
           <View style={styles.navCircle}>
@@ -143,7 +153,10 @@ export const FinanceCalendarCard = ({
                 <TouchableOpacity
                   key={cell.key}
                   activeOpacity={0.75}
-                  onPress={() => onSelectDate && onSelectDate(cell.key)}
+                  onPress={() => {
+                    triggerLightHaptic();
+                    onSelectDate && onSelectDate(cell.key);
+                  }}
                   style={styles.dayCell}
                   accessibilityRole="button"
                   accessibilityLabel={`Tanggal ${cell.day} ${MONTH_NAMES[viewMonth]}`}
@@ -217,9 +230,9 @@ export const FinanceCalendarCard = ({
               style={[styles.metricVal, { color: COLORS.accentEmerald }]}
               numberOfLines={1}
               adjustsFontSizeToFit
-              minimumFontScale={0.75}
+              minimumFontScale={0.72}
             >
-              +{formatRupiah(daySummary.income)}
+              +{formatRupiahCompact(daySummary.income)}
             </Text>
           </View>
 
@@ -237,10 +250,10 @@ export const FinanceCalendarCard = ({
               ]}
               numberOfLines={1}
               adjustsFontSizeToFit
-              minimumFontScale={0.75}
+              minimumFontScale={0.72}
             >
               {daySummary.expense > 0
-                ? `-${formatRupiah(daySummary.expense)}`
+                ? `-${formatRupiahCompact(daySummary.expense)}`
                 : 'Rp 0'}
             </Text>
           </View>
@@ -258,11 +271,11 @@ export const FinanceCalendarCard = ({
               ]}
               numberOfLines={1}
               adjustsFontSizeToFit
-              minimumFontScale={0.75}
+              minimumFontScale={0.72}
             >
               {isPositiveNet
-                ? `+${formatRupiah(daySummary.net)}`
-                : `-${formatRupiah(Math.abs(daySummary.net))}`}
+                ? `+${formatRupiahCompact(daySummary.net)}`
+                : `-${formatRupiahCompact(Math.abs(daySummary.net))}`}
             </Text>
           </View>
         </View>
@@ -276,7 +289,8 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.bgPure,
     borderRadius: RADIUS.xl,
     padding: 16,
-    ...SHADOWS.card,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
   },
   monthHeader: {
     flexDirection: 'row',
@@ -288,7 +302,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: RADIUS.pill,
-    backgroundColor: '#F3F3F5',
+    backgroundColor: COLORS.bgCanvas,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -343,10 +357,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dayPillToday: {
-    backgroundColor: '#F3F3F5',
+    backgroundColor: COLORS.accentPandanSoft,
   },
   dayPillSelected: {
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
   },
   dayNum: {
     fontFamily: FONT.medium,
@@ -357,7 +371,7 @@ const styles = StyleSheet.create({
   },
   dayNumToday: {
     fontFamily: FONT.bold,
-    color: COLORS.inkPrimary,
+    color: COLORS.accentPandan,
   },
   dayNumSelected: {
     fontFamily: FONT.bold,

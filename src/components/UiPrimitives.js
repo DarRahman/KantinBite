@@ -9,6 +9,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
+import { triggerLightHaptic } from '../utils/haptics';
 import { AppIcon } from './AppIcon';
 
 /**
@@ -78,7 +79,7 @@ export const SectionHeader = ({ title, subtitle, actionLabel, onAction, style })
       >
         <View style={styles.sectionActionBtn}>
           <Text style={styles.sectionActionText}>{actionLabel}</Text>
-          <AppIcon name="chevron-right" size={16} color={COLORS.inkPrimary} />
+          <AppIcon name="chevron-right" size={16} color={COLORS.accentPandan} />
         </View>
       </ScalePressable>
     ) : null}
@@ -90,7 +91,7 @@ export const PrimaryButton = ({
   onPress,
   icon,
   iconPosition = 'right',
-  variant = 'charcoal',
+  variant = 'pandan',
   disabled = false,
   style,
 }) => {
@@ -163,7 +164,10 @@ export const SegmentedTabs = ({ options, value, onChange, style }) => (
       return (
         <TouchableOpacity
           key={opt.value}
-          onPress={() => onChange(opt.value)}
+          onPress={() => {
+            if (!active) triggerLightHaptic();
+            onChange(opt.value);
+          }}
           activeOpacity={0.8}
           style={[styles.segBtn, active && styles.segBtnActive]}
         >
@@ -179,7 +183,10 @@ export const SegmentedTabs = ({ options, value, onChange, style }) => (
 export const StepperControl = ({ value, onDecrement, onIncrement, stepLabel, min = 0 }) => (
   <View style={styles.stepperWrap}>
     <TouchableOpacity
-      onPress={onDecrement}
+      onPress={() => {
+        triggerLightHaptic();
+        onDecrement?.();
+      }}
       disabled={value <= min}
       activeOpacity={0.75}
       style={[styles.stepBtn, value <= min && styles.stepBtnDisabled]}
@@ -196,7 +203,10 @@ export const StepperControl = ({ value, onDecrement, onIncrement, stepLabel, min
       {stepLabel ? <Text style={styles.stepUnit}>{stepLabel}</Text> : null}
     </View>
     <TouchableOpacity
-      onPress={onIncrement}
+      onPress={() => {
+        triggerLightHaptic();
+        onIncrement?.();
+      }}
       activeOpacity={0.75}
       style={[styles.stepBtn, styles.stepBtnPlus]}
       accessibilityLabel="Tambah"
@@ -279,17 +289,16 @@ const styles = StyleSheet.create({
     minHeight: 36,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 10,
+    paddingHorizontal: 8,
     paddingVertical: 6,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgPure,
     gap: 2,
   },
   sectionActionText: {
     fontFamily: FONT.semiBold,
     fontSize: 12,
     lineHeight: 16,
-    color: COLORS.inkPrimary,
+    color: COLORS.accentPandan,
   },
   button: {
     minHeight: 54,
@@ -341,7 +350,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
   },
   segBtnActive: {
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
   },
   segText: {
     fontFamily: FONT.semiBold,
@@ -367,7 +376,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   stepBtnPlus: {
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
   },
   stepBtnDisabled: {
     opacity: 0.4,

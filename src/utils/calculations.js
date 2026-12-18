@@ -77,3 +77,77 @@ export const calculateMarginSuggestion = (
   const netProfit = Math.round(suggestedPrice - hpp - cut);
   return { suggestedPrice, netProfit };
 };
+
+const normalizeBreakdownSnackName = (raw = '') => {
+  const clean = String(raw || '').trim().replace(/\s+/g, ' ');
+  if (!clean) return '';
+  if (/^lemper$/i.test(clean)) return 'Lemper Ayam';
+  return clean;
+};
+
+/**
+ * Rangkum rincian kue yang laku pada tanggal tertentu dari transaksi Kasir & Titip Kantin.
+ * Mengembalikan daftar terurut: { name, totalQty, posQty, consignmentQty }.
+ */
+export const extractDailySnackBreakdown = (activities = []) => {
+  const map = new Map();
+
+  const addItem = (rawName, qty, channel) => {
+    const name = normalizeBreakdownSnackName(rawName);
+    const count = Math.max(0, Math.round(Number(qty) || 0));
+    if (!name || count <= 0) return;
+
+    const key = name.toLowerCase();
+    if (!map.has(key)) {
+      map.set(key, { name, totalQty: 0, posQty: 0, consignmentQty: 0 });
+    }
+    const entry = map.get(key);
+    entry.totalQty += count;
+    if (channel === 'pos') {
+      entry.posQty += count;
+    } else {
+      entry.consignmentQty += count;
+    }
+  };
+
+  for (const act of activities || []) {
+    if (!act || act.type === 'expense' || act.source === 'opening_balance') continue;
+    const defaultChannel = act.source === 'pos' ? 'pos' : 'consignment';
+
+    if (Array.isArray(act.receiptData?.items) && act.receiptData.items.length > 0) {
+      for (const it of act.receiptData.items) {
+        const q = it.qty ?? it.soldQty ?? 0;
+        addItem(it.name, q, defaultChannel);
+      }
+      continue;
+    }
+
+    if (Array.isArray(act.itemsSold) && act.itemsSold.length > 0) {
+      for (const it of act.itemsSold) {
+        const ch = it.source === 'pos' ? 'pos' : it.source === 'consignment' ? 'consignment' : defaultChannel;
+        addItem(it.name, it.qty ?? it.soldQty ?? 0, ch);
+      }
+      continue;
+    }
+
+    // Fallback aman untuk catatan lama yang menulis "Setoran 25 Risol Ayam & 12 Pastel Sayur"
+    const sub = String(act.subtitle || '');
+    const cleaned = sub
+      .replace(/^setoran\s+/i, '')
+      .replace(/^pelunasan\s+piutang\s*\(/i, '')
+      .replace(/\)$/, '');
+    const parts = cleaned.split(/\s*(?:&|,|\+)\s*/);
+    for (const part of parts) {
+      const m = part.trim().match(/^(\d+)\s+(?:pcs\s+)?([A-Za-z][A-Za-z\s]{2,28})$/);
+      if (m) {
+        const parsedName = m[2].trim();
+        if (!/^(aneka|jajanan|kue|terjual)/i.test(parsedName)) {
+          addItem(parsedName, Number(m[1]), defaultChannel);
+        }
+      }
+    }
+  }
+
+  return Array.from(map.values()).sort((a, b) => b.totalQty - a.totalQty);
+};
+

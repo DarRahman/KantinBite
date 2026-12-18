@@ -20,6 +20,11 @@ import {
   switchActiveShop,
 } from '../db/storage';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
+import {
+  triggerErrorHaptic,
+  triggerLightHaptic,
+  triggerSuccessHaptic,
+} from '../utils/haptics';
 
 const KEYPAD_ROWS = [
   ['1', '2', '3'],
@@ -79,17 +84,20 @@ export const AuthScreen = ({ navigation }) => {
   const handlePressKey = (key) => {
     if (!profile?.pinEnabled || !profile?.pin) return;
     if (key === 'clear') {
+      triggerLightHaptic();
       setPinInput('');
       setErrorMsg('');
       return;
     }
     if (key === 'delete') {
+      triggerLightHaptic();
       setPinInput((prev) => prev.slice(0, -1));
       setErrorMsg('');
       return;
     }
     if (pinInput.length >= 6) return;
 
+    triggerLightHaptic();
     const next = pinInput + key;
     setPinInput(next);
     setErrorMsg('');
@@ -97,6 +105,7 @@ export const AuthScreen = ({ navigation }) => {
     if (next.length === 6) {
       const expectedPin = String(profile.pin);
       if (next === expectedPin) {
+        triggerSuccessHaptic();
         setTimeout(() => {
           navigation.reset({
             index: 0,
@@ -104,6 +113,7 @@ export const AuthScreen = ({ navigation }) => {
           });
         }, 120);
       } else {
+        triggerErrorHaptic();
         triggerShake();
         setErrorMsg('PIN belum cocok, silakan coba lagi');
         setTimeout(() => {
@@ -224,9 +234,9 @@ export const AuthScreen = ({ navigation }) => {
           {errorMsg ? (
             <Text style={styles.errorText}>{errorMsg}</Text>
           ) : profile?.isDemoMode ? (
-            <Text style={styles.hintText}>PIN Demo: 123456</Text>
+            <Text style={styles.hintText}>PIN Toko Contoh: 123456</Text>
           ) : (
-            <Text style={styles.hintText}>Keamanan PIN toko aktif</Text>
+            <Text style={styles.hintText}>Kunci layar aktif</Text>
           )}
         </View>
       </View>
@@ -362,7 +372,7 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
@@ -411,7 +421,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.bgSurfaceMuted,
   },
   pinDotFilled: {
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     transform: [{ scale: 1.1 }],
   },
   pinDotError: {

@@ -6,8 +6,9 @@ import {
   TouchableOpacity,
   StyleSheet,
 } from 'react-native';
-import { COLORS, FONT, RADIUS, SHADOWS } from '../theme/tokens';
+import { COLORS, FONT, RADIUS } from '../theme/tokens';
 import { formatRupiah } from '../utils/formatters';
+import { triggerLightHaptic } from '../utils/haptics';
 import { AppIcon } from './AppIcon';
 import { SnackThumbnail } from './SnackThumbnail';
 import { ScalePressable } from './UiPrimitives';
@@ -53,7 +54,10 @@ const QtyStepperInput = ({
     <View style={styles.stepperRow}>
       <ScalePressable
         scaleTo={0.9}
-        onPress={() => onChangeValue(Math.max(0, value - 1))}
+        onPress={() => {
+          triggerLightHaptic();
+          onChangeValue(Math.max(0, value - 1));
+        }}
         accessibilityLabel={minusLabel}
       >
         <View style={styles.stepBtn}>
@@ -75,7 +79,10 @@ const QtyStepperInput = ({
 
       <ScalePressable
         scaleTo={0.9}
-        onPress={() => onChangeValue(Math.min(max, value + 1))}
+        onPress={() => {
+          triggerLightHaptic();
+          onChangeValue(Math.min(max, value + 1));
+        }}
         accessibilityLabel={plusLabel}
       >
         <View style={[styles.stepBtn, styles.stepBtnDark]}>
@@ -182,7 +189,8 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.bgPure,
     borderRadius: RADIUS.xl,
     padding: 14,
-    ...SHADOWS.card,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
   },
   topRow: {
     flexDirection: 'row',
@@ -259,7 +267,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   stepBtnDark: {
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
   },
   stepInput: {
     flex: 1,

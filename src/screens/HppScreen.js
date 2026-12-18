@@ -15,8 +15,9 @@ import { AppIcon } from '../components/AppIcon';
 import { HppRecipeCard } from '../components/HppRecipeCard';
 import { EmptyStateView, ScalePressable } from '../components/UiPrimitives';
 import { getProducts } from '../db/storage';
-import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
+import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import { formatRupiah } from '../utils/formatters';
+import { triggerLightHaptic } from '../utils/haptics';
 
 const CATEGORIES = ['Semua', 'Gorengan Gurih', 'Kue Basah', 'Manis'];
 
@@ -70,7 +71,7 @@ export const HppScreen = ({ navigation }) => {
 
   return (
     <View style={styles.root}>
-      <StatusBar style="dark" backgroundColor={COLORS.bgCanvas} />
+      <StatusBar style="dark" backgroundColor={COLORS.bgPure} />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -150,7 +151,10 @@ export const HppScreen = ({ navigation }) => {
               <ScalePressable
                 key={cat}
                 scaleTo={0.95}
-                onPress={() => setSelectedCategory(cat)}
+                onPress={() => {
+                  triggerLightHaptic();
+                  setSelectedCategory(cat);
+                }}
               >
                 <View style={[styles.catPill, active && styles.catPillActive]}>
                   <Text
@@ -208,7 +212,7 @@ export const HppScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: COLORS.bgCanvas,
+    backgroundColor: COLORS.bgPure,
   },
   scrollContent: {
     paddingHorizontal: SPACING.base,
@@ -241,7 +245,7 @@ const styles = StyleSheet.create({
     minHeight: 42,
     paddingHorizontal: 15,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
@@ -281,12 +285,13 @@ const styles = StyleSheet.create({
     minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.bgPure,
+    backgroundColor: COLORS.bgCanvas,
     borderRadius: RADIUS.pill,
     paddingHorizontal: 15,
     gap: 10,
     marginBottom: 12,
-    ...SHADOWS.subtle,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
   },
   searchInput: {
     flex: 1,
@@ -308,13 +313,15 @@ const styles = StyleSheet.create({
     minHeight: 40,
     paddingHorizontal: 15,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgPure,
+    backgroundColor: COLORS.bgCanvas,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
     alignItems: 'center',
     justifyContent: 'center',
-    ...SHADOWS.subtle,
   },
   catPillActive: {
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
+    borderColor: COLORS.accentPandan,
   },
   catPillText: {
     fontFamily: FONT.semiBold,
@@ -326,6 +333,6 @@ const styles = StyleSheet.create({
     color: COLORS.inkInverse,
   },
   listWrap: {
-    gap: 12,
+    gap: 10,
   },
 });

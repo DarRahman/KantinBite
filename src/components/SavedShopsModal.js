@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import { AppIcon } from './AppIcon';
 import { ScalePressable } from './UiPrimitives';
+import { useSwipeDismiss } from './useSwipeDismiss';
 
 const getInitials = (name = 'KB') => {
   const parts = String(name).trim().split(/\s+/).filter(Boolean);
@@ -27,6 +28,7 @@ export const SavedShopsModal = ({ visible, shops = [], onClose, onSelectShop }) 
   const insets = useSafeAreaInsets();
   const slideY = useRef(new Animated.Value(280)).current;
   const fade = useRef(new Animated.Value(0)).current;
+  const { dragY, panHandlers } = useSwipeDismiss(visible, onClose);
 
   useEffect(() => {
     if (visible) {
@@ -65,11 +67,13 @@ export const SavedShopsModal = ({ visible, shops = [], onClose, onSelectShop }) 
             styles.sheet,
             {
               paddingBottom: Math.max(insets.bottom, 16) + 12,
-              transform: [{ translateY: slideY }],
+              transform: [{ translateY: Animated.add(slideY, dragY) }],
             },
           ]}
         >
-          <View style={styles.handle} />
+          <View style={styles.handleTouch} {...panHandlers}>
+            <View style={styles.handle} />
+          </View>
 
           <View style={styles.headerRow}>
             <View>
@@ -111,7 +115,7 @@ export const SavedShopsModal = ({ visible, shops = [], onClose, onSelectShop }) 
                       </Text>
                       {shop.isDemoMode ? (
                         <View style={styles.demoChip}>
-                          <Text style={styles.demoChipText}>Demo</Text>
+                          <Text style={styles.demoChipText}>Toko Contoh</Text>
                         </View>
                       ) : null}
                     </View>
@@ -157,13 +161,16 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     maxHeight: '72%',
   },
+  handleTouch: {
+    paddingVertical: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   handle: {
     width: 40,
     height: 4,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.borderStrong,
-    alignSelf: 'center',
-    marginBottom: 14,
   },
   headerRow: {
     flexDirection: 'row',
@@ -208,7 +215,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -5,6 +5,7 @@ import {
   ScrollView,
   Linking,
   Alert,
+  Platform,
   StyleSheet,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
@@ -14,6 +15,7 @@ import { AppHeader } from '../components/AppHeader';
 import { AppIcon } from '../components/AppIcon';
 import { DebtAddModal } from '../components/DebtAddModal';
 import { DebtItemCard } from '../components/DebtItemCard';
+import { SuccessFeedbackOverlay } from '../components/SuccessFeedbackOverlay';
 import { EmptyStateView, ScalePressable } from '../components/UiPrimitives';
 import {
   addDebtRecord,
@@ -23,7 +25,8 @@ import {
   settleDebtRecord,
 } from '../db/storage';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
-import { formatRupiah } from '../utils/formatters';
+import { formatRupiah, formatRupiahCompact } from '../utils/formatters';
+import { triggerSuccessHaptic } from '../utils/haptics';
 
 const formatWaNumber = (rawPhone) => {
   const digits = String(rawPhone || '').replace(/[^0-9]/g, '');
@@ -40,6 +43,7 @@ export const DebtLedgerScreen = ({ navigation }) => {
   const [profile, setProfile] = useState(null);
   const [addVisible, setAddVisible] = useState(false);
   const [bannerMsg, setBannerMsg] = useState('');
+  const [settledToast, setSettledToast] = useState('');
 
   const loadData = useCallback(async () => {
     const [debtList, canteenList, prof] = await Promise.all([
@@ -98,27 +102,38 @@ export const DebtLedgerScreen = ({ navigation }) => {
     [profile]
   );
 
-  const handleSettleDebt = useCallback((debt) => {
-    Alert.alert(
-      'Tandai Piutang Lunas?',
-      `Konfirmasi setoran tunai dari ${debt.canteenName} sebesar ${formatRupiah(
-        debt.amount
-      )} sudah diterima? Uang otomatis masuk ke Kas di Laci.`,
-      [
-        { text: 'Batal', style: 'cancel' },
-        {
-          text: 'Sudah Diterima',
-          onPress: async () => {
-            const updated = await settleDebtRecord(debt.id);
-            setDebts(Array.isArray(updated) ? updated : []);
-            setBannerMsg(
-              `Pelunasan +${formatRupiah(debt.amount)} dari ${debt.canteenName} masuk ke Kas di Laci.`
-            );
-          },
-        },
-      ]
+  const executeSettleDebt = useCallback(async (debt) => {
+    const updated = await settleDebtRecord(debt.id);
+    setDebts(Array.isArray(updated) ? updated : []);
+    triggerSuccessHaptic();
+    setSettledToast(`${debt.canteenName}, +${formatRupiah(debt.amount)}`);
+    setBannerMsg(
+      `Pelunasan +${formatRupiah(debt.amount)} dari ${debt.canteenName} masuk ke Kas di Laci.`
     );
   }, []);
+
+  const handleSettleDebt = useCallback(
+    (debt) => {
+      if (Platform.OS === 'web') {
+        executeSettleDebt(debt);
+        return;
+      }
+      Alert.alert(
+        'Tandai Piutang Lunas?',
+        `Konfirmasi setoran tunai dari ${debt.canteenName} sebesar ${formatRupiah(
+          debt.amount
+        )} sudah diterima? Uang otomatis masuk ke Kas di Laci.`,
+        [
+          { text: 'Batal', style: 'cancel' },
+          {
+            text: 'Sudah Diterima',
+            onPress: () => executeSettleDebt(debt),
+          },
+        ]
+      );
+    },
+    [executeSettleDebt]
+  );
 
   const addAction = (
     <ScalePressable
@@ -164,8 +179,11 @@ export const DebtLedgerScreen = ({ navigation }) => {
                 styles.summaryValue,
                 { color: totalDebt > 0 ? COLORS.accentDanger : COLORS.accentEmerald },
               ]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.72}
             >
-              {formatRupiah(totalDebt)}
+              {formatRupiahCompact(totalDebt)}
             </Text>
             <Text style={styles.summaryHint}>
               {totalDebt > 0 ? 'Belum disetor kantin' : 'Tidak ada tertunda'}
@@ -214,6 +232,13 @@ export const DebtLedgerScreen = ({ navigation }) => {
         onClose={() => setAddVisible(false)}
         onSaveDebt={handleAddDebt}
       />
+
+      <SuccessFeedbackOverlay
+        visible={Boolean(settledToast)}
+        title="Piutang Lunas"
+        subtitle={settledToast}
+        onDone={() => setSettledToast('')}
+      />
     </View>
   );
 };
@@ -221,7 +246,7 @@ export const DebtLedgerScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: COLORS.bgCanvas,
+    backgroundColor: COLORS.bgPure,
   },
   content: {
     paddingHorizontal: SPACING.base,
@@ -232,7 +257,7 @@ const styles = StyleSheet.create({
     minHeight: 38,
     paddingHorizontal: 13,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

@@ -182,7 +182,7 @@ export const DashboardScreen = ({ navigation }) => {
 
   return (
     <View style={styles.root}>
-      <StatusBar style="dark" backgroundColor={COLORS.bgCanvas} />
+      <StatusBar style="dark" backgroundColor={COLORS.bgPure} />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -382,7 +382,7 @@ export const DashboardScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: COLORS.bgCanvas,
+    backgroundColor: COLORS.bgPure,
   },
   scrollContent: {
     paddingHorizontal: SPACING.base,
@@ -401,18 +401,17 @@ const styles = StyleSheet.create({
   profilePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.bgPure,
+    backgroundColor: COLORS.bgCanvas,
     borderRadius: RADIUS.pill,
     padding: 5,
     paddingRight: 14,
     gap: 10,
-    ...SHADOWS.subtle,
   },
   avatarCircle: {
     width: 36,
     height: 36,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -452,10 +451,9 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgPure,
+    backgroundColor: COLORS.bgCanvas,
     alignItems: 'center',
     justifyContent: 'center',
-    ...SHADOWS.subtle,
   },
   compactGreeting: {
     fontFamily: FONT.bold,
@@ -466,15 +464,14 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   searchBar: {
-    minHeight: 48,
+    minHeight: 46,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.bgPure,
+    backgroundColor: COLORS.bgCanvas,
     borderRadius: RADIUS.pill,
     paddingHorizontal: 15,
     gap: 10,
     marginBottom: 14,
-    ...SHADOWS.subtle,
   },
   searchInput: {
     flex: 1,

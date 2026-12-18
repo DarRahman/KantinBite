@@ -1,17 +1,18 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Animated, Platform, StyleSheet } from 'react-native';
+import { View, Text, Animated, Platform, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { COLORS, RADIUS } from '../theme/tokens';
+import { COLORS, FONT, RADIUS } from '../theme/tokens';
+import { triggerLightHaptic } from '../utils/haptics';
 import { AppIcon } from './AppIcon';
 import { ScalePressable } from './UiPrimitives';
 
 export const DOCK_TABS = [
   { key: 'Home', route: 'Dashboard', icon: 'home', label: 'Beranda' },
-  { key: 'Consignment', route: 'Consignment', icon: 'store', label: 'Titip Kantin' },
-  { key: 'Pos', route: 'Pos', icon: 'cashier', label: 'Kasir Lapak' },
-  { key: 'Hpp', route: 'Hpp', icon: 'recipe', label: 'Resep dan HPP' },
-  { key: 'Settings', route: 'Settings', icon: 'shop', label: 'Pengaturan Toko' },
+  { key: 'Consignment', route: 'Consignment', icon: 'store', label: 'Titip' },
+  { key: 'Pos', route: 'Pos', icon: 'cashier', label: 'Kasir' },
+  { key: 'Hpp', route: 'Hpp', icon: 'recipe', label: 'Resep' },
+  { key: 'Settings', route: 'Settings', icon: 'shop', label: 'Toko' },
 ];
 
 export const TAB_ROUTE_TO_KEY = {
@@ -22,18 +23,18 @@ export const TAB_ROUTE_TO_KEY = {
   Settings: 'Settings',
 };
 
-const SLOT_SIZE = 50;
-const SLOT_GAP = 8;
-const SLOT_STRIDE = SLOT_SIZE + SLOT_GAP;
+const SLOT_WIDTH = 64;
+const SLOT_HEIGHT = 52;
+const SLOT_GAP = 2;
+const SLOT_STRIDE = SLOT_WIDTH + SLOT_GAP;
 
 /**
- * BottomDockNav — Floating Pill Dock bergaya frosted glass transparan bersih di Android & iOS.
- * Menghindari elevation gelap di balik lapisan semi-transparan agar kaca tetap cerah & tajam,
- * dengan indikator lingkaran putih meluncur 60fps (useNativeDriver: true).
+ * BottomDockNav — Floating Pill Dock frosted glass dengan label 1 kata yang jelas
+ * serta warna aktif Deep Pandan (#115E48) dan spring sliding indicator 60fps.
  */
 export const BottomDockNav = ({ activeTab = 'Home', onSelectTab, navigation }) => {
   const insets = useSafeAreaInsets();
-  const bottomOffset = Math.max(insets.bottom, 12) + 6;
+  const bottomOffset = Math.max(insets.bottom, 10) + 6;
   const activeIndex = Math.max(
     0,
     DOCK_TABS.findIndex((t) => t.key === activeTab)
@@ -45,14 +46,15 @@ export const BottomDockNav = ({ activeTab = 'Home', onSelectTab, navigation }) =
     Animated.spring(slideAnim, {
       toValue: activeIndex * SLOT_STRIDE,
       useNativeDriver: true,
-      damping: 18,
-      stiffness: 220,
+      damping: 19,
+      stiffness: 230,
       mass: 0.85,
     }).start();
   }, [activeIndex, slideAnim]);
 
   const handlePress = (tab, targetIndex) => {
     if (targetIndex === activeIndex) return;
+    triggerLightHaptic();
     const tabDirection = targetIndex > activeIndex ? 'right' : 'left';
     if (onSelectTab) {
       onSelectTab(tab.route, tabDirection);
@@ -64,7 +66,6 @@ export const BottomDockNav = ({ activeTab = 'Home', onSelectTab, navigation }) =
   return (
     <View style={[styles.outerWrap, { bottom: bottomOffset }]} pointerEvents="box-none">
       <View style={styles.pillFrame}>
-        {/* Halo tepi luar lembut sebagai pengganti elevation kusam di Android */}
         <View style={styles.pillGlassShell}>
           <Svg
             pointerEvents="none"
@@ -74,9 +75,9 @@ export const BottomDockNav = ({ activeTab = 'Home', onSelectTab, navigation }) =
           >
             <Defs>
               <LinearGradient id="dockGlassTop" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.92" />
-                <Stop offset="45%" stopColor="#FFFFFF" stopOpacity="0.62" />
-                <Stop offset="100%" stopColor="#F1F2F6" stopOpacity="0.72" />
+                <Stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.96" />
+                <Stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.88" />
+                <Stop offset="100%" stopColor="#F3F5F4" stopOpacity="0.92" />
               </LinearGradient>
             </Defs>
             <Rect
@@ -88,7 +89,6 @@ export const BottomDockNav = ({ activeTab = 'Home', onSelectTab, navigation }) =
             />
           </Svg>
 
-          {/* Garis kilau spekular tipis di sisi dalam atas */}
           <View pointerEvents="none" style={styles.innerSpecHighlight} />
 
           <View style={styles.trackRow}>
@@ -105,19 +105,28 @@ export const BottomDockNav = ({ activeTab = 'Home', onSelectTab, navigation }) =
               return (
                 <ScalePressable
                   key={tab.key}
-                  scaleTo={0.9}
+                  scaleTo={0.93}
                   onPress={() => handlePress(tab, idx)}
                   accessibilityRole="tab"
                   accessibilityLabel={tab.label}
                 >
-                  <View style={styles.iconButton}>
+                  <View style={styles.tabSlot}>
                     <AppIcon
                       name={tab.icon}
-                      size={21}
-                      color={isActive ? COLORS.inkPrimary : '#525760'}
+                      size={19}
+                      color={isActive ? COLORS.accentPandan : '#666B74'}
                       strokeWidth={isActive ? 2.2 : 1.85}
                       filled={isActive}
                     />
+                    <Text
+                      style={[
+                        styles.tabLabel,
+                        isActive && styles.tabLabelActive,
+                      ]}
+                      numberOfLines={1}
+                    >
+                      {tab.label}
+                    </Text>
                   </View>
                 </ScalePressable>
               );
@@ -138,9 +147,9 @@ const styles = StyleSheet.create({
     zIndex: 50,
   },
   pillFrame: {
-    borderRadius: RADIUS.pill,
+    borderRadius: 32,
     padding: 1,
-    backgroundColor: 'rgba(18, 18, 18, 0.06)',
+    backgroundColor: 'rgba(18, 18, 18, 0.07)',
     ...Platform.select({
       ios: {
         shadowColor: '#121212',
@@ -151,15 +160,18 @@ const styles = StyleSheet.create({
       android: {
         elevation: 0,
       },
+      web: {
+        boxShadow: '0px 8px 24px rgba(18, 18, 18, 0.08)',
+      },
     }),
   },
   pillGlassShell: {
-    backgroundColor: 'rgba(255, 255, 255, 0.78)',
-    borderRadius: RADIUS.pill,
+    backgroundColor: 'rgba(255, 255, 255, 0.92)',
+    borderRadius: 31,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.96)',
-    paddingHorizontal: 8,
-    paddingVertical: 7,
+    borderColor: 'rgba(255, 255, 255, 0.98)',
+    paddingHorizontal: 6,
+    paddingVertical: 5,
     overflow: 'hidden',
   },
   innerSpecHighlight: {
@@ -168,7 +180,7 @@ const styles = StyleSheet.create({
     left: 18,
     right: 18,
     height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+    backgroundColor: 'rgba(255, 255, 255, 0.96)',
   },
   trackRow: {
     flexDirection: 'row',
@@ -180,29 +192,29 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     top: 0,
-    width: SLOT_SIZE,
-    height: SLOT_SIZE,
-    borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgPure,
+    width: SLOT_WIDTH,
+    height: SLOT_HEIGHT,
+    borderRadius: 22,
+    backgroundColor: COLORS.accentPandanSoft,
     borderWidth: 1,
-    borderColor: 'rgba(18, 18, 18, 0.07)',
-    ...Platform.select({
-      ios: {
-        shadowColor: '#121212',
-        shadowOffset: { width: 0, height: 3 },
-        shadowOpacity: 0.1,
-        shadowRadius: 8,
-      },
-      android: {
-        elevation: 2,
-      },
-    }),
+    borderColor: COLORS.accentPandanBorder,
   },
-  iconButton: {
-    width: SLOT_SIZE,
-    height: SLOT_SIZE,
-    borderRadius: RADIUS.pill,
+  tabSlot: {
+    width: SLOT_WIDTH,
+    height: SLOT_HEIGHT,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 2,
+  },
+  tabLabel: {
+    fontFamily: FONT.medium,
+    fontSize: 12,
+    lineHeight: 14,
+    color: '#666B74',
+  },
+  tabLabelActive: {
+    fontFamily: FONT.bold,
+    color: COLORS.accentPandan,
   },
 });

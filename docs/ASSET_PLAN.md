@@ -5,8 +5,8 @@ Seluruh aset ilustrasi **KantinBite 2.0** dirancang seragam dengan kompas visual
 ---
 
 ## 1. Spesifikasi Gaya Ilustrasi Editorial
-- **Gaya:** *Minimalist Black-Ink Monoline Editorial Illustration*.
-- **Garis & Isi:** Garis tinta hitam pekat `#121212` ketebalan konsisten, blok isi hitam solid di elemen kunci (celemek pedagang, buku kas, gagang kaca pembesar), dan detail 2–4 bintang kilau 4-sudut super lembut `#ECE8E4`.
+- **Gaya:** *Strict Flat 2D Side-Profile Black-Ink Editorial Illustration* (mengacu persis pada referensi `ref_01_onigakari_pos.png`).
+- **Garis & Isi:** Garis tangan tipis bersih tinta hitam `#121212`, 1–2 blok isian hitam pekat untuk kontras, garis lantai datar, tanpa perspektif 3/4 atau 3D isometrik, tanpa warna kartun, serta aksen 1 bintang 4-sudut abu lembut di latar.
 - **Latar Wajib:** **Putih murni solid `#FFFFFF` penuh hingga tepi** (*edge-to-edge*), nol bingkai, nol teks, nol bayangan kotak.
 - **Pemakaian Strategis:** Hanya ditempatkan di 4 titik kunci agar layar operasional harian tetap fokus pada angka dan transaksi.
 
@@ -16,7 +16,7 @@ Seluruh aset ilustrasi **KantinBite 2.0** dirancang seragam dengan kompas visual
 
 | Kunci (`EDITORIAL_ASSETS`) | File Lokal | Rasio | Penempatan |
 |---|---|---|---|
-| `welcomeEditorial` | `img_welcome_editorial.jpg` | `4:3` | `WelcomeScreen` (Onboarding multi-toko & Mode Demo ala Sogee POS) & aksen editorial `ShopSetupScreen` |
+| `welcomeEditorial` | `welcome_editorial_flat_1797593046672.jpg` | `4:3` | `WelcomeScreen` (ilustrasi 2D datar tampak samping tinta hitam murni ala Onigakari POS) |
 | `emptyLedger` | `img_empty_ledger.jpg` | `4:3` | `DebtLedgerScreen`, `FinanceReportScreen`, `PosScreen`, & tampilan kosong toko baru (0 produk / 0 transaksi) |
 | `emptySearch` | `img_empty_search.jpg` | `4:3` | Pencarian global `DashboardScreen` & pencarian `PosScreen` saat hasil nihil |
 | `partnerHandshake` | `img_partner_handshake.jpg` | `16:9` | `PartnerDirectoryScreen` (header kemitraan) & tampilan kosong `ConsignmentScreen` saat toko baru belum memiliki mitra |
@@ -41,8 +41,9 @@ Seluruh aset ilustrasi **KantinBite 2.0** dirancang seragam dengan kompas visual
 
 ---
 
-## 4. Ikon Antarmuka (`src/components/AppIcon.js`)
-- Seluruh ikon tombol, Grid Menu 4×2, lembar *Semua Menu*, dan tab **Floating Pill Dock** memakai vektor SVG garis monokrom **Charcoal `#121212`** (`strokeWidth: 1.85–2.0`, `strokeLinecap="round"`), seragam dan tajam di semua kepadatan layar Android.
+## 4. Ikon Antarmuka (`src/components/AppIcon.js` & `MenuDuotoneIcon.js`)
+- Ikon Grid Menu 4×2 memakai vektor SVG garis bersih dengan sentuhan warna pastel lembut serasi per kategori fungsi (`HomeMenuGrid`) agar cepat dipindai tanpa harus membaca satu per satu.
+- Ikon tab aktif **Floating Pill Dock** dan kontrol fokus utama memakai aksen **Deep Pandan (`#115E48`)**.
 
 ---
 

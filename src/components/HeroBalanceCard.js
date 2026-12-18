@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
+import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import { formatRupiah } from '../utils/formatters';
+import { triggerLightHaptic } from '../utils/haptics';
 import { AppIcon } from './AppIcon';
 import { ScalePressable } from './UiPrimitives';
 
@@ -14,8 +15,8 @@ const formatCompactTime = (checkedAt) => {
 };
 
 /**
- * HeroBalanceCard — Kartu Saldo Uang Kas di Laci putih murni bersih di bagian atas Beranda.
- * Dilengkapi aksi cepat Catat Kas Manual dan Cek Laci Sore yang lega pada layar 360dp.
+ * HeroBalanceCard — Kartu prioritas Uang Kas di Laci dengan sentuhan Deep Pandan (#115E48)
+ * yang terukur (60-30-10) dan tombol aksi cepat Catat Kas & Cek Laci Sore.
  */
 export const HeroBalanceCard = ({
   balance = 0,
@@ -41,13 +42,16 @@ export const HeroBalanceCard = ({
       <View style={styles.topRow}>
         <View style={styles.labelRow}>
           <View style={styles.walletBadge}>
-            <AppIcon name="wallet" size={16} color={COLORS.inkPrimary} />
+            <AppIcon name="wallet" size={16} color={COLORS.accentPandan} />
           </View>
           <Text style={styles.labelText}>Uang Kas di Laci</Text>
         </View>
 
         <ScalePressable
-          onPress={onToggleHide}
+          onPress={() => {
+            triggerLightHaptic();
+            onToggleHide && onToggleHide();
+          }}
           scaleTo={0.92}
           accessibilityLabel={
             hideBalance ? 'Tampilkan saldo kas' : 'Sembunyikan saldo kas'
@@ -63,7 +67,12 @@ export const HeroBalanceCard = ({
         </ScalePressable>
       </View>
 
-      <Text style={styles.balanceValue} numberOfLines={1} adjustsFontSizeToFit>
+      <Text
+        style={styles.balanceValue}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.68}
+      >
         {hideBalance ? 'Rp •••••••' : formatRupiah(balance)}
       </Text>
 
@@ -81,7 +90,10 @@ export const HeroBalanceCard = ({
 
       <View style={styles.actionRow}>
         <ScalePressable
-          onPress={onOpenCashEntry}
+          onPress={() => {
+            triggerLightHaptic();
+            onOpenCashEntry && onOpenCashEntry();
+          }}
           scaleTo={0.96}
           style={styles.actionFlex}
           accessibilityLabel="Catat kas manual"
@@ -95,7 +107,10 @@ export const HeroBalanceCard = ({
         </ScalePressable>
 
         <ScalePressable
-          onPress={onOpenDrawerCheck}
+          onPress={() => {
+            triggerLightHaptic();
+            onOpenDrawerCheck && onOpenDrawerCheck();
+          }}
           scaleTo={0.96}
           style={styles.actionFlex}
           accessibilityLabel="Cek Laci Sore"
@@ -104,7 +119,7 @@ export const HeroBalanceCard = ({
             <Text style={styles.checkPillText} numberOfLines={1}>
               Cek Laci Sore
             </Text>
-            <AppIcon name="chevron-right" size={14} color={COLORS.inkPrimary} />
+            <AppIcon name="chevron-right" size={14} color={COLORS.accentPandan} />
           </View>
         </ScalePressable>
       </View>
@@ -117,7 +132,8 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.bgPure,
     borderRadius: RADIUS.xl,
     padding: SPACING.lg,
-    ...SHADOWS.card,
+    borderWidth: 1,
+    borderColor: COLORS.accentPandanBorder,
   },
   topRow: {
     flexDirection: 'row',
@@ -134,7 +150,7 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgSurfaceSubtle,
+    backgroundColor: COLORS.accentPandanSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -148,7 +164,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgSurfaceSubtle,
+    backgroundColor: COLORS.bgCanvas,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -183,14 +199,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   cashPill: {
-    minHeight: 40,
+    minHeight: 42,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 5,
     paddingHorizontal: 12,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
   },
   cashPillText: {
     fontFamily: FONT.bold,
@@ -199,19 +215,19 @@ const styles = StyleSheet.create({
     color: COLORS.inkInverse,
   },
   checkPill: {
-    minHeight: 40,
+    minHeight: 42,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 3,
     paddingHorizontal: 12,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgSurfaceSubtle,
+    backgroundColor: COLORS.accentPandanSoft,
   },
   checkPillText: {
     fontFamily: FONT.semiBold,
     fontSize: 12,
     lineHeight: 16,
-    color: COLORS.inkPrimary,
+    color: COLORS.accentPandan,
   },
 });

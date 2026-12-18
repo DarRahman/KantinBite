@@ -14,8 +14,10 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import { formatRupiah } from '../utils/formatters';
+import { triggerSuccessHaptic } from '../utils/haptics';
 import { AppIcon } from './AppIcon';
 import { PrimaryButton } from './UiPrimitives';
+import { useSwipeDismiss } from './useSwipeDismiss';
 
 /**
  * DrawerCheckModal — Lembar Cek Laci Sore modular dengan animasi slide-up 60fps.
@@ -30,6 +32,7 @@ export const DrawerCheckModal = ({
   const [physicalInput, setPhysicalInput] = useState('');
   const backdropOpacity = useRef(new Animated.Value(0)).current;
   const sheetTranslateY = useRef(new Animated.Value(380)).current;
+  const { dragY, panHandlers } = useSwipeDismiss(visible, () => onClose && onClose());
 
   useEffect(() => {
     if (visible) {
@@ -75,6 +78,7 @@ export const DrawerCheckModal = ({
   const liveDiff = livePhysicalVal - Math.round(Number(systemBalance) || 0);
 
   const handleConfirm = () => {
+    triggerSuccessHaptic();
     handleClose(() => {
       onSave && onSave(livePhysicalVal);
     });
@@ -101,11 +105,13 @@ export const DrawerCheckModal = ({
             styles.sheet,
             {
               paddingBottom: Math.max(insets.bottom, 20) + 12,
-              transform: [{ translateY: sheetTranslateY }],
+              transform: [{ translateY: Animated.add(sheetTranslateY, dragY) }],
             },
           ]}
         >
-          <View style={styles.handle} />
+          <View style={styles.handleTouch} {...panHandlers}>
+            <View style={styles.handle} />
+          </View>
           <View style={styles.header}>
             <Text style={styles.title}>Cek Laci Sore</Text>
             <TouchableOpacity
@@ -197,13 +203,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
     paddingTop: 10,
   },
+  handleTouch: {
+    paddingVertical: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   handle: {
     width: 42,
     height: 4,
     borderRadius: 2,
     backgroundColor: COLORS.borderStrong,
-    alignSelf: 'center',
-    marginBottom: 14,
   },
   header: {
     flexDirection: 'row',

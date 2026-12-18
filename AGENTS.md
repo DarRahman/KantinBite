@@ -30,25 +30,25 @@ Sebelum membuat atau mengubah layar/komponen apa pun, selalu rujuk dokumen berik
 ---
 
 ## 3. Aturan Mutlak Desain Visual (*Anti-Regression Guardrails*)
-1. **Atmosfer Warna Tajam & Semantik Finansial:**
-   - **Kanvas Layar:** Putih murni (`#FFFFFF`) untuk `WelcomeScreen`, `ShopSetupScreen`, & `AuthScreen`; *Soft Neutral Canvas* (`#F5F5F7`) untuk `DashboardScreen` dan layar operasional.
-   - **Aksi Primer & Tipografi Utama:** **Charcoal Hitam Pekat (`#121212`)**.
+1. **Atmosfer Warna 60-30-10 & Kurangi Kesan Kartu Bertumpuk:**
+   - **Kanvas Layar:** ~90% putih murni (`#FFFFFF`) & netral tenang (`#F7F7F9`) agar daftar transaksi, katalog kasir, dan baris pengaturan mengalir lega dengan garis pemisah tipis (*hairline divider*), hanya blok prioritas yang menonjol sebagai kartu.
+   - **Warna Merek Utama (10% Titik Fokus):** **Deep Pandan (`#115E48`)** dipakai konsisten pada tombol CTA utama, tab/pil aktif, indikator tab aktif di `BottomDockNav`, dan batang grafik sorotan.
    - **Warna Nominal Arus Kas (WAJIB):** Pemasukan positif (`+Rp ...`) selalu **hijau emerald (`#15803D`)** dan pengeluaran negatif (`-Rp ...`) selalu **merah semantik tegas (`#DC2626`)** di Catatan Kas maupun seluruh riwayat transaksi.
-   - **Kartu Metrik Tonal Hidup (2×2 Grid):** Sage (`#ECF5EC`), Rose (`#FBECEB`), Sand (`#F7F1E8`), Lilac (`#EFEDF8`), serta batang grafik Soft Coral (`#F29C96`) + Periwinkle (`#B9B6F8`).
+   - **Kartu Metrik Tonal Hidup (2×2 Grid):** Sage (`#ECF5EC`), Rose (`#FBECEB`), Sand (`#F7F1E8`), Lilac (`#EFEDF8`), serta batang grafik hijau pandan lembut (`#B6DFD1`) + sorotan **Deep Pandan (`#115E48`)**.
    - **DILARANG** membuat hero hijau tua pekat raksasa, pil horizontal terpotong di tepi kanan Beranda, kotak abu-abu kaku ber-border pada ikon menu, tombol tengah navbar lonjong gendut, border 3D tekan bawah, 12 kotak keypad PIN ber-border kaku, atau catatan promosi kecil di bawah CTA `WelcomeScreen`.
-2. **Grid Menu 4×2 Ikon Garis Monokrom + Lembar "Semua Menu" (`HomeMenuGrid` & `AllMenuSheet`):**
-   - Beranda memakai 1 kartu putih bersih berformat **grid 4×2** (7 fitur utama + tombol ke-8 **Semua Menu** berikon 4 titik membulat), menggunakan ikon garis hitam monokrom **Charcoal `#121212`** di atas lingkaran netral tipis **`#F3F3F5`** (`MenuLineIcon` / `MenuDuotoneIcon`) agar selaras dengan nuansa minimalis *Sogee POS*.
-   - Mengetuk **Semua Menu** membuka `AllMenuSheet` meluncur dari bawah yang mengelompokkan seluruh fitur ke dalam 3 kartu kategori: *Jualan & Konsinyasi*, *Dapur & Modal HPP*, dan *Keuangan & Toko* (label pendek anti-terpotong seperti `Akun Toko`).
-3. **Navigasi & Animasi 60fps (`BottomDockNav`, `App.js`, `ScalePressable`):**
-   - `BottomDockNav` dipasang persisten di tingkat root `App.js` pada 5 tab utama dengan **indikator lingkaran putih meluncur halus (*spring sliding indicator*)** `useNativeDriver: true`.
-   - Perpindahan antar 5 tab utama memakai transisi geser kontekstual (`slide_from_right` saat menuju tab kanan, `slide_from_left` saat kembali ke tab kiri).
-   - Layar detail, modal, `AllMenuSheet`, `CashEntryModal`, `TransactionDetailModal`, dan `DrawerCheckModal` meluncur naik halus dari bawah (`slide_from_bottom` / `spring translateY`).
-   - Gunakan `ScalePressable` untuk umpan balik sentuh *scale* ringan 60fps pada kartu, tombol, dan ikon interaktif.
-4. **Tipografi Finansial & Nol Teks Terpotong di 360dp:**
-   - Wajib `fontVariant: ['tabular-nums']`, nominal Rupiah bulat bersih, dan ukuran teks minimum **`12px`**.
-   - Hindari simbol `•` yang tidak perlu pada sapaan Beranda (`Selamat pagi, Bunda`) maupun titik hijau ala status online pada status laci (`Laci cocok (16.15)`), ringkas label pendukung (`+Rp 400/pcs`), dan pakai nama jajanan pasar yang alami (*Risol Ayam*, *Pastel Sayur*, *Dadar Gulung*, *Lemper Ayam*) agar terbaca utuh tanpa terpotong (`...`) di layar 360dp.
+2. **Grid Menu 4×2 Berwarna Lembut + Lembar "Semua Menu" (`HomeMenuGrid` & `AllMenuSheet`):**
+   - Beranda memakai **grid 4×2** bersih (7 fitur utama + tombol ke-8 **Semua Menu**), dengan sentuhan warna pastel lembut yang berbeda dan serasi di setiap fungsi ikon agar pemilik usaha langsung mengenali letak menu sekilas.
+   - Mengetuk **Semua Menu** membuka `AllMenuSheet` meluncur dari bawah (mendukung *swipe-down* lewat grab handle) yang mengelompokkan seluruh fitur ke dalam 3 grup bersih: *Jualan & Konsinyasi*, *Dapur & Modal HPP*, dan *Keuangan & Toko*.
+3. **Navigasi, Haptics & Animasi 60fps (`BottomDockNav`, `App.js`, `ScalePressable`, `src/utils/haptics.js`):**
+   - Layar muat awal (`App.js`) memakai **Branded Animated Loading Screen** monogram `KB` Deep Pandan memantul lembut lalu transisi fade halus.
+   - `BottomDockNav` dipasang persisten di tingkat root `App.js` pada 5 tab utama dengan label 1 kata rapi (`Beranda`, `Titip`, `Kasir`, `Resep`, `Toko`), warna aktif **Deep Pandan (`#115E48`)**, dan *spring sliding indicator* (`useNativeDriver: true`).
+   - Seluruh umpan balik getar memakai `expo-haptics` melalui helper lintas platform (`Platform.OS !== 'web'`). Animasi memakai `Animated` bawaan RN & `PanResponder` (*swipe-down* modal, centang sukses SVG spring pop, bounce badge keranjang Kasir, dan efek goyang saat PIN salah).
+4. **Tipografi Finansial, Anti-Terpotong (`...`), Backdate & Rincian Kue:**
+   - Wajib `fontVariant: ['tabular-nums']`, nominal besar di kartu KPI 2 kolom diringkas rapi (`Rp 12,5 jt`, `Rp 1,11 M`) + `adjustsFontSizeToFit` dengan nominal penuh tampil saat diketuk.
+   - Riwayat transaksi dikelompokkan berdasarkan header tanggal (*Hari Ini*, *Kemarin*, *27 Nov*) tanpa teks terpotong.
+   - `CashEntryModal`, `MarketShoppingScreen`, dan `ConsignmentScreen` mendukung pilih tanggal mundur (*backdate*) via `DateSelectorField`; Kalender di Laporan Laba menampilkan `DailySnackBreakdownCard` (*Rincian Kue Laku* Kasir vs Titip).
 5. **Aset Visual:**
-   - 4 ilustrasi editorial tinta hitam `#121212` di latar `#FFFFFF` murni (`welcomeEditorial`, `emptyLedger`, `emptySearch`, `partnerHandshake`).
+   - 4 ilustrasi editorial tinta hitam `#121212` di latar `#FFFFFF` murni, termasuk ilustrasi **tampak samping 2D datar murni** (`welcome_editorial_flat_1797593046672.jpg`) di `WelcomeScreen`.
    - 10 foto studio kuliner bersih di atas permukaan `#F5F4F1` untuk Etalase, Kasir, & Galeri Racik Resep.
 
 ---
