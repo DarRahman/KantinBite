@@ -4,6 +4,7 @@ import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import { formatRupiah } from '../utils/formatters';
 import { triggerLightHaptic } from '../utils/haptics';
 import { AppIcon } from './AppIcon';
+import { DefaultAvatar } from './DefaultAvatar';
 import { ScalePressable } from './UiPrimitives';
 
 /**
@@ -104,9 +105,7 @@ export const ConsignmentPartnerBar = ({
       {/* 1 Kartu Detail Mitra Aktif — Utuh Tanpa Terpotong */}
       {activeCanteen ? (
         <View style={styles.activeInfoCard}>
-          <View style={styles.infoIconCircle}>
-            <AppIcon name="store" size={19} color={COLORS.inkPrimary} />
-          </View>
+          <DefaultAvatar size={42} variant="partner" tone="neutral" />
 
           <View style={styles.infoBody}>
             <Text style={styles.infoTitle}>{activeCanteen.name}</Text>
@@ -131,9 +130,9 @@ export const ConsignmentPartnerBar = ({
           >
             <View style={styles.waBtn}>
               <AppIcon
-                name="message-circle"
+                name="whatsapp"
                 size={15}
-                color={COLORS.inkPrimary}
+                color={COLORS.whatsappIcon}
               />
               <Text style={styles.waBtnText}>WA</Text>
             </View>
@@ -225,14 +224,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.borderSubtle,
   },
-  infoIconCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgPure,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   infoBody: {
     flex: 1,
   },
@@ -275,17 +266,17 @@ const styles = StyleSheet.create({
     minHeight: 38,
     paddingHorizontal: 12,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgPure,
+    backgroundColor: COLORS.whatsappSoft,
     borderWidth: 1,
-    borderColor: COLORS.borderStrong,
+    borderColor: COLORS.whatsappBorder,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
   },
   waBtnText: {
-    fontFamily: FONT.semiBold,
+    fontFamily: FONT.bold,
     fontSize: 12,
     lineHeight: 16,
-    color: COLORS.inkPrimary,
+    color: COLORS.whatsappText,
   },
 });

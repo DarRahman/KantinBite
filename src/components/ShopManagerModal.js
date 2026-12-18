@@ -14,15 +14,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import { triggerLightHaptic } from '../utils/haptics';
 import { AppIcon } from './AppIcon';
+import { DefaultAvatar } from './DefaultAvatar';
 import { ScalePressable } from './UiPrimitives';
 import { useSwipeDismiss } from './useSwipeDismiss';
-
-const getInitials = (name = 'KB') => {
-  const parts = String(name).trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return 'KB';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[1][0]).toUpperCase();
-};
 
 /**
  * ShopManagerModal — Lembar kelola multi-toko lokal (ganti toko, buat toko baru, atau hapus toko).
@@ -139,16 +133,12 @@ export const ShopManagerModal = ({
                     }}
                   >
                     <View style={styles.shopMain}>
-                      <View
-                        style={[
-                          styles.avatar,
-                          isActive && styles.avatarActive,
-                        ]}
-                      >
-                        <Text style={styles.avatarText}>
-                          {getInitials(shop.businessName)}
-                        </Text>
-                      </View>
+                      <DefaultAvatar
+                        uri={shop.logoUri}
+                        size={42}
+                        variant="store"
+                        tone={isActive ? 'pandan' : 'neutral'}
+                      />
                       <View style={styles.shopMeta}>
                         <View style={styles.nameRow}>
                           <Text style={styles.shopName} numberOfLines={1}>
@@ -291,23 +281,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 11,
-  },
-  avatar: {
-    width: 42,
-    height: 42,
-    borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.charcoal,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarActive: {
-    backgroundColor: COLORS.accentPandan,
-  },
-  avatarText: {
-    fontFamily: FONT.bold,
-    fontSize: 14,
-    lineHeight: 18,
-    color: COLORS.inkInverse,
   },
   shopMeta: {
     flex: 1,

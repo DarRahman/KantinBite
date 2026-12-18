@@ -4,7 +4,6 @@ import {
   View,
   Text,
   TextInput,
-  Image,
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
@@ -17,14 +16,8 @@ import * as DocumentPicker from 'expo-document-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import { AppIcon } from './AppIcon';
+import { DefaultAvatar } from './DefaultAvatar';
 import { ScalePressable } from './UiPrimitives';
-
-const getInitials = (name = 'KB') => {
-  const parts = String(name).trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return 'KB';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[1][0]).toUpperCase();
-};
 
 /**
  * ProfileEditModal — Lembar edit profil usaha, kontak nota WA, dan logo toko.
@@ -135,15 +128,12 @@ export const ProfileEditModal = ({ visible, profile, onClose, onSave }) => {
           <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
             {/* Logo Toko */}
             <View style={styles.logoSection}>
-              {logoUri ? (
-                <Image source={{ uri: logoUri }} style={styles.logoPreview} resizeMode="cover" />
-              ) : (
-                <View style={styles.logoFallback}>
-                  <Text style={styles.logoFallbackText}>
-                    {getInitials(businessName || profile?.businessName)}
-                  </Text>
-                </View>
-              )}
+              <DefaultAvatar
+                uri={logoUri}
+                size={56}
+                variant="store"
+                tone="pandan"
+              />
               <View style={styles.logoActions}>
                 <ScalePressable scaleTo={0.96} onPress={handlePickLogo}>
                   <View style={styles.pickLogoBtn}>
@@ -281,26 +271,6 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.xl,
     padding: 12,
     marginBottom: 4,
-  },
-  logoPreview: {
-    width: 56,
-    height: 56,
-    borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgPure,
-  },
-  logoFallback: {
-    width: 56,
-    height: 56,
-    borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.charcoal,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logoFallbackText: {
-    fontFamily: FONT.extraBold,
-    fontSize: 18,
-    lineHeight: 22,
-    color: COLORS.inkInverse,
   },
   logoActions: {
     flex: 1,

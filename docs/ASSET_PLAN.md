@@ -41,15 +41,18 @@ Seluruh aset ilustrasi **KantinBite 2.0** dirancang seragam dengan kompas visual
 
 ---
 
-## 4. Ikon Antarmuka (`src/components/AppIcon.js` & `MenuDuotoneIcon.js`)
-- Ikon Grid Menu 4×2 memakai vektor SVG garis bersih dengan sentuhan warna pastel lembut serasi per kategori fungsi (`HomeMenuGrid`) agar cepat dipindai tanpa harus membaca satu per satu.
-- Ikon tab aktif **Floating Pill Dock** dan kontrol fokus utama memakai aksen **Deep Pandan (`#115E48`)**.
+## 4. Ikon Antarmuka, BrandMark & Avatar Default (`src/components/`)
+- Ikon Grid Menu 4×2 memakai vektor SVG garis Charcoal `#121212` monokrom seragam di lingkaran `#F3F3F5` (`HomeMenuGrid`) agar bersih dan tajam seperti referensi *Onigakari* & *Sales Management*.
+- Ikon tab aktif **Floating Pill Dock** memakai aksen **Deep Pandan (`#115E48`)**.
+- **`BrandMark.js`:** Simbol vektor monogram **`KB`** bold dengan lekuk gigitan (*bite notch*) serasi dengan ikon APK, adaptive icon, splash screen, dan favicon.
+- **`DefaultAvatar.js`:** Avatar default bergaya WhatsApp / toko modern (siluet toko bersih untuk profil dapur saat belum unggah logo & siluet kontak hangat untuk mitra kantin). Jika pemilik toko mengunggah foto asli, foto tersebut tampil menggantikan avatar default.
+- **Ikon Logo WhatsApp Asli (`AppIcon` `name="whatsapp"`):** Siluet gelembung chat + gagang telepon resmi WhatsApp dengan warna hijau WhatsApp kontras tinggi (`#1FAF53` / `#107A3D` / `#118341`) pada seluruh tombol WA (`Titip Kantin`, `Buku Piutang`, `Daftar Mitra`, dan `Nota Digital`).
 
 ---
 
-## 5. Identitas Aplikasi v2.0 (`assets/` & `app.json`)
-- Monogram geometris komersial **KantinBite 2.0 (`KB`)**: bingkai *squircle* Charcoal `#121212` dengan huruf geometris putih tajam **`KB`**, celah gigitan (*bite notch*) bersih di sudut kanan atas, dan aksen kapsul daun pandan `#115E48` tanpa ilusi wajah pada ukuran kecil:
-  - `assets/icon.png` (`1024×1024` PNG32 di atas putih murni `#FFFFFF`)
-  - `assets/adaptive-icon.png` (`1024×1024` PNG32 berlatar **transparan penuh `alpha = 0`** dengan *safe zone* 62% untuk mask adaptif Android)
-  - `assets/splash.png` (`1284×2778` PNG32 minimalis di atas putih murni `#FFFFFF`, transisi mulus tanpa kedipan)
-  - `assets/favicon.png` (`64×64` PNG32)
+## 5. Identitas Aplikasi v2.0 (`assets/` & `app.json`) — Tahap 5A-7
+- Monogram geometris komersial **KantinBite (`KB`)** standar Play Store (terinspirasi ketegasan GoBiz, Grab, Wise, dan Cash App): latar solid **Deep Pandan `#115E48`** penuh dengan simbol putih murni tebal **`KB`** dan celah gigitan (*bite notch*) bersih di sudut kanan atas `B` tanpa teks kecil maupun ilusi wajah:
+  - `assets/icon.png` (`1024×1024` PNG *full-bleed* `#115E48`)
+  - `assets/adaptive-icon.png` (`1024×1024` PNG32 RGBA berlatar **transparan penuh `alpha = 0`** dengan *safe zone* < 62% dan warna latar `#115E48` di `app.json`)
+  - `assets/splash.png` (`1284×2778` PNG minimalis di atas putih murni `#FFFFFF` dengan lencana *squircle* `#115E48` selaras `BrandedBootSplash`)
+  - `assets/favicon.png` (`64×64` PNG32 RGBA)

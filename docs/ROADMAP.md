@@ -118,6 +118,13 @@ Peta jalan pengerjaan bertahap **KantinBite 2.0** di atas Expo SDK 58 (*Clean Co
 
 ---
 
+## Fase 5A-7 — Ikon Launcher Play Store, Avatar Default & Branding WhatsApp Asli *(Selesai)*
+- [x] **Ikon APK, Adaptive Icon, Splash & Favicon (`assets/` & `app.json`):** Redesign simbol **`KB`** geometris putih tebal ber-lekuk gigitan (*bite notch*) di atas latar solid **Deep Pandan `#115E48`** yang tegas pada ukuran 48dp, `adaptive-icon.png` transparan sejati (`alpha = 0`, aman di 66% tengah), `splash.png` serasi, `favicon.png` tajam, serta penyelarasan `BrandedBootSplash` di `App.js` lewat `BrandMark.js`.
+- [x] **Avatar Default Gaya WhatsApp / Toko (`DefaultAvatar.js`):** Mengganti lingkaran inisial huruf polos menjadi siluet toko bersih (`DashboardScreen`, `SettingsProfileCard`, `ShopManagerModal`, `SavedShopsModal`, `ProfileEditModal`) dan siluet kontak hangat (`ConsignmentPartnerBar`, `PartnerListCard`, `DebtItemCard`), sambil tetap menampilkan foto logo asli bila diunggah pengguna.
+- [x] **Ikon Logo WhatsApp Asli & Warna Hijau WhatsApp:** Menambahkan vektor SVG resmi `name="whatsapp"` di `AppIcon.js`, token warna WhatsApp kontras tinggi (WCAG AA) di `tokens.js`, varian `whatsapp` di `PrimaryButton`, serta menerapkannya pada seluruh tombol WA (`Titip Kantin`, `Buku Piutang`, `Daftar Mitra`, dan `Nota Digital`).
+
+---
+
 ## Fase 5B — Migrasi Penyimpanan ke `expo-sqlite` *(Selesai)*
 - [x] Pemasangan `expo-sqlite@~58.0.19` (SDK 58) & pembuatan klien relasional `src/db/sqliteClient.js` (`kantinbite_v2.db` mode WAL, tabel `app_meta`, `shop_records` ber-`shop_id`, dan `transactions_log`).
 - [x] Integrasi penuh ke `src/db/storage.js` dengan migrasi otomatis satu kali dari `AsyncStorage`, *in-memory cache* sinkron anti-flash tetap aktif, fallback aman untuk Expo Web, serta penyeragaman format jam transaksi 24 jam (`HH:mm`).

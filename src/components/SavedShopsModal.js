@@ -12,17 +12,11 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import { AppIcon } from './AppIcon';
+import { DefaultAvatar } from './DefaultAvatar';
 import { ScalePressable } from './UiPrimitives';
 import { useSwipeDismiss } from './useSwipeDismiss';
 
 const USE_NATIVE_DRIVER = Platform.OS !== 'web';
-
-const getInitials = (name = 'KB') => {
-  const parts = String(name).trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return 'KB';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[1][0]).toUpperCase();
-};
 
 /**
  * SavedShopsModal — Lembar pilih akun toko tersimpan dari WelcomeScreen.
@@ -109,11 +103,12 @@ export const SavedShopsModal = ({ visible, shops = [], onClose, onSelectShop }) 
                 onPress={() => onSelectShop(shop)}
               >
                 <View style={styles.shopRow}>
-                  <View style={styles.avatar}>
-                    <Text style={styles.avatarText}>
-                      {getInitials(shop.businessName)}
-                    </Text>
-                  </View>
+                  <DefaultAvatar
+                    uri={shop.logoUri}
+                    size={44}
+                    variant="store"
+                    tone="pandan"
+                  />
 
                   <View style={styles.shopMeta}>
                     <View style={styles.nameRow}>
@@ -217,20 +212,6 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.xl,
     padding: 13,
     gap: 12,
-  },
-  avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accentPandan,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: {
-    fontFamily: FONT.bold,
-    fontSize: 14,
-    lineHeight: 18,
-    color: COLORS.inkInverse,
   },
   shopMeta: {
     flex: 1,

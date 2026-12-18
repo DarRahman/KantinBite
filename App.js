@@ -17,6 +17,7 @@ import {
 } from '@expo-google-fonts/plus-jakarta-sans';
 
 import { BottomDockNav, TAB_ROUTE_TO_KEY } from './src/components/BottomDockNav';
+import { BrandMark } from './src/components/BrandMark';
 import { getBootSession, initStorage } from './src/db/storage';
 import { AuthScreen } from './src/screens/AuthScreen';
 import { ConsignmentScreen } from './src/screens/ConsignmentScreen';
@@ -140,14 +141,7 @@ const BrandedBootSplash = ({ ready, fontsLoaded, onFinished }) => {
             { transform: [{ scale: logoScale }] },
           ]}
         >
-          <Text
-            style={[
-              styles.splashMonogramText,
-              fontsLoaded && { fontFamily: FONT.extraBold },
-            ]}
-          >
-            KB
-          </Text>
+          <BrandMark size={64} color={COLORS.inkInverse} cutoutColor={COLORS.accentPandan} />
         </Animated.View>
         <Text
           style={[
@@ -367,19 +361,13 @@ const styles = StyleSheet.create({
     top: -16,
   },
   splashMonogram: {
-    width: 76,
-    height: 76,
+    width: 82,
+    height: 82,
     borderRadius: 24,
     backgroundColor: COLORS.accentPandan,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
-  },
-  splashMonogramText: {
-    fontSize: 28,
-    lineHeight: 34,
-    letterSpacing: -1,
-    color: COLORS.inkInverse,
   },
   splashBrandName: {
     fontSize: 17,

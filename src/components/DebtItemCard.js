@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { COLORS, FONT, RADIUS, SHADOWS } from '../theme/tokens';
 import { formatRupiah } from '../utils/formatters';
 import { AppIcon } from './AppIcon';
+import { DefaultAvatar } from './DefaultAvatar';
 import { ScalePressable } from './UiPrimitives';
 
 /**
@@ -15,9 +16,7 @@ export const DebtItemCard = ({ debt, onRemindWa, onSettle }) => {
   return (
     <View style={styles.card}>
       <View style={styles.topRow}>
-        <View style={styles.iconCircle}>
-          <AppIcon name="store" size={18} color={COLORS.inkPrimary} />
-        </View>
+        <DefaultAvatar size={42} variant="partner" tone="neutral" />
 
         <View style={styles.infoWrap}>
           <Text style={styles.name}>{debt.canteenName}</Text>
@@ -49,7 +48,7 @@ export const DebtItemCard = ({ debt, onRemindWa, onSettle }) => {
           accessibilityLabel={`Ingatkan lewat WhatsApp ke ${debt.pic}`}
         >
           <View style={styles.waBtn}>
-            <AppIcon name="message-circle" size={16} color={COLORS.inkPrimary} />
+            <AppIcon name="whatsapp" size={16} color={COLORS.whatsappIcon} />
             <Text style={styles.waBtnText}>Ingatkan WA</Text>
           </View>
         </ScalePressable>
@@ -81,14 +80,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 11,
-  },
-  iconCircle: {
-    width: 42,
-    height: 42,
-    borderRadius: RADIUS.pill,
-    backgroundColor: '#F3F3F5',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   infoWrap: {
     flex: 1,
@@ -156,7 +147,9 @@ const styles = StyleSheet.create({
   waBtn: {
     minHeight: 46,
     borderRadius: RADIUS.pill,
-    backgroundColor: '#F3F3F5',
+    backgroundColor: COLORS.whatsappSoft,
+    borderWidth: 1,
+    borderColor: COLORS.whatsappBorder,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -167,7 +160,7 @@ const styles = StyleSheet.create({
     fontFamily: FONT.bold,
     fontSize: 13,
     lineHeight: 17,
-    color: COLORS.inkPrimary,
+    color: COLORS.whatsappText,
   },
   settleBtn: {
     minHeight: 46,

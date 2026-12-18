@@ -1,16 +1,10 @@
 import React from 'react';
-import { View, Text, Image, Switch, StyleSheet } from 'react-native';
+import { View, Text, Switch, StyleSheet } from 'react-native';
 import { COLORS, FONT, RADIUS } from '../theme/tokens';
 import { triggerLightHaptic } from '../utils/haptics';
 import { AppIcon } from './AppIcon';
+import { DefaultAvatar } from './DefaultAvatar';
 import { ScalePressable } from './UiPrimitives';
-
-const getInitials = (name = 'Dapur Bunda') => {
-  const parts = String(name).trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return 'KB';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[1][0]).toUpperCase();
-};
 
 /**
  * SettingsProfileCard — Kartu identitas dapur/toko aktif di bagian atas Pengaturan.
@@ -24,17 +18,12 @@ export const SettingsProfileCard = ({ profile, onEditProfile }) => {
   return (
     <View style={styles.card}>
       <View style={styles.topRow}>
-        {profile?.logoUri ? (
-          <Image
-            source={{ uri: profile.logoUri }}
-            style={styles.avatarImage}
-            resizeMode="cover"
-          />
-        ) : (
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{getInitials(biz)}</Text>
-          </View>
-        )}
+        <DefaultAvatar
+          uri={profile?.logoUri}
+          size={52}
+          variant="store"
+          tone="pandan"
+        />
 
         <View style={styles.identity}>
           <View style={styles.nameRow}>
@@ -70,7 +59,7 @@ export const SettingsProfileCard = ({ profile, onEditProfile }) => {
 
       <View style={styles.metaGrid}>
         <View style={styles.metaItem}>
-          <AppIcon name="message-circle" size={14} color={COLORS.inkSecondary} />
+          <AppIcon name="whatsapp" size={15} color={COLORS.whatsappIcon} />
           <Text style={styles.metaText} numberOfLines={1}>
             {phone}
           </Text>
@@ -190,26 +179,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-  },
-  avatar: {
-    width: 52,
-    height: 52,
-    borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accentPandan,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarImage: {
-    width: 52,
-    height: 52,
-    borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgPure,
-  },
-  avatarText: {
-    fontFamily: FONT.extraBold,
-    fontSize: 18,
-    lineHeight: 22,
-    color: COLORS.inkInverse,
   },
   identity: {
     flex: 1,

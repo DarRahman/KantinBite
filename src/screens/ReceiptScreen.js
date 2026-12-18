@@ -288,9 +288,9 @@ export const ReceiptScreen = ({ navigation, route }) => {
         <View style={styles.actionsWrap}>
           <PrimaryButton
             label="Kirim ke WhatsApp"
-            icon="message-circle"
+            icon="whatsapp"
             iconPosition="left"
-            variant="charcoal"
+            variant="whatsapp"
             onPress={handleSendWhatsApp}
           />
           <PrimaryButton

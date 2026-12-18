@@ -99,6 +99,7 @@ export const PrimaryButton = ({
   const isSoft = variant === 'soft';
   const isPandan = variant === 'pandan';
   const isDanger = variant === 'danger';
+  const isWhatsapp = variant === 'whatsapp';
 
   const bgColor = isOutline
     ? COLORS.bgPure
@@ -106,6 +107,8 @@ export const PrimaryButton = ({
     ? COLORS.bgSurfaceSubtle
     : isPandan
     ? COLORS.accentPandan
+    : isWhatsapp
+    ? COLORS.whatsappButton
     : isDanger
     ? COLORS.accentDanger
     : COLORS.charcoal;

@@ -42,6 +42,14 @@ export const COLORS = {
   badgeCoral: '#F29C96',
   badgeNeutral: '#EFEFF3',
 
+  // Identitas Tombol WhatsApp (Kontras Tajam WCAG AA)
+  whatsappGreen: '#25D366',
+  whatsappIcon: '#1FAF53',
+  whatsappText: '#107A3D',
+  whatsappSoft: '#EAFBF0',
+  whatsappBorder: '#B4E8C7',
+  whatsappButton: '#118341',
+
   // Kartu Metrik Tonal Lembut (2x2 KPI Grid)
   tileSage: '#EAF5F0',
   tileRose: '#FBECEB',

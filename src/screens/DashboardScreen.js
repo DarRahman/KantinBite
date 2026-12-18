@@ -2,7 +2,6 @@ import React, { useCallback, useMemo, useState } from 'react';
 import {
   View,
   Text,
-  Image,
   ScrollView,
   TouchableOpacity,
   TextInput,
@@ -15,6 +14,7 @@ import { AllMenuSheet } from '../components/AllMenuSheet';
 import { AppIcon } from '../components/AppIcon';
 import { CashEntryModal } from '../components/CashEntryModal';
 import { PeriodBarChart } from '../components/Charts';
+import { DefaultAvatar } from '../components/DefaultAvatar';
 import { DrawerCheckModal } from '../components/DrawerCheckModal';
 import { GlobalSearchResults } from '../components/GlobalSearchResults';
 import { HeroBalanceCard } from '../components/HeroBalanceCard';
@@ -44,13 +44,6 @@ import {
 import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
 
 const TAB_ROUTES = new Set(['Dashboard', 'Consignment', 'Pos', 'Hpp', 'Settings']);
-
-const getInitials = (name = 'Dapur Bunda') => {
-  const parts = String(name).trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return 'KB';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[1][0]).toUpperCase();
-};
 
 const getCompactGreeting = (ownerName = 'Bunda') => {
   const firstWord = String(ownerName).trim().split(/\s+/)[0] || 'Bunda';
@@ -202,19 +195,12 @@ export const DashboardScreen = ({ navigation }) => {
             accessibilityLabel="Profil dapur"
           >
             <View style={styles.profilePill}>
-              {profile?.logoUri ? (
-                <Image
-                  source={{ uri: profile.logoUri }}
-                  style={styles.avatarImage}
-                  resizeMode="cover"
-                />
-              ) : (
-                <View style={styles.avatarCircle}>
-                  <Text style={styles.avatarText}>
-                    {getInitials(profile.businessName)}
-                  </Text>
-                </View>
-              )}
+              <DefaultAvatar
+                uri={profile?.logoUri}
+                size={36}
+                variant="store"
+                tone="pandan"
+              />
               <View style={styles.profileMeta}>
                 <Text style={styles.profileBiz} numberOfLines={1}>
                   {profile.businessName}
@@ -411,26 +397,6 @@ const styles = StyleSheet.create({
     padding: 5,
     paddingRight: 14,
     gap: 10,
-  },
-  avatarCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accentPandan,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarImage: {
-    width: 36,
-    height: 36,
-    borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgCanvas,
-  },
-  avatarText: {
-    fontFamily: FONT.bold,
-    fontSize: 13,
-    lineHeight: 16,
-    color: COLORS.inkInverse,
   },
   profileMeta: {
     flex: 1,
