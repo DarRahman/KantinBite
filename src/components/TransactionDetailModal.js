@@ -55,12 +55,18 @@ export const TransactionDetailModal = ({
       ? `${formatDateIndo(dateObj)} (${activity.time || '09:00'})`
       : activity.time || 'Hari ini';
 
+  const isQris = isIncome && activity.paymentMethod === 'qris';
+
   const confirmDelete = () => {
     Alert.alert(
       'Hapus Transaksi Ini?',
-      `Catatan "${activity.title}" sebesar ${formatRupiah(
-        activity.amount
-      )} akan dihapus dan saldo Uang Kas di Laci otomatis disesuaikan kembali.`,
+      isQris
+        ? `Catatan QRIS "${activity.title}" sebesar ${formatRupiah(
+            activity.amount
+          )} akan dihapus dari laporan pemasukan.`
+        : `Catatan "${activity.title}" sebesar ${formatRupiah(
+            activity.amount
+          )} akan dihapus dan saldo Uang Kas di Laci ikut disesuaikan.`,
       [
         { text: 'Batal', style: 'cancel' },
         {
@@ -170,6 +176,17 @@ export const TransactionDetailModal = ({
                 {activity.tag || (isIncome ? 'Pemasukan' : 'Pengeluaran')}
               </Text>
             </View>
+            {isIncome ? (
+              <>
+                <View style={styles.divider} />
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailLabel}>Pembayaran</Text>
+                  <Text style={styles.detailValue}>
+                    {isQris ? 'QRIS (Non-Tunai)' : 'Tunai'}
+                  </Text>
+                </View>
+              </>
+            ) : null}
             <View style={styles.divider} />
             <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>Waktu</Text>
@@ -309,7 +326,7 @@ const styles = StyleSheet.create({
   receiptBtn: {
     minHeight: 52,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

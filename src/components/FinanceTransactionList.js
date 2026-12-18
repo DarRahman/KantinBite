@@ -19,7 +19,7 @@ export const FinanceTransactionList = ({
   title = 'Riwayat Transaksi',
   activities = [],
   emptyTitle = 'Belum Ada Transaksi',
-  emptyDescription = 'Belum ada catatan pemasukan atau pengeluaran pada periode yang dipilih.',
+  emptyDescription = 'Belum ada catatan di tanggal ini.',
   grouped = true,
   onPressActivity,
 }) => {
@@ -113,9 +113,16 @@ export const FinanceTransactionList = ({
                       {isIncome ? '+' : '-'}
                       {formatRupiah(item.amount)}
                     </Text>
-                    <Text style={styles.txTime} numberOfLines={1}>
-                      {item.time || '09:00'}
-                    </Text>
+                    <View style={styles.timeMetaRow}>
+                      {item.paymentMethod === 'qris' ? (
+                        <View style={styles.qrisTag}>
+                          <Text style={styles.qrisTagText}>QRIS</Text>
+                        </View>
+                      ) : null}
+                      <Text style={styles.txTime} numberOfLines={1}>
+                        {item.time || '09:00'}
+                      </Text>
+                    </View>
                   </View>
                 </View>
               </ScalePressable>
@@ -206,12 +213,29 @@ const styles = StyleSheet.create({
     lineHeight: 19,
     fontVariant: ['tabular-nums'],
   },
+  timeMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 2,
+  },
+  qrisTag: {
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.accentPandanSoft,
+  },
+  qrisTagText: {
+    fontFamily: FONT.bold,
+    fontSize: 12,
+    lineHeight: 15,
+    color: COLORS.accentPandan,
+  },
   txTime: {
     fontFamily: FONT.medium,
     fontSize: 12,
     lineHeight: 16,
     color: COLORS.inkMuted,
-    marginTop: 2,
     fontVariant: ['tabular-nums'],
   },
 });

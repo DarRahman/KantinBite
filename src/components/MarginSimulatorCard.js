@@ -52,7 +52,7 @@ export const MarginSimulatorCard = ({
     <View style={styles.card}>
       <Text style={styles.heading}>Simulasi Modal & Untung</Text>
       <Text style={styles.subheading}>
-        Hitung otomatis modal & saran harga jual
+        Hitung modal & saran harga jual
       </Text>
 
       {/* Ringkasan Modal vs Untung — Label 1 Baris Sejajar Sempurna */}

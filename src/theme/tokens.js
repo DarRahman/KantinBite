@@ -43,10 +43,10 @@ export const COLORS = {
   tileSand: '#F7F1E8',
   tileLilac: '#EFEDF8',
 
-  // Grafik Tren (Harmonisasi Deep Pandan)
-  chartBar: '#B6DFD1',
+  // Grafik Tren (Palet Segar Sales Management: Soft Coral + Periwinkle)
+  chartBar: '#F29C96',
   chartCoral: '#F29C96',
-  chartActive: '#115E48',
+  chartActive: '#B9B6F8',
   chartTrack: '#F2F4F5',
 
   // Floating Pill Dock

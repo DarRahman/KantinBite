@@ -88,7 +88,6 @@ export const HppScreen = ({ navigation }) => {
         <View style={styles.headerRow}>
           <View style={styles.headerTitleWrap}>
             <Text style={styles.title}>Katalog Resep</Text>
-            <Text style={styles.subtitle}>Modal per kue & untung bersih</Text>
           </View>
 
           <ScalePressable
@@ -245,7 +244,7 @@ const styles = StyleSheet.create({
     minHeight: 42,
     paddingHorizontal: 15,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
@@ -320,8 +319,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   catPillActive: {
-    backgroundColor: COLORS.accentPandan,
-    borderColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
+    borderColor: COLORS.charcoal,
   },
   catPillText: {
     fontFamily: FONT.semiBold,

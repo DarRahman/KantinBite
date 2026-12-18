@@ -151,3 +151,21 @@ export const extractDailySnackBreakdown = (activities = []) => {
   return Array.from(map.values()).sort((a, b) => b.totalQty - a.totalQty);
 };
 
+/**
+ * Hitung perubahan saldo uang tunai fisik di laci.
+ * Penjualan QRIS tetap tercatat sebagai pemasukan laporan, tetapi tidak mengubah uang tunai fisik di laci.
+ */
+export const computeWalletBalanceDelta = (
+  type,
+  amount,
+  paymentMethod = 'cash'
+) => {
+  const val = Math.max(0, Math.round(Number(amount) || 0));
+  if (paymentMethod === 'qris') return 0;
+  if (type === 'expense') return -val;
+  return val;
+};
+
+export const getPaymentMethodLabel = (paymentMethod = 'cash') =>
+  paymentMethod === 'qris' ? 'QRIS' : 'Tunai';
+

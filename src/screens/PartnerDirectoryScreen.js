@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
     minHeight: 38,
     paddingHorizontal: 13,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

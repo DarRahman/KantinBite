@@ -134,7 +134,6 @@ export const StockScreen = ({ navigation }) => {
     <View style={styles.root}>
       <AppHeader
         title="Gudang Stok"
-        subtitle="Pantau bahan dapur & batas minimal"
         onBack={() => navigation.goBack()}
         rightAction={addAction}
       />
@@ -188,7 +187,7 @@ export const StockScreen = ({ navigation }) => {
               <Text style={styles.bannerSub} numberOfLines={1}>
                 {criticalCount > 0
                   ? `${criticalCount} bahan menipis siap dimasukkan daftar`
-                  : 'Catat belanja bahan & potong kas otomatis'}
+                  : 'Catat belanja bahan & potong uang kas'}
               </Text>
             </View>
             <AppIcon name="chevron-right" size={18} color={COLORS.inkSecondary} />
@@ -265,7 +264,7 @@ const styles = StyleSheet.create({
     minHeight: 38,
     paddingHorizontal: 13,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -320,7 +319,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accentPandanSoft,
+    backgroundColor: COLORS.bgPure,
     alignItems: 'center',
     justifyContent: 'center',
   },

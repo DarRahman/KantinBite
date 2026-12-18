@@ -433,7 +433,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   chipActive: {
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
   },
   chipText: {
     fontFamily: FONT.semiBold,

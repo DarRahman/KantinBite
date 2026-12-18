@@ -27,13 +27,13 @@ const DAILY_STEPS = [
     time: 'Pagi',
     icon: 'store',
     title: 'Antar Titipan ke Kantin',
-    desc: 'Pilih mitra di Titip Kantin mode Antar Pagi, masukkan jumlah kue yang dititipkan, lalu simpan.',
+    desc: 'Pilih mitra di Titip Kantin pada Antar Pagi, masukkan jumlah kue yang dititipkan, lalu simpan.',
   },
   {
     time: 'Siang',
     icon: 'cashier',
     title: 'Jual Eceran di Kasir Lapak',
-    desc: 'Ketuk kue yang dibeli pelanggan, hitung kembalian otomatis, dan kirim Nota WA dalam satu ketuk.',
+    desc: 'Ketuk kue yang dibeli pelanggan, pilih Tunai atau QRIS, lalu kirim Nota WA.',
   },
   {
     time: 'Sore',
@@ -94,7 +94,7 @@ export const QuickGuideModal = ({ visible, onClose }) => {
             <View style={styles.headerLeft}>
               <Text style={styles.title}>Panduan Singkat Harian</Text>
               <Text style={styles.subtitle}>
-                Alur praktis mengelola dapur dari Subuh sampai Sore
+                Alur harian dapur dari Subuh sampai Sore
               </Text>
             </View>
             <TouchableOpacity
@@ -110,7 +110,7 @@ export const QuickGuideModal = ({ visible, onClose }) => {
             {DAILY_STEPS.map((step) => (
               <View key={step.time} style={styles.stepCard}>
                 <View style={styles.stepIcon}>
-                  <AppIcon name={step.icon} size={18} color={COLORS.accentPandan} />
+                  <AppIcon name={step.icon} size={18} color={COLORS.inkPrimary} />
                 </View>
                 <View style={styles.stepBody}>
                   <View style={styles.stepTop}>
@@ -167,7 +167,7 @@ export const AboutAppModal = ({ visible, onClose }) => {
               <Text style={styles.versionText}>Versi 2.0.0</Text>
             </View>
             <Text style={styles.aboutDesc}>
-              Buku kas, kasir lapak, hitung modal kue, dan catatan titip jual kantin yang rapi dan ringan untuk pedagang kue harian.
+              Buku kas, kasir lapak, hitung modal kue, dan catatan titip kantin untuk pedagang kue harian.
             </Text>
           </View>
 
@@ -382,7 +382,7 @@ const styles = StyleSheet.create({
   closeCta: {
     minHeight: 50,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
     alignItems: 'center',
     justifyContent: 'center',
   },

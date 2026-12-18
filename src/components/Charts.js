@@ -124,11 +124,11 @@ export const PeriodBarChart = ({
 
         <View style={styles.legendCol}>
           <View style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: COLORS.chartBar }]} />
+            <View style={[styles.legendDot, { backgroundColor: COLORS.chartCoral }]} />
             <Text style={styles.legendText}>Harian</Text>
           </View>
           <View style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: COLORS.accentPandan }]} />
+            <View style={[styles.legendDot, { backgroundColor: COLORS.chartActive }]} />
             <Text style={styles.legendText}>Dipilih</Text>
           </View>
         </View>
@@ -158,8 +158,8 @@ export const PeriodBarChart = ({
                     {
                       height: barHeight,
                       backgroundColor: isSelected
-                        ? COLORS.accentPandan
-                        : COLORS.chartBar,
+                        ? COLORS.chartActive
+                        : COLORS.chartCoral,
                     },
                   ]}
                 >
@@ -397,7 +397,7 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
     borderWidth: 2,
     borderColor: COLORS.bgPure,
     marginTop: -5,
@@ -417,7 +417,7 @@ const styles = StyleSheet.create({
   tickLineActive: {
     height: 10,
     width: 2,
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
   },
   dayLabel: {
     fontFamily: FONT.medium,
@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
   },
   dayLabelActive: {
     fontFamily: FONT.bold,
-    color: COLORS.accentPandan,
+    color: COLORS.inkPrimary,
   },
   donutRow: {
     flexDirection: 'row',

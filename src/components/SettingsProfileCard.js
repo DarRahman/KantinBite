@@ -70,13 +70,13 @@ export const SettingsProfileCard = ({ profile, onEditProfile }) => {
 
       <View style={styles.metaGrid}>
         <View style={styles.metaItem}>
-          <AppIcon name="message-circle" size={14} color={COLORS.accentPandan} />
+          <AppIcon name="message-circle" size={14} color={COLORS.inkSecondary} />
           <Text style={styles.metaText} numberOfLines={1}>
             {phone}
           </Text>
         </View>
         <View style={styles.metaItem}>
-          <AppIcon name="store" size={14} color={COLORS.accentPandan} />
+          <AppIcon name="store" size={14} color={COLORS.inkSecondary} />
           <Text style={styles.metaText} numberOfLines={1}>
             {address}
           </Text>
@@ -112,7 +112,7 @@ export const SettingsMenuRow = ({
           <AppIcon
             name={icon}
             size={18}
-            color={danger ? COLORS.accentDanger : COLORS.accentPandan}
+            color={danger ? COLORS.accentDanger : COLORS.inkPrimary}
           />
         </View>
         <View style={styles.rowBody}>
@@ -154,7 +154,7 @@ export const SettingsSwitchRow = ({
   <View>
     <View style={styles.row}>
       <View style={styles.rowIconWrap}>
-        <AppIcon name={icon} size={18} color={COLORS.accentPandan} />
+        <AppIcon name={icon} size={18} color={COLORS.inkPrimary} />
       </View>
       <View style={styles.rowBody}>
         <Text style={styles.rowTitle} numberOfLines={1}>
@@ -294,7 +294,7 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accentPandanSoft,
+    backgroundColor: COLORS.bgCanvas,
     alignItems: 'center',
     justifyContent: 'center',
   },

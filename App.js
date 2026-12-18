@@ -212,6 +212,7 @@ export default function App() {
   const handleSelectDockTab = useCallback(
     (targetRoute, tabDirection) => {
       if (navigationRef.isReady()) {
+        setCurrentRouteName(targetRoute);
         navigationRef.navigate(targetRoute, { tabDirection });
       }
     },

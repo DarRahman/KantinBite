@@ -296,7 +296,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   chipActive: {
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
   },
   chipText: {
     fontFamily: FONT.semiBold,
@@ -371,10 +371,10 @@ const styles = StyleSheet.create({
     marginVertical: 2,
   },
   dayCellSelected: {
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
   },
   dayCellToday: {
-    backgroundColor: COLORS.accentPandanSoft,
+    backgroundColor: COLORS.bgSurfaceSubtle,
   },
   dayText: {
     fontFamily: FONT.semiBold,

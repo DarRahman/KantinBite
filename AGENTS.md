@@ -30,18 +30,20 @@ Sebelum membuat atau mengubah layar/komponen apa pun, selalu rujuk dokumen berik
 ---
 
 ## 3. Aturan Mutlak Desain Visual (*Anti-Regression Guardrails*)
-1. **Atmosfer Warna 60-30-10 & Kurangi Kesan Kartu Bertumpuk:**
+1. **Atmosfer Warna Tajam (Charcoal Utama + Deep Pandan <= 10%) & Kurangi Kesan Kartu Bertumpuk:**
    - **Kanvas Layar:** ~90% putih murni (`#FFFFFF`) & netral tenang (`#F7F7F9`) agar daftar transaksi, katalog kasir, dan baris pengaturan mengalir lega dengan garis pemisah tipis (*hairline divider*), hanya blok prioritas yang menonjol sebagai kartu.
-   - **Warna Merek Utama (10% Titik Fokus):** **Deep Pandan (`#115E48`)** dipakai konsisten pada tombol CTA utama, tab/pil aktif, indikator tab aktif di `BottomDockNav`, dan batang grafik sorotan.
+   - **Aksi Primer & Kontras Utama:** **Charcoal Hitam Pekat (`#121212`)** untuk tombol CTA utama, bar checkout Kasir, tab/pil filter aktif, dan tombol stepper agar tetap tajam ala *Onigakari POS*. Di katalog Kasir, tombol `+` & stepper memakai permukaan blush/netral tenang (`#F5EFEF`) agar mata fokus ke foto jajanan dan harga.
+   - **Identitas Merek Hemat (<= 10%):** **Deep Pandan (`#115E48`)** dibatasi secara hemat hanya sebagai aksen identitas (monogram/avatar toko, indikator tab aktif di `BottomDockNav`, saklar aktif, badge `QRIS`, dan 1 aksen kecil pada kartu saldo putih bersih tanpa border hijau).
    - **Warna Nominal Arus Kas (WAJIB):** Pemasukan positif (`+Rp ...`) selalu **hijau emerald (`#15803D`)** dan pengeluaran negatif (`-Rp ...`) selalu **merah semantik tegas (`#DC2626`)** di Catatan Kas maupun seluruh riwayat transaksi.
-   - **Kartu Metrik Tonal Hidup (2×2 Grid):** Sage (`#ECF5EC`), Rose (`#FBECEB`), Sand (`#F7F1E8`), Lilac (`#EFEDF8`), serta batang grafik hijau pandan lembut (`#B6DFD1`) + sorotan **Deep Pandan (`#115E48`)**.
-   - **DILARANG** membuat hero hijau tua pekat raksasa, pil horizontal terpotong di tepi kanan Beranda, kotak abu-abu kaku ber-border pada ikon menu, tombol tengah navbar lonjong gendut, border 3D tekan bawah, 12 kotak keypad PIN ber-border kaku, atau catatan promosi kecil di bawah CTA `WelcomeScreen`.
+   - **Kartu Metrik Tonal Hidup (2×2 Grid Sejajar 50:50):** Sage (`#ECF5EC`), Rose (`#FBECEB`), Sand (`#F7F1E8`), Lilac (`#EFEDF8`), serta batang grafik ala *Sales Management*: **Soft Coral (`#F29C96`)** untuk harian + **Periwinkle (`#B9B6F8`)** untuk hari aktif terpilih.
+   - **DILARANG** membuat hero hijau tua pekat raksasa, border hijau pada kartu saldo, tombol `+` hijau bertumpuk di Kasir, pil horizontal terpotong di tepi kanan Beranda, kotak abu-abu kaku ber-border pada ikon menu, border 3D tekan bawah, 12 kotak keypad PIN ber-border kaku, atau catatan promosi kecil di bawah CTA `WelcomeScreen`.
 2. **Grid Menu 4×2 Berwarna Lembut + Lembar "Semua Menu" (`HomeMenuGrid` & `AllMenuSheet`):**
    - Beranda memakai **grid 4×2** bersih (7 fitur utama + tombol ke-8 **Semua Menu**), dengan sentuhan warna pastel lembut yang berbeda dan serasi di setiap fungsi ikon agar pemilik usaha langsung mengenali letak menu sekilas.
    - Mengetuk **Semua Menu** membuka `AllMenuSheet` meluncur dari bawah (mendukung *swipe-down* lewat grab handle) yang mengelompokkan seluruh fitur ke dalam 3 grup bersih: *Jualan & Konsinyasi*, *Dapur & Modal HPP*, dan *Keuangan & Toko*.
 3. **Navigasi, Haptics & Animasi 60fps (`BottomDockNav`, `App.js`, `ScalePressable`, `src/utils/haptics.js`):**
    - Layar muat awal (`App.js`) memakai **Branded Animated Loading Screen** monogram `KB` Deep Pandan memantul lembut lalu transisi fade halus.
-   - `BottomDockNav` dipasang persisten di tingkat root `App.js` pada 5 tab utama dengan label 1 kata rapi (`Beranda`, `Titip`, `Kasir`, `Resep`, `Toko`), warna aktif **Deep Pandan (`#115E48`)**, dan *spring sliding indicator* (`useNativeDriver: true`).
+   - `BottomDockNav` dipasang persisten di tingkat root `App.js` pada 5 tab utama dengan label 1 kata rapi (`Beranda`, `Titip`, `Kasir`, `Resep`, `Toko`), warna aktif **Deep Pandan (`#115E48`)**, dan indikator pil aktif yang selalu sinkron seketika di Android maupun Expo Web.
+   - Kasir (`PosScreen` + `PosCheckoutModal` + `ReceiptScreen`) mendukung pilihan **Tunai** (bawaan, masuk Uang Kas di Laci) dan **QRIS** (tercatat sebagai omzet/pemasukan dengan lencana `QRIS`, terpisah dari uang tunai fisik di laci agar `Cek Laci Sore` tetap akurat).
    - Seluruh umpan balik getar memakai `expo-haptics` melalui helper lintas platform (`Platform.OS !== 'web'`). Animasi memakai `Animated` bawaan RN & `PanResponder` (*swipe-down* modal, centang sukses SVG spring pop, bounce badge keranjang Kasir, dan efek goyang saat PIN salah).
 4. **Tipografi Finansial, Anti-Terpotong (`...`), Backdate & Rincian Kue:**
    - Wajib `fontVariant: ['tabular-nums']`, nominal besar di kartu KPI 2 kolom diringkas rapi (`Rp 12,5 jt`, `Rp 1,11 M`) + `adjustsFontSizeToFit` dengan nominal penuh tampil saat diketuk.

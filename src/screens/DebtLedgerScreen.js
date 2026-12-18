@@ -122,7 +122,7 @@ export const DebtLedgerScreen = ({ navigation }) => {
         'Tandai Piutang Lunas?',
         `Konfirmasi setoran tunai dari ${debt.canteenName} sebesar ${formatRupiah(
           debt.amount
-        )} sudah diterima? Uang otomatis masuk ke Kas di Laci.`,
+        )} sudah diterima? Uang masuk ke Kas di Laci.`,
         [
           { text: 'Batal', style: 'cancel' },
           {
@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
     minHeight: 38,
     paddingHorizontal: 13,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

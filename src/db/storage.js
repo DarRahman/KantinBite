@@ -12,6 +12,7 @@ import {
   daysAgoISO,
   DEMO_SHOP_ID,
 } from './demoSeed';
+import { computeWalletBalanceDelta } from '../utils/calculations';
 
 const META_KEYS = {
   SHOPS: '@kantinbite_shops',
@@ -127,6 +128,7 @@ const hydrateCashflow = (rawCashflow) => {
       ...act,
       amount: Math.round(Number(act.amount) || 0),
       dateISO: act.dateISO || daysAgoISO(0, 9, 0),
+      paymentMethod: act.paymentMethod === 'qris' ? 'qris' : 'cash',
       source:
         act.source ||
         (act.tag === 'Modal Awal'
@@ -672,13 +674,16 @@ export const addIncomeTransaction = async (
   tag = 'Setoran Kantin',
   source = 'consignment',
   receiptData = null,
-  customDateISO = null
+  customDateISO = null,
+  paymentMethod = 'cash'
 ) => {
   try {
     const shopId = await resolveShopId();
     const cash = await getCashflow();
     const val = Math.max(0, Math.round(Number(amount) || 0));
+    const method = paymentMethod === 'qris' ? 'qris' : 'cash';
     const txDate = resolveTransactionDate(customDateISO);
+    const balanceDelta = computeWalletBalanceDelta('income', val, method);
     const newActivity = {
       id: 'inc_' + Date.now(),
       title: title || 'Pemasukan Usaha',
@@ -687,12 +692,16 @@ export const addIncomeTransaction = async (
       type: 'income',
       source,
       tag,
+      paymentMethod: method,
       time: txDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       dateISO: txDate.toISOString(),
       ...(receiptData ? { receiptData } : {}),
     };
     return await saveCashflowRaw(shopId, {
-      walletBalance: Math.round((Number(cash.walletBalance) || 0) + val),
+      walletBalance: Math.max(
+        0,
+        Math.round((Number(cash.walletBalance) || 0) + balanceDelta)
+      ),
       activities: [newActivity, ...(cash.activities || []).slice(0, 199)],
     });
   } catch {
@@ -776,10 +785,15 @@ export const deleteCashflowActivity = async (activityId) => {
     if (!target) return cash;
 
     const amt = Math.round(Number(target.amount) || 0);
-    const nextBalance =
-      target.type === 'expense'
-        ? Math.round((Number(cash.walletBalance) || 0) + amt)
-        : Math.max(0, Math.round((Number(cash.walletBalance) || 0) - amt));
+    const appliedDelta = computeWalletBalanceDelta(
+      target.type,
+      amt,
+      target.paymentMethod || 'cash'
+    );
+    const nextBalance = Math.max(
+      0,
+      Math.round((Number(cash.walletBalance) || 0) - appliedDelta)
+    );
     const remaining = (cash.activities || []).filter((a) => a.id !== activityId);
 
     return await saveCashflowRaw(shopId, {
@@ -915,20 +929,26 @@ export const addPosTransaction = async (
   totalAmount,
   itemsCount,
   cartItems = [],
-  receiptData = null
+  receiptData = null,
+  paymentMethod = 'cash'
 ) => {
   try {
     const val = Math.round(Number(totalAmount) || 0);
+    const method = paymentMethod === 'qris' ? 'qris' : 'cash';
     if (cartItems.length > 0) {
       await decrementProductsStock(cartItems);
     }
     return await addIncomeTransaction(
       'Penjualan Kasir Lapak',
-      `${itemsCount} kue terjual langsung`,
+      method === 'qris'
+        ? `${itemsCount} kue terjual (QRIS)`
+        : `${itemsCount} kue terjual langsung`,
       val,
-      'Kasir Lapak',
+      method === 'qris' ? 'Kasir QRIS' : 'Kasir Lapak',
       'pos',
-      receiptData
+      receiptData,
+      null,
+      method
     );
   } catch {
     return createEmptyCashflow(0);

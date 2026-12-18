@@ -32,6 +32,7 @@ export const ReceiptScreen = ({ navigation, route }) => {
   const params = route?.params || {};
   const isConsignment = params.type === 'consignment';
   const isPaid = params.isPaid !== false;
+  const isQris = !isConsignment && params.paymentMethod === 'qris';
 
   const [profile, setProfile] = useState({
     businessName: 'Dapur Berkah Bunda',
@@ -88,11 +89,16 @@ export const ReceiptScreen = ({ navigation, route }) => {
     });
     lines.push('------------------------------');
     lines.push(`*Total: ${formatRupiah(totalAmount)}*`);
-    if (!isConsignment && params.cashReceived != null) {
-      lines.push(`Tunai: ${formatRupiah(params.cashReceived)}`);
-      lines.push(`Kembalian: ${formatRupiah(params.changeAmount || 0)}`);
+    if (!isConsignment) {
+      lines.push(`Pembayaran: ${isQris ? 'QRIS' : 'Tunai'}`);
+      if (!isQris && params.cashReceived != null) {
+        lines.push(`Tunai: ${formatRupiah(params.cashReceived)}`);
+        lines.push(`Kembalian: ${formatRupiah(params.changeAmount || 0)}`);
+      }
     }
-    lines.push(`Status: ${isPaid ? 'LUNAS TUNAI' : 'CATAT PIUTANG'}`);
+    lines.push(
+      `Status: ${isPaid ? (isQris ? 'LUNAS QRIS' : 'LUNAS TUNAI') : 'CATAT PIUTANG'}`
+    );
     lines.push(`\n${footerNote}`);
     return lines.join('\n');
   }, [
@@ -104,6 +110,7 @@ export const ReceiptScreen = ({ navigation, route }) => {
     dateLabel,
     timeLabel,
     isConsignment,
+    isQris,
     params,
     items,
     totalAmount,
@@ -166,8 +173,10 @@ export const ReceiptScreen = ({ navigation, route }) => {
               <Text style={styles.bizSub}>WA: {profile.phone}</Text>
             ) : null}
             <StatusBadge
-              label={isPaid ? 'LUNAS TUNAI' : 'CATAT PIUTANG'}
-              tone={isPaid ? 'success' : 'danger'}
+              label={
+                isPaid ? (isQris ? 'LUNAS QRIS' : 'LUNAS TUNAI') : 'CATAT PIUTANG'
+              }
+              tone={isPaid ? (isQris ? 'pandan' : 'success') : 'danger'}
               style={styles.statusBadge}
             />
           </View>
@@ -186,6 +195,14 @@ export const ReceiptScreen = ({ navigation, route }) => {
                 {dateLabel} ({timeLabel})
               </Text>
             </View>
+            {!isConsignment ? (
+              <View style={styles.metaRow}>
+                <Text style={styles.metaLabel}>Pembayaran</Text>
+                <Text style={styles.metaVal}>
+                  {isQris ? 'QRIS (Non-Tunai)' : 'Tunai'}
+                </Text>
+              </View>
+            ) : null}
             {isConsignment && params.partnerName ? (
               <View style={styles.metaRow}>
                 <Text style={styles.metaLabel}>Mitra Kantin</Text>
@@ -239,7 +256,7 @@ export const ReceiptScreen = ({ navigation, route }) => {
             <Text style={styles.totalVal}>{formatRupiah(totalAmount)}</Text>
           </View>
 
-          {!isConsignment && params.cashReceived != null ? (
+          {!isConsignment && !isQris && params.cashReceived != null ? (
             <View style={styles.cashMeta}>
               <View style={styles.metaRow}>
                 <Text style={styles.metaLabel}>Uang Diterima</Text>
@@ -264,7 +281,7 @@ export const ReceiptScreen = ({ navigation, route }) => {
             label="Kirim ke WhatsApp"
             icon="message-circle"
             iconPosition="left"
-            variant="pandan"
+            variant="charcoal"
             onPress={handleSendWhatsApp}
           />
           <PrimaryButton

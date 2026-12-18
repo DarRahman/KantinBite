@@ -40,115 +40,123 @@ export const FinanceKpiGrid = ({
   return (
     <View style={styles.grid}>
       <View style={styles.row}>
-        <ScalePressable
-          scaleTo={0.98}
-          style={styles.tileWrap}
-          onPress={() =>
-            handleToggleDetail('Pemasukan', `+${formatRupiah(totalIncome)}`)
-          }
-          accessibilityLabel={`Pemasukan ${formatRupiah(totalIncome)}`}
-        >
-          <View style={[styles.tile, { backgroundColor: COLORS.tileSage }]}>
-            <Text style={styles.label}>Pemasukan</Text>
-            <Text
-              style={[styles.value, { color: COLORS.accentEmerald }]}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.72}
-            >
-              +{formatRupiahCompact(totalIncome)}
-            </Text>
-            <Text style={styles.hint} numberOfLines={1}>
-              {isCompactedRupiah(totalIncome)
-                ? 'Ketuk lihat penuh'
-                : 'Kasir & setoran kantin'}
-            </Text>
-          </View>
-        </ScalePressable>
+        <View style={styles.tileCol}>
+          <ScalePressable
+            scaleTo={0.98}
+            style={styles.tilePress}
+            onPress={() =>
+              handleToggleDetail('Pemasukan', `+${formatRupiah(totalIncome)}`)
+            }
+            accessibilityLabel={`Pemasukan ${formatRupiah(totalIncome)}`}
+          >
+            <View style={[styles.tile, { backgroundColor: COLORS.tileSage }]}>
+              <Text style={styles.label}>Pemasukan</Text>
+              <Text
+                style={[styles.value, { color: COLORS.accentEmerald }]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.72}
+              >
+                +{formatRupiahCompact(totalIncome)}
+              </Text>
+              <Text style={styles.hint} numberOfLines={1}>
+                {isCompactedRupiah(totalIncome)
+                  ? 'Ketuk lihat penuh'
+                  : 'Kasir & setoran kantin'}
+              </Text>
+            </View>
+          </ScalePressable>
+        </View>
 
-        <ScalePressable
-          scaleTo={0.98}
-          style={styles.tileWrap}
-          onPress={() =>
-            handleToggleDetail(
-              'Pengeluaran',
-              totalExpense > 0 ? `-${formatRupiah(totalExpense)}` : 'Rp 0'
-            )
-          }
-          accessibilityLabel={`Pengeluaran ${formatRupiah(totalExpense)}`}
-        >
-          <View style={[styles.tile, { backgroundColor: COLORS.tileRose }]}>
-            <Text style={styles.label}>Pengeluaran</Text>
-            <Text
-              style={[
-                styles.value,
-                {
-                  color:
-                    totalExpense > 0 ? COLORS.accentDanger : COLORS.inkPrimary,
-                },
-              ]}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.72}
-            >
-              {totalExpense > 0
-                ? `-${formatRupiahCompact(totalExpense)}`
-                : 'Rp 0'}
-            </Text>
-            <Text style={styles.hint} numberOfLines={1}>
-              {isCompactedRupiah(totalExpense)
-                ? 'Ketuk lihat penuh'
-                : 'Belanja subuh & dapur'}
-            </Text>
-          </View>
-        </ScalePressable>
+        <View style={styles.tileCol}>
+          <ScalePressable
+            scaleTo={0.98}
+            style={styles.tilePress}
+            onPress={() =>
+              handleToggleDetail(
+                'Pengeluaran',
+                totalExpense > 0 ? `-${formatRupiah(totalExpense)}` : 'Rp 0'
+              )
+            }
+            accessibilityLabel={`Pengeluaran ${formatRupiah(totalExpense)}`}
+          >
+            <View style={[styles.tile, { backgroundColor: COLORS.tileRose }]}>
+              <Text style={styles.label}>Pengeluaran</Text>
+              <Text
+                style={[
+                  styles.value,
+                  {
+                    color:
+                      totalExpense > 0 ? COLORS.accentDanger : COLORS.inkPrimary,
+                  },
+                ]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.72}
+              >
+                {totalExpense > 0
+                  ? `-${formatRupiahCompact(totalExpense)}`
+                  : 'Rp 0'}
+              </Text>
+              <Text style={styles.hint} numberOfLines={1}>
+                {isCompactedRupiah(totalExpense)
+                  ? 'Ketuk lihat penuh'
+                  : 'Belanja subuh & dapur'}
+              </Text>
+            </View>
+          </ScalePressable>
+        </View>
       </View>
 
       <View style={styles.row}>
-        <ScalePressable
-          scaleTo={0.98}
-          style={styles.tileWrap}
-          onPress={() => handleToggleDetail('Untung Bersih', formattedNetFull)}
-          accessibilityLabel={`Untung bersih ${formattedNetFull}`}
-        >
-          <View style={[styles.tile, { backgroundColor: COLORS.tileSand }]}>
-            <Text style={styles.label}>Untung Bersih</Text>
+        <View style={styles.tileCol}>
+          <ScalePressable
+            scaleTo={0.98}
+            style={styles.tilePress}
+            onPress={() => handleToggleDetail('Untung Bersih', formattedNetFull)}
+            accessibilityLabel={`Untung bersih ${formattedNetFull}`}
+          >
+            <View style={[styles.tile, { backgroundColor: COLORS.tileSand }]}>
+              <Text style={styles.label}>Untung Bersih</Text>
+              <Text
+                style={[
+                  styles.value,
+                  {
+                    color: isPositiveNet
+                      ? COLORS.accentEmerald
+                      : COLORS.accentDanger,
+                  },
+                ]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.72}
+              >
+                {formattedNetCompact}
+              </Text>
+              <Text style={styles.hint} numberOfLines={1}>
+                {isCompactedRupiah(netProfit)
+                  ? 'Ketuk lihat penuh'
+                  : 'Selisih masuk & keluar'}
+              </Text>
+            </View>
+          </ScalePressable>
+        </View>
+
+        <View style={styles.tileCol}>
+          <View style={[styles.tile, { backgroundColor: COLORS.tileLilac }]}>
+            <Text style={styles.label}>Transaksi</Text>
             <Text
-              style={[
-                styles.value,
-                {
-                  color: isPositiveNet
-                    ? COLORS.accentEmerald
-                    : COLORS.accentDanger,
-                },
-              ]}
+              style={styles.value}
               numberOfLines={1}
               adjustsFontSizeToFit
-              minimumFontScale={0.72}
+              minimumFontScale={0.78}
             >
-              {formattedNetCompact}
+              {txCount} catatan
             </Text>
             <Text style={styles.hint} numberOfLines={1}>
-              {isCompactedRupiah(netProfit)
-                ? 'Ketuk lihat penuh'
-                : 'Selisih masuk & keluar'}
+              Catatan periode ini
             </Text>
           </View>
-        </ScalePressable>
-
-        <View style={[styles.tileWrap, styles.tile, { backgroundColor: COLORS.tileLilac }]}>
-          <Text style={styles.label}>Transaksi</Text>
-          <Text
-            style={styles.value}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.78}
-          >
-            {txCount} catatan
-          </Text>
-          <Text style={styles.hint} numberOfLines={1}>
-            Periode terpilih
-          </Text>
         </View>
       </View>
 
@@ -178,11 +186,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 10,
   },
-  tileWrap: {
+  tileCol: {
     flex: 1,
+    flexBasis: 0,
+    minWidth: 0,
+  },
+  tilePress: {
+    flex: 1,
+    width: '100%',
   },
   tile: {
     flex: 1,
+    width: '100%',
     borderRadius: RADIUS.xl,
     padding: 15,
   },

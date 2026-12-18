@@ -86,7 +86,11 @@ export const PosCatalogList = ({
                     outOfStock && styles.quickAddDisabled,
                   ]}
                 >
-                  <AppIcon name="plus" size={18} color={COLORS.inkInverse} />
+                  <AppIcon
+                    name="plus"
+                    size={17}
+                    color={outOfStock ? COLORS.inkMuted : COLORS.inkPrimary}
+                  />
                 </View>
               </ScalePressable>
             ) : (
@@ -114,7 +118,7 @@ export const PosCatalogList = ({
                       qty >= stockLeft && { opacity: 0.4 },
                     ]}
                   >
-                    <AppIcon name="plus" size={15} color={COLORS.inkInverse} />
+                    <AppIcon name="plus" size={15} color={COLORS.inkPrimary} />
                   </View>
                 </ScalePressable>
               </View>
@@ -180,7 +184,7 @@ export const PosFloatingCheckoutBar = ({
 
           <View style={styles.payPill}>
             <Text style={styles.payPillText}>Bayar</Text>
-            <AppIcon name="arrow-right" size={16} color={COLORS.accentPandan} />
+            <AppIcon name="arrow-right" size={16} color={COLORS.inkPrimary} />
           </View>
         </View>
       </ScalePressable>
@@ -232,15 +236,18 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   quickAddBtn: {
-    width: 44,
-    height: 44,
+    width: 42,
+    height: 42,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: '#F5EFEF',
+    borderWidth: 1,
+    borderColor: '#EAE2E2',
     alignItems: 'center',
     justifyContent: 'center',
   },
   quickAddDisabled: {
-    backgroundColor: COLORS.borderStrong,
+    backgroundColor: COLORS.bgSurfaceSubtle,
+    borderColor: COLORS.borderSubtle,
   },
   stepperWrap: {
     flexDirection: 'row',
@@ -248,15 +255,18 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   stepBtn: {
-    width: 36,
-    height: 36,
+    width: 34,
+    height: 34,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgCanvas,
+    backgroundColor: '#F5EFEF',
+    borderWidth: 1,
+    borderColor: '#EAE2E2',
     alignItems: 'center',
     justifyContent: 'center',
   },
   stepBtnPlus: {
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: '#F5EFEF',
+    borderColor: '#EAE2E2',
   },
   stepQty: {
     minWidth: 22,
@@ -275,7 +285,7 @@ const styles = StyleSheet.create({
   },
   checkoutBar: {
     minHeight: 62,
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
     borderRadius: RADIUS.pill,
     paddingLeft: 14,
     paddingRight: 10,
@@ -294,7 +304,7 @@ const styles = StyleSheet.create({
     minWidth: 34,
     height: 34,
     borderRadius: RADIUS.pill,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    backgroundColor: 'rgba(255, 255, 255, 0.16)',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 8,
@@ -310,7 +320,7 @@ const styles = StyleSheet.create({
     fontFamily: FONT.regular,
     fontSize: 12,
     lineHeight: 15,
-    color: '#D5EDE4',
+    color: 'rgba(255, 255, 255, 0.72)',
   },
   checkoutTotal: {
     fontFamily: FONT.extraBold,
@@ -332,6 +342,6 @@ const styles = StyleSheet.create({
     fontFamily: FONT.bold,
     fontSize: 14,
     lineHeight: 18,
-    color: COLORS.accentPandan,
+    color: COLORS.inkPrimary,
   },
 });

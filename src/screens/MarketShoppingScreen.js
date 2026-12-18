@@ -172,7 +172,7 @@ export const MarketShoppingScreen = ({ navigation }) => {
       triggerSuccessHaptic();
       setBannerMsg(
         restockRes.restockedCount > 0
-          ? `Pengeluaran -${formatRupiah(selectedTotal)} dicatat & ${restockRes.restockedCount} bahan gudang otomatis terisi.`
+          ? `Pengeluaran -${formatRupiah(selectedTotal)} dicatat & ${restockRes.restockedCount} bahan gudang terisi.`
           : `Pengeluaran -${formatRupiah(selectedTotal)} dicatat & kas laci terpotong.`
       );
     } finally {
@@ -190,7 +190,7 @@ export const MarketShoppingScreen = ({ navigation }) => {
       'Potong Uang Kas di Laci?',
       `Catat pengeluaran Belanja Subuh sebesar ${formatRupiah(
         selectedTotal
-      )} untuk ${checkedCount} item terpilih? Stok bahan terkait di Gudang juga akan otomatis ditambah.`,
+      )} untuk ${checkedCount} item terpilih? Stok bahan terkait di Gudang juga langsung ditambah.`,
       [
         { text: 'Batal', style: 'cancel' },
         {
@@ -218,7 +218,6 @@ export const MarketShoppingScreen = ({ navigation }) => {
     <View style={styles.root}>
       <AppHeader
         title="Belanja Subuh"
-        subtitle="Daftar pasar & potong kas otomatis"
         onBack={() => navigation.goBack()}
         rightAction={addAction}
       />
@@ -273,7 +272,7 @@ export const MarketShoppingScreen = ({ navigation }) => {
           <EmptyStateView
             imageSource={EDITORIAL_ASSETS.emptyLedger}
             title="Daftar Belanja Kosong"
-            description="Tambahkan bahan yang ingin dibeli di pasar subuh agar pengeluaran langsung tercatat rapi."
+            description="Tambahkan bahan yang ingin dibeli di pasar subuh agar langsung masuk catatan kas."
             actionLabel="Tambah Item Belanja"
             onAction={() => setAddVisible(true)}
           />
@@ -347,7 +346,7 @@ const styles = StyleSheet.create({
     minHeight: 38,
     paddingHorizontal: 13,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

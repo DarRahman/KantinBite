@@ -360,7 +360,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.accentPandanSoft,
   },
   dayPillSelected: {
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
   },
   dayNum: {
     fontFamily: FONT.medium,

@@ -149,7 +149,7 @@ export const RecipeEditorScreen = ({ navigation, route }) => {
     } catch {
       Alert.alert(
         'Gagal membuka galeri',
-        'Pastikan izin akses berkas gambar aktif di HP Anda.'
+        'Pastikan izin buka galeri foto aktif di HP Anda.'
       );
     }
   };
@@ -249,7 +249,6 @@ export const RecipeEditorScreen = ({ navigation, route }) => {
 
       <AppHeader
         title={isEditing ? 'Edit Resep Kue' : 'Racik Resep Baru'}
-        subtitle="Atur bahan & harga jual"
         onBack={() => navigation.goBack()}
         rightAction={
           isEditing ? (

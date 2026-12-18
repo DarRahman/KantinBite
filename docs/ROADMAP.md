@@ -92,6 +92,14 @@ Peta jalan pengerjaan bertahap **KantinBite 2.0** di atas Expo SDK 58 (*Clean Co
 
 ---
 
+## Fase 5A-4 — Penyempurnaan Presisi Referensi, Fix 3 Bug Visual, Tunai/QRIS & Audit Bahasa *(Selesai)*
+- [x] **Ketajaman Referensi (*Onigakari POS* & *Sales Management*):** Mengembalikan tombol aksi utama, floating Checkout Bar Kasir, tab/pil filter aktif, dan stepper ke **Charcoal (`#121212`)**, tombol `+` Kasir ke blush-netral tenang (`#F5EFEF`), kartu `HeroBalanceCard` putih bersih tanpa border hijau, grafik 7 hari ke **Soft Coral (`#F29C96`)** + **Periwinkle (`#B9B6F8`)**, dan membatasi **Deep Pandan (`#115E48`)** <= 10%.
+- [x] **Perbaikan 3 Bug Visual 390×844:** Sinkronisasi seketika indikator pil aktif `BottomDockNav` di Android & Expo Web, perataan presisi 50:50 baris KPI `FinanceKpiGrid` & `HomeKpiGrid`, tambahan `paddingBottom` lega di `PosScreen` saat Checkout Bar tampil, serta pemadatan subjudul `WelcomeScreen` tanpa kata yatim.
+- [x] **Pembayaran Tunai / QRIS di Kasir:** Pemilih **Tunai** (bawaan) vs **QRIS** di `PosCheckoutModal`, Nota Digital (`LUNAS QRIS`), lencana `QRIS` di riwayat & rincian transaksi, serta pencatatan QRIS sebagai omzet tanpa menambah uang tunai fisik di laci agar `Cek Laci Sore` tetap akurat.
+- [x] **Audit Bahasa Pasar & Pembersihan:** Penghapusan istilah kaku/berulang (*berkas*, *pratinjau*, *Direktori*, *mode Antar*, *Periode terpilih*, *otomatis/rapi/praktis*), penghapusan teks versi ganda di `SettingsScreen`, dan pembersihan berkas gambar tidak terpakai di `public/assets/aistudio/`.
+
+---
+
 ## Fase 5B — Migrasi Penyimpanan ke `expo-sqlite` *(Terencana)*
 - [ ] Migrasi lapisan penyimpanan multi-toko dari `AsyncStorage` ke basis data lokal `expo-sqlite` dengan skema relasional ber-`shop_id` dan migrasi data otomatis tanpa kehilangan catatan.
 

@@ -183,9 +183,16 @@ export const RecentCashflowSection = ({
                           {isIncome ? '+' : '-'}
                           {formatRupiah(act.amount)}
                         </Text>
-                        {act.time ? (
-                          <Text style={styles.activityTime}>{act.time}</Text>
-                        ) : null}
+                        <View style={styles.activityMetaRow}>
+                          {act.paymentMethod === 'qris' ? (
+                            <View style={styles.qrisBadge}>
+                              <Text style={styles.qrisBadgeText}>QRIS</Text>
+                            </View>
+                          ) : null}
+                          {act.time ? (
+                            <Text style={styles.activityTime}>{act.time}</Text>
+                          ) : null}
+                        </View>
                       </View>
                     </View>
                   </ScalePressable>
@@ -253,7 +260,7 @@ const styles = StyleSheet.create({
     minHeight: 40,
     paddingHorizontal: 16,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -331,12 +338,29 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
     flexShrink: 0,
   },
+  activityMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 2,
+  },
+  qrisBadge: {
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.accentPandanSoft,
+  },
+  qrisBadgeText: {
+    fontFamily: FONT.bold,
+    fontSize: 12,
+    lineHeight: 15,
+    color: COLORS.accentPandan,
+  },
   activityTime: {
     fontFamily: FONT.regular,
     fontSize: 12,
     lineHeight: 16,
     color: COLORS.inkMuted,
     fontVariant: ['tabular-nums'],
-    marginTop: 2,
   },
 });

@@ -14,27 +14,27 @@ Sistem desain ini memadukan ketajaman editorial **`ref_01_onigakari_pos.png` (*S
 | `bgSurfaceSubtle` | `#F1F2F4` | Tombol bulat ringan, tag netral |
 | `borderSubtle` | `#EBECEF` | Garis pemisah tipis (*hairline divider*) antar baris daftar & kartu ringan |
 
-### Merek Deep Pandan (10% Titik Fokus) & Semantik Arus Kas
+### Kontras Charcoal Utama, Merek Deep Pandan (<= 10%) & Semantik Arus Kas
 | Token | Hex | Peran |
 |---|---|---|
-| `accentPandan` | `#115E48` | **Warna merek utama**: tombol CTA utama, tab & pil filter aktif, tab aktif `BottomDockNav`, batang grafik sorotan, tanggal terpilih kalender |
-| `accentPandanSoft` | `#E8F3EF` | Latar lembut aksen pandan (badge, chip aktif lembut, strip rincian) |
-| `accentPandanBorder` | `#C3E1D6` | Garis tepi tipis kartu sorotan saldo & detail |
+| `charcoal` | `#121212` | **Kontras aksi utama**: tombol CTA primer, bar checkout Kasir, pil filter & tab aktif, tanggal terpilih kalender, dan stepper utama ala *Onigakari POS* |
+| `accentPandan` | `#115E48` | **Identitas merek hemat (<= 10%)**: monogram/avatar toko, indikator aktif `BottomDockNav`, saklar aktif, lencana `QRIS`, dan 1 aksen kecil pada kartu saldo |
+| `accentPandanSoft` | `#E8F3EF` | Latar lembut aksen pandan (badge QRIS, sorotan status ringan) |
 | `inkPrimary` | `#121212` | Tipografi utama, ilustrasi editorial tinta hitam |
 | `inkSecondary` | `#5F6368` | Subjudul, metadata, label sekunder |
 | `inkMuted` | `#8E929B` | Placeholder pencarian, sumbu grafik, jam transaksi |
 | `accentEmerald` | `#15803D` | **WAJIB** untuk seluruh angka pemasukan positif (`+Rp ...`), untung, dan status Lunas |
 | `accentDanger` | `#DC2626` | **WAJIB** untuk seluruh angka pengeluaran negatif (`-Rp ...`), piutang tertunda, dan stok menipis |
 
-### Kartu Metrik Tonal Hidup & Grafik
+### Kartu Metrik Tonal Hidup (50:50 Sejajar) & Grafik
 | Token | Hex | Peran |
 |---|---|---|
 | `tileSage` | `#ECF5EC` | Kartu metrik **Masuk Hari Ini** / **Pemasukan** |
 | `tileRose` | `#FBECEB` | Kartu metrik **Belanja Subuh** / **Pengeluaran** |
 | `tileSand` | `#F7F1E8` | Kartu metrik **Kue Laku** / **Untung Bersih** |
 | `tileLilac` | `#EFEDF8` | Kartu metrik **Piutang Kantin** / **Transaksi** |
-| `chartBar` | `#B6DFD1` | Batang grafik harian standar |
-| `chartActive` | `#115E48` | Batang grafik hari aktif terpilih (**Deep Pandan**) |
+| `chartBar` | `#F29C96` | Batang grafik harian (**Soft Coral** ala *Sales Management*) |
+| `chartActive` | `#B9B6F8` | Batang grafik hari aktif terpilih (**Periwinkle** dengan titik puncak Charcoal `#121212`) |
 
 ---
 
@@ -64,6 +64,7 @@ Seluruh animasi memakai `Animated` bawaan React Native (`useNativeDriver: true`)
 
 ## 4. Komponen Utama
 
-1. **`WelcomeScreen`:** Putih murni `#FFFFFF`, ilustrasi 2D datar tampak samping tinta hitam (`welcome_editorial_flat_1797593046672.jpg`), animasi masuk bertahap (*staggered fade-up*), 1 tombol CTA utama Deep Pandan (`Mulai Usaha Baru`), serta tautan teks bersih (`Lihat Contoh Toko`, `Toko Tersimpan`).
+1. **`WelcomeScreen`:** Putih murni `#FFFFFF`, ilustrasi 2D datar tampak samping tinta hitam (`welcome_editorial_flat_1797593046672.jpg`), animasi masuk bertahap (*staggered fade-up*), 1 tombol CTA utama **Charcoal `#121212`** (`Mulai Usaha Baru`), serta tautan teks bersih (`Lihat Contoh Toko`, `Toko Tersimpan`).
 2. **`HomeMenuGrid` & `AllMenuSheet`:** Grid 4×2 dengan lingkaran pastel lembut berwarna serasi per fungsi ikon agar cepat dipindai; `AllMenuSheet` berjudul ringkas `Semua Menu` dengan baris mengalir bersih.
-3. **`DateSelectorField` & `DailySnackBreakdownCard`:** Pilih tanggal mundur (*backdate*) di `CashEntryModal`, `MarketShoppingScreen`, dan `ConsignmentScreen`, serta rincian kue terjual harian (*Kasir* vs *Titip*) di Kalender Laporan Laba.
+3. **`PosScreen` & `PosCheckoutModal`:** Katalog kasir dengan tombol `+` / stepper blush-netral tenang (`#F5EFEF`), floating Checkout Bar **Charcoal `#121212`**, serta pilihan pembayaran **Tunai** atau **QRIS** (non-tunai, terpisah dari uang fisik laci).
+4. **`DateSelectorField` & `DailySnackBreakdownCard`:** Pilih tanggal mundur (*backdate*) di `CashEntryModal`, `MarketShoppingScreen`, dan `ConsignmentScreen`, serta rincian kue terjual harian (*Kasir* vs *Titip*) di Kalender Laporan Laba.

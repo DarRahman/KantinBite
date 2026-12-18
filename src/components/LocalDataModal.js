@@ -63,7 +63,7 @@ export const LocalDataModal = ({
 
   const slideY = useRef(new Animated.Value(300)).current;
   const fade = useRef(new Animated.Value(0)).current;
-  const { dragY, panHandlers, resetDrag } = useSwipeDismiss(onClose);
+  const { dragY, panHandlers, resetDrag } = useSwipeDismiss(visible, onClose);
 
   useEffect(() => {
     if (visible) {
@@ -132,10 +132,10 @@ export const LocalDataModal = ({
       const uri = picked.assets[0].uri;
       const content = await readTextFileSafe(uri);
       await onRestoreText(content);
-      setStatusMsg('Data toko berhasil diambil dari berkas pilihan.');
+      setStatusMsg('Data toko berhasil diambil dari file data pilihan.');
     } catch {
       setStatusError(true);
-      setStatusMsg('Berkas salinan tidak dikenali atau rusak.');
+      setStatusMsg('File salinan data tidak dikenali atau rusak.');
     } finally {
       setBusyAction('');
     }
@@ -241,7 +241,7 @@ export const LocalDataModal = ({
                       : 'Simpan Salinan Data'}
                   </Text>
                   <Text style={styles.primarySub}>
-                    Kirim berkas salinan ke WhatsApp, Drive, atau HP
+                    Kirim salinan data ke WhatsApp, Drive, atau HP
                   </Text>
                 </View>
                 <AppIcon name="chevron-right" size={18} color={COLORS.inkInverse} />
@@ -255,7 +255,7 @@ export const LocalDataModal = ({
             >
               <View style={styles.secondaryAction}>
                 <View style={styles.actionIconLight}>
-                  <AppIcon name="file-text" size={18} color={COLORS.accentPandan} />
+                  <AppIcon name="file-text" size={18} color={COLORS.inkPrimary} />
                 </View>
                 <View style={styles.actionBody}>
                   <Text style={styles.secondaryTitle}>
@@ -264,7 +264,7 @@ export const LocalDataModal = ({
                       : 'Ambil Data dari HP'}
                   </Text>
                   <Text style={styles.secondarySub}>
-                    Pilih berkas salinan yang pernah disimpan
+                    Pilih salinan data yang pernah disimpan
                   </Text>
                 </View>
                 <AppIcon name="chevron-right" size={18} color={COLORS.inkMuted} />
@@ -374,7 +374,7 @@ const styles = StyleSheet.create({
   primaryAction: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
     borderRadius: RADIUS.xl,
     padding: 14,
     gap: 12,

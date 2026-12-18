@@ -1,14 +1,22 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Animated, PanResponder } from 'react-native';
 
 /**
  * useSwipeDismiss — Hook PanResponder aman (Android, iOS & Web) untuk menarik
  * modal lembar bawah (bottom sheet) ke bawah guna menutupnya.
  */
-export const useSwipeDismiss = (visible, onClose, threshold = 78) => {
+export const useSwipeDismiss = (visibleOrOnClose, maybeOnClose, threshold = 78) => {
+  const isSingleArg = typeof visibleOrOnClose === 'function';
+  const visible = isSingleArg ? true : Boolean(visibleOrOnClose);
+  const onClose = isSingleArg ? visibleOrOnClose : maybeOnClose;
+
   const dragY = useRef(new Animated.Value(0)).current;
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+
+  const resetDrag = useCallback(() => {
+    dragY.setValue(0);
+  }, [dragY]);
 
   useEffect(() => {
     if (visible) {
@@ -61,5 +69,6 @@ export const useSwipeDismiss = (visible, onClose, threshold = 78) => {
   return {
     dragY,
     panHandlers: panResponder.panHandlers,
+    resetDrag,
   };
 };

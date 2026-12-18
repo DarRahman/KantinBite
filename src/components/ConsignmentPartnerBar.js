@@ -28,10 +28,10 @@ export const ConsignmentPartnerBar = ({
         <ScalePressable
           scaleTo={0.94}
           onPress={onOpenDirectory}
-          accessibilityLabel="Kelola direktori mitra kantin"
+          accessibilityLabel="Kelola daftar mitra kantin"
         >
           <View style={styles.dirPill}>
-            <Text style={styles.dirPillText}>Direktori</Text>
+            <Text style={styles.dirPillText}>Daftar Mitra</Text>
             <AppIcon name="chevron-right" size={14} color={COLORS.inkPrimary} />
           </View>
         </ScalePressable>
@@ -161,8 +161,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   chipActive: {
-    backgroundColor: COLORS.accentPandan,
-    borderColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
+    borderColor: COLORS.charcoal,
   },
   chipText: {
     fontFamily: FONT.semiBold,
@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
     minHeight: 40,
     paddingHorizontal: 13,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,

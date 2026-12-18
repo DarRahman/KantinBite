@@ -97,7 +97,12 @@ export const PosScreen = ({ navigation }) => {
     return { cartItems: items, totalQty: qtySum, totalAmount: amountSum };
   }, [products, cart]);
 
-  const handleCompletePayment = async (cashReceived, changeAmount) => {
+  const handleCompletePayment = async (
+    cashReceived,
+    changeAmount,
+    paymentMethod = 'cash'
+  ) => {
+    const method = paymentMethod === 'qris' ? 'qris' : 'cash';
     const noteCode = '#KB-' + String(Date.now()).slice(-6);
     const snapshotItems = [...cartItems];
     const snapshotTotal = totalAmount;
@@ -105,13 +110,20 @@ export const PosScreen = ({ navigation }) => {
       type: 'pos',
       noteCode,
       isPaid: true,
+      paymentMethod: method,
       items: snapshotItems,
       totalAmount: snapshotTotal,
-      cashReceived,
-      changeAmount,
+      cashReceived: method === 'qris' ? null : cashReceived,
+      changeAmount: method === 'qris' ? 0 : changeAmount,
       createdAt: new Date().toISOString(),
     };
-    await addPosTransaction(snapshotTotal, totalQty, snapshotItems, receiptPayload);
+    await addPosTransaction(
+      snapshotTotal,
+      totalQty,
+      snapshotItems,
+      receiptPayload,
+      method
+    );
     triggerSuccessHaptic();
     setCart({});
     await loadProducts();
@@ -121,8 +133,8 @@ export const PosScreen = ({ navigation }) => {
   const dockClearance = Math.max(insets.bottom, 12) + 84;
   const bottomScrollPad =
     totalQty > 0
-      ? Math.max(insets.bottom, 16) + 188
-      : Math.max(insets.bottom, 16) + 120;
+      ? Math.max(insets.bottom, 16) + 236
+      : Math.max(insets.bottom, 16) + 124;
 
   return (
     <View style={styles.root}>
@@ -143,7 +155,6 @@ export const PosScreen = ({ navigation }) => {
         <View style={styles.headerRow}>
           <View>
             <Text style={styles.title}>Kasir Lapak</Text>
-            <Text style={styles.subtitle}>Jual langsung & cetak nota WA</Text>
           </View>
           {totalQty > 0 ? (
             <ScalePressable
@@ -254,7 +265,11 @@ export const PosScreen = ({ navigation }) => {
       <SuccessFeedbackOverlay
         visible={Boolean(pendingReceipt)}
         title="Pembayaran Selesai"
-        subtitle="Kas laci otomatis bertambah"
+        subtitle={
+          pendingReceipt?.paymentMethod === 'qris'
+            ? 'Tercatat di pemasukan QRIS'
+            : 'Uang tunai masuk ke laci'
+        }
         onDone={() => {
           const payload = pendingReceipt;
           setPendingReceipt(null);
@@ -356,7 +371,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   catPillActive: {
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
   },
   catPillText: {
     fontFamily: FONT.semiBold,

@@ -136,12 +136,11 @@ export const WelcomeScreen = ({ navigation }) => {
         </View>
 
         <Text style={styles.headline}>
-          Kelola Kue &{'\n'}Setoran Kantin{'\n'}Jadi Rapi
+          Kelola Kue &{'\n'}Setoran Kantin{'\n'}Lebih Mudah
         </Text>
 
         <Text style={styles.subtitle}>
-          Catat belanja subuh, titipan kantin, kasir lapak, sampai cek laci sore
-          dalam satu buku kas.
+          Catat belanja subuh, titipan kantin, kasir lapak, dan cek laci sore dalam satu buku usaha.
         </Text>
       </Animated.View>
 
@@ -168,7 +167,7 @@ export const WelcomeScreen = ({ navigation }) => {
         <PrimaryButton
           label="Mulai Usaha Baru"
           icon="arrow-right"
-          variant="pandan"
+          variant="charcoal"
           onPress={() => {
             triggerLightHaptic();
             navigation.navigate('ShopSetup');
@@ -274,7 +273,7 @@ const styles = StyleSheet.create({
     lineHeight: 21,
     color: COLORS.inkSecondary,
     marginTop: 12,
-    maxWidth: 300,
+    maxWidth: 320,
   },
   illustrationStage: {
     flex: 1,

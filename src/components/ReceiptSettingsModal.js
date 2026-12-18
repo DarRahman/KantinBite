@@ -101,8 +101,8 @@ export const ReceiptSettingsModal = ({ visible, profile, onClose, onSave }) => {
           </View>
 
           <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-            {/* Pratinjau Langsung Nota */}
-            <Text style={styles.sectionLabel}>Pratinjau Nota</Text>
+            {/* Contoh Langsung Nota */}
+            <Text style={styles.sectionLabel}>Contoh Nota</Text>
             <View style={styles.previewPaper}>
               <Text style={styles.previewBiz}>{bizName}</Text>
               {showAddress ? (

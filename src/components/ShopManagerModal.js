@@ -39,7 +39,7 @@ export const ShopManagerModal = ({
   const insets = useSafeAreaInsets();
   const slideY = useRef(new Animated.Value(300)).current;
   const fade = useRef(new Animated.Value(0)).current;
-  const { dragY, panHandlers, resetDrag } = useSwipeDismiss(onClose);
+  const { dragY, panHandlers, resetDrag } = useSwipeDismiss(visible, onClose);
 
   useEffect(() => {
     if (visible) {
@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   shopRowActive: {
-    borderColor: COLORS.accentPandan,
+    borderColor: COLORS.charcoal,
     backgroundColor: COLORS.bgPure,
   },
   shopMainPress: {
@@ -363,7 +363,7 @@ const styles = StyleSheet.create({
   createBtn: {
     minHeight: 52,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

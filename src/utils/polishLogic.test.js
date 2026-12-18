@@ -7,7 +7,11 @@ import {
   groupActivitiesByDate,
   toDateKeyLocal,
 } from './formatters';
-import { extractDailySnackBreakdown } from './calculations';
+import {
+  computeWalletBalanceDelta,
+  extractDailySnackBreakdown,
+  getPaymentMethodLabel,
+} from './calculations';
 
 test('formatRupiahCompact formats small, million, and billion values cleanly without truncation', () => {
   assert.equal(formatRupiahCompact(888000), 'Rp 888.000');
@@ -106,4 +110,21 @@ test('extractDailySnackBreakdown aggregates POS and consignment itemsSold accura
     consignmentQty: 0,
     totalQty: 5,
   });
+});
+
+test('computeWalletBalanceDelta updates drawer cash for Tunai/expense and leaves drawer unchanged for QRIS', () => {
+  assert.equal(computeWalletBalanceDelta('income', 25000, 'cash'), 25000);
+  assert.equal(computeWalletBalanceDelta('income', 25000, undefined), 25000);
+  assert.equal(computeWalletBalanceDelta('income', 25000, 'qris'), 0);
+  assert.equal(computeWalletBalanceDelta('expense', 15000, 'cash'), -15000);
+  assert.equal(computeWalletBalanceDelta('expense', 15000, 'qris'), 0);
+
+  // Deleting a recorded activity reverses its exact drawer delta
+  assert.equal(100000 - computeWalletBalanceDelta('income', 25000, 'cash'), 75000);
+  assert.equal(100000 - computeWalletBalanceDelta('income', 25000, 'qris'), 100000);
+  assert.equal(100000 - computeWalletBalanceDelta('expense', 15000, 'cash'), 115000);
+
+  assert.equal(getPaymentMethodLabel('qris'), 'QRIS');
+  assert.equal(getPaymentMethodLabel('cash'), 'Tunai');
+  assert.equal(getPaymentMethodLabel(undefined), 'Tunai');
 });

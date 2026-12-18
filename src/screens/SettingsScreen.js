@@ -139,7 +139,7 @@ export const SettingsScreen = ({ navigation }) => {
   const handleRestoreData = async (rawText) => {
     await restoreBackupJSON(rawText);
     await loadData();
-    setBannerMsg('Data usaha berhasil diambil dari berkas salinan.');
+    setBannerMsg('Data usaha berhasil diambil dari salinan data.');
   };
 
   const handleResetShopData = async () => {
@@ -218,7 +218,7 @@ export const SettingsScreen = ({ navigation }) => {
           <SettingsMenuRow
             icon="file-text"
             title="Pengaturan Nota & Struk WA"
-            subtitle="Ucapan penutup, alamat, nomor WA & pratinjau nota"
+            subtitle="Ucapan penutup, alamat, nomor WA & contoh nota"
             onPress={() => setReceiptModalOpen(true)}
           />
           <SettingsMenuRow
@@ -229,7 +229,7 @@ export const SettingsScreen = ({ navigation }) => {
           />
           <SettingsSwitchRow
             icon="eye-off"
-            title="Sembunyikan Saldo Otomatis"
+            title="Sembunyikan Saldo di Awal"
             subtitle="Samarkan nominal laci saat Beranda dibuka"
             value={Boolean(profile?.hideBalanceOnLaunch)}
             onValueChange={(val) => {
@@ -237,7 +237,7 @@ export const SettingsScreen = ({ navigation }) => {
               updateProfilePrefs(
                 { hideBalanceOnLaunch: val },
                 val
-                  ? 'Saldo laci akan otomatis disamarkan di Beranda.'
+                  ? 'Saldo laci langsung disamarkan di Beranda.'
                   : 'Saldo laci tampil normal di Beranda.'
               );
             }}
@@ -292,7 +292,7 @@ export const SettingsScreen = ({ navigation }) => {
           <SettingsMenuRow
             icon="calendar"
             title="Panduan Singkat Penggunaan"
-            subtitle="Alur praktis dari belanja subuh hingga cek laci sore"
+            subtitle="Langkah harian dari belanja subuh hingga cek laci sore"
             onPress={() => setGuideOpen(true)}
           />
           <SettingsMenuRow
@@ -303,8 +303,6 @@ export const SettingsScreen = ({ navigation }) => {
             showDivider={false}
           />
         </View>
-
-        <Text style={styles.versionFoot}>KantinBite Versi 2.0.0</Text>
       </ScrollView>
 
       {/* Modals */}
@@ -417,14 +415,5 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderBottomWidth: 1,
     borderColor: COLORS.borderSubtle,
-  },
-  versionFoot: {
-    fontFamily: FONT.medium,
-    fontSize: 12,
-    lineHeight: 17,
-    color: COLORS.inkMuted,
-    textAlign: 'center',
-    marginTop: 22,
-    fontVariant: ['tabular-nums'],
   },
 });

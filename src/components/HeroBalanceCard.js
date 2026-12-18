@@ -119,7 +119,7 @@ export const HeroBalanceCard = ({
             <Text style={styles.checkPillText} numberOfLines={1}>
               Cek Laci Sore
             </Text>
-            <AppIcon name="chevron-right" size={14} color={COLORS.accentPandan} />
+            <AppIcon name="chevron-right" size={14} color={COLORS.inkPrimary} />
           </View>
         </ScalePressable>
       </View>
@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.xl,
     padding: SPACING.lg,
     borderWidth: 1,
-    borderColor: COLORS.accentPandanBorder,
+    borderColor: COLORS.borderSubtle,
   },
   topRow: {
     flexDirection: 'row',
@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 12,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
   },
   cashPillText: {
     fontFamily: FONT.bold,
@@ -222,12 +222,14 @@ const styles = StyleSheet.create({
     gap: 3,
     paddingHorizontal: 12,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accentPandanSoft,
+    backgroundColor: COLORS.bgCanvas,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
   },
   checkPillText: {
     fontFamily: FONT.semiBold,
     fontSize: 12,
     lineHeight: 16,
-    color: COLORS.accentPandan,
+    color: COLORS.inkPrimary,
   },
 });

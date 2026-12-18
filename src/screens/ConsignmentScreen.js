@@ -285,7 +285,6 @@ export const ConsignmentScreen = ({ navigation, route }) => {
         <View style={styles.headerRow}>
           <View>
             <Text style={styles.title}>Titip Kantin</Text>
-            <Text style={styles.subtitle}>Antar pagi & rekap setoran sore</Text>
           </View>
           <ScalePressable
             scaleTo={0.94}
@@ -456,7 +455,7 @@ const styles = StyleSheet.create({
     minHeight: 40,
     paddingHorizontal: 13,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
