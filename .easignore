@@ -5,6 +5,9 @@ web-build/
 .git/
 .aistudio/
 .ai-notes/
+graphify-out/
+.agents/
+bun.lock
 *.apk
 *.aab
 *.py

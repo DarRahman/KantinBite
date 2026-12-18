@@ -118,8 +118,10 @@ Peta jalan pengerjaan bertahap **KantinBite 2.0** di atas Expo SDK 58 (*Clean Co
 
 ---
 
-## Fase 5B — Migrasi Penyimpanan ke `expo-sqlite` *(Terencana)*
-- [ ] Migrasi lapisan penyimpanan multi-toko dari `AsyncStorage` ke basis data lokal `expo-sqlite` dengan skema relasional ber-`shop_id` dan migrasi data otomatis tanpa kehilangan catatan.
+## Fase 5B — Migrasi Penyimpanan ke `expo-sqlite` *(Selesai)*
+- [x] Pemasangan `expo-sqlite@~58.0.19` (SDK 58) & pembuatan klien relasional `src/db/sqliteClient.js` (`kantinbite_v2.db` mode WAL, tabel `app_meta`, `shop_records` ber-`shop_id`, dan `transactions_log`).
+- [x] Integrasi penuh ke `src/db/storage.js` dengan migrasi otomatis satu kali dari `AsyncStorage`, *in-memory cache* sinkron anti-flash tetap aktif, fallback aman untuk Expo Web, serta penyeragaman format jam transaksi 24 jam (`HH:mm`).
+- [x] Penambahan `graphify-out/`, `.agents/`, dan `bun.lock` ke `.easignore`.
 
 ---
 

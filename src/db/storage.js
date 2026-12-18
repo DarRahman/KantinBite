@@ -1,4 +1,28 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  ensureSqliteReady,
+  getStorageEngineInfo,
+  kvGetItem,
+  kvMultiRemove,
+  kvMultiSet,
+  kvRemoveItem,
+  kvSetItem,
+} from './sqliteClient';
+
+const dbStore = {
+  getItem: kvGetItem,
+  setItem: kvSetItem,
+  removeItem: kvRemoveItem,
+  multiSet: kvMultiSet,
+  multiRemove: kvMultiRemove,
+};
+
+const formatTime24 = (dateInput = new Date()) => {
+  const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+  if (isNaN(d.getTime())) return '00:00';
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+};
+
+export { getStorageEngineInfo };
 import {
   createDemoActivities,
   createDemoCanteens,
@@ -165,7 +189,7 @@ const createEmptyCashflow = (initialBalance = 0) => {
             type: 'income',
             source: 'opening_balance',
             tag: 'Modal Awal',
-            time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            time: formatTime24(now),
             dateISO: now.toISOString(),
           },
         ]
@@ -320,7 +344,7 @@ export const getCachedShopSnapshot = () => {
 
 export const getShops = async () => {
   try {
-    const raw = await AsyncStorage.getItem(META_KEYS.SHOPS);
+    const raw = await dbStore.getItem(META_KEYS.SHOPS);
     const parsed = raw ? JSON.parse(raw) : [];
     const list = Array.isArray(parsed) ? parsed : [];
     memoryCache.shops = list;
@@ -333,13 +357,13 @@ export const getShops = async () => {
 const saveShopsRegistry = async (shops) => {
   const list = shops || [];
   memoryCache.shops = list;
-  await AsyncStorage.setItem(META_KEYS.SHOPS, JSON.stringify(list));
+  await dbStore.setItem(META_KEYS.SHOPS, JSON.stringify(list));
   return list;
 };
 
 export const getActiveShopId = async () => {
   try {
-    const id = await AsyncStorage.getItem(META_KEYS.ACTIVE_SHOP_ID);
+    const id = await dbStore.getItem(META_KEYS.ACTIVE_SHOP_ID);
     const clean = id || '';
     memoryCache.activeShopId = clean;
     return clean;
@@ -435,11 +459,11 @@ const seedDemoShopIfNeeded = async (forceReset = false) => {
   for (const [part, payload] of entries) {
     const k = getShopKey(DEMO_SHOP_ID, part);
     if (forceReset) {
-      await AsyncStorage.setItem(k, JSON.stringify(payload));
+      await dbStore.setItem(k, JSON.stringify(payload));
     } else {
-      const existing = await AsyncStorage.getItem(k);
+      const existing = await dbStore.getItem(k);
       if (!existing) {
-        await AsyncStorage.setItem(k, JSON.stringify(payload));
+        await dbStore.setItem(k, JSON.stringify(payload));
       }
     }
   }
@@ -464,6 +488,7 @@ const seedDemoShopIfNeeded = async (forceReset = false) => {
 
 export const initStorage = async () => {
   try {
+    await ensureSqliteReady();
     // Tidak memaksa activeShopId pada pemasangan perdana agar pengguna baru melihat WelcomeScreen
     const shops = await getShops();
     const activeId = await getActiveShopId();
@@ -495,7 +520,7 @@ export const getBootSession = async () => {
     const found = shops.find((s) => s.id === activeId);
     if (!found) {
       memoryCache.activeShopId = '';
-      await AsyncStorage.removeItem(META_KEYS.ACTIVE_SHOP_ID);
+      await dbStore.removeItem(META_KEYS.ACTIVE_SHOP_ID);
       return {
         activeShopId: '',
         activeShop: null,
@@ -566,7 +591,7 @@ export const createFreshShop = async ({
     [getShopKey(shopId, SHOP_PARTS.DRAWER_CHECK), JSON.stringify(null)],
   ];
 
-  await AsyncStorage.multiSet(pairs);
+  await dbStore.multiSet(pairs);
 
   const shopMeta = {
     id: shopId,
@@ -579,7 +604,7 @@ export const createFreshShop = async ({
   const existingShops = await getShops();
   const updatedShops = [shopMeta, ...existingShops.filter((s) => s.id !== shopId)];
   await saveShopsRegistry(updatedShops);
-  await AsyncStorage.setItem(META_KEYS.ACTIVE_SHOP_ID, shopId);
+  await dbStore.setItem(META_KEYS.ACTIVE_SHOP_ID, shopId);
   memoryCache.activeShopId = shopId;
   memoryCache.byShop[shopId] = {
     profile,
@@ -599,7 +624,7 @@ export const createFreshShop = async ({
 
 export const enterDemoShop = async () => {
   const demoMeta = await seedDemoShopIfNeeded(false);
-  await AsyncStorage.setItem(META_KEYS.ACTIVE_SHOP_ID, DEMO_SHOP_ID);
+  await dbStore.setItem(META_KEYS.ACTIVE_SHOP_ID, DEMO_SHOP_ID);
   memoryCache.activeShopId = DEMO_SHOP_ID;
   await preloadActiveShopCache(DEMO_SHOP_ID, true);
   const profile = memoryCache.byShop[DEMO_SHOP_ID]?.profile || (await getProfile());
@@ -615,7 +640,7 @@ export const switchActiveShop = async (shopId) => {
   if (shopId === DEMO_SHOP_ID) {
     await seedDemoShopIfNeeded(false);
   }
-  await AsyncStorage.setItem(META_KEYS.ACTIVE_SHOP_ID, shopId);
+  await dbStore.setItem(META_KEYS.ACTIVE_SHOP_ID, shopId);
   memoryCache.activeShopId = shopId;
   await preloadActiveShopCache(shopId, true);
   const profile = memoryCache.byShop[shopId]?.profile || (await getProfile());
@@ -624,13 +649,13 @@ export const switchActiveShop = async (shopId) => {
 
 export const clearActiveShopSession = async () => {
   memoryCache.activeShopId = '';
-  await AsyncStorage.removeItem(META_KEYS.ACTIVE_SHOP_ID);
+  await dbStore.removeItem(META_KEYS.ACTIVE_SHOP_ID);
   return true;
 };
 
 export const deleteShop = async (shopId) => {
   const keysToRemove = Object.values(SHOP_PARTS).map((part) => getShopKey(shopId, part));
-  await AsyncStorage.multiRemove(keysToRemove);
+  await dbStore.multiRemove(keysToRemove);
   delete memoryCache.byShop[shopId];
   delete memoryCache.sessionHideBalance[shopId];
   const shops = await getShops();
@@ -639,7 +664,7 @@ export const deleteShop = async (shopId) => {
   const activeId = await getActiveShopId();
   if (activeId === shopId) {
     memoryCache.activeShopId = '';
-    await AsyncStorage.removeItem(META_KEYS.ACTIVE_SHOP_ID);
+    await dbStore.removeItem(META_KEYS.ACTIVE_SHOP_ID);
   }
   return remaining;
 };
@@ -651,7 +676,7 @@ export const deleteShop = async (shopId) => {
 export const getProfile = async () => {
   try {
     const shopId = await resolveShopId();
-    const raw = await AsyncStorage.getItem(getShopKey(shopId, SHOP_PARTS.PROFILE));
+    const raw = await dbStore.getItem(getShopKey(shopId, SHOP_PARTS.PROFILE));
     if (raw) {
       const parsed = JSON.parse(raw);
       const result = {
@@ -692,7 +717,7 @@ export const saveProfile = async (newProfile) => {
     const shopId = await resolveShopId();
     const current = await getProfile();
     const merged = { ...current, ...newProfile, id: shopId };
-    await AsyncStorage.setItem(
+    await dbStore.setItem(
       getShopKey(shopId, SHOP_PARTS.PROFILE),
       JSON.stringify(merged)
     );
@@ -721,7 +746,7 @@ export const saveProfile = async (newProfile) => {
 export const getCanteens = async () => {
   try {
     const shopId = await resolveShopId();
-    const raw = await AsyncStorage.getItem(getShopKey(shopId, SHOP_PARTS.CANTEENS));
+    const raw = await dbStore.getItem(getShopKey(shopId, SHOP_PARTS.CANTEENS));
     const list =
       raw !== null ? JSON.parse(raw) : shopId === DEMO_SHOP_ID ? createDemoCanteens() : [];
     setShopCachePart(shopId, 'canteens', list);
@@ -735,7 +760,7 @@ export const saveCanteens = async (list) => {
   try {
     const shopId = await resolveShopId();
     const safeList = list || [];
-    await AsyncStorage.setItem(
+    await dbStore.setItem(
       getShopKey(shopId, SHOP_PARTS.CANTEENS),
       JSON.stringify(safeList)
     );
@@ -810,7 +835,7 @@ export const updateCanteenDebt = async (canteenId, deltaAmount) => {
 export const getCashflow = async () => {
   try {
     const shopId = await resolveShopId();
-    const raw = await AsyncStorage.getItem(getShopKey(shopId, SHOP_PARTS.CASHFLOW));
+    const raw = await dbStore.getItem(getShopKey(shopId, SHOP_PARTS.CASHFLOW));
     let result;
     if (raw) {
       result = hydrateCashflow(JSON.parse(raw));
@@ -831,7 +856,7 @@ export const getCashflow = async () => {
 
 const saveCashflowRaw = async (shopId, cashflow) => {
   const hydrated = hydrateCashflow(cashflow);
-  await AsyncStorage.setItem(
+  await dbStore.setItem(
     getShopKey(shopId, SHOP_PARTS.CASHFLOW),
     JSON.stringify(hydrated)
   );
@@ -872,7 +897,7 @@ export const addIncomeTransaction = async (
       source,
       tag,
       paymentMethod: method,
-      time: txDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      time: formatTime24(txDate),
       dateISO: txDate.toISOString(),
       ...(receiptData ? { receiptData } : {}),
     };
@@ -909,7 +934,7 @@ export const addExpenseTransaction = async (
       type: 'expense',
       source,
       tag,
-      time: txDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      time: formatTime24(txDate),
       dateISO: txDate.toISOString(),
     };
     return await saveCashflowRaw(shopId, {
@@ -987,7 +1012,7 @@ export const deleteCashflowActivity = async (activityId) => {
 export const getProducts = async () => {
   try {
     const shopId = await resolveShopId();
-    const raw = await AsyncStorage.getItem(getShopKey(shopId, SHOP_PARTS.PRODUCTS));
+    const raw = await dbStore.getItem(getShopKey(shopId, SHOP_PARTS.PRODUCTS));
     let list;
     if (raw === null) {
       list = shopId === DEMO_SHOP_ID ? createDemoProducts() : [];
@@ -1019,7 +1044,7 @@ export const addProduct = async (prod) => {
         ...list,
       ];
     }
-    await AsyncStorage.setItem(
+    await dbStore.setItem(
       getShopKey(shopId, SHOP_PARTS.PRODUCTS),
       JSON.stringify(updated)
     );
@@ -1035,7 +1060,7 @@ export const deleteProduct = async (productId) => {
     const shopId = await resolveShopId();
     const list = await getProducts();
     const updated = list.filter((p) => p.id !== productId);
-    await AsyncStorage.setItem(
+    await dbStore.setItem(
       getShopKey(shopId, SHOP_PARTS.PRODUCTS),
       JSON.stringify(updated)
     );
@@ -1059,7 +1084,7 @@ export const decrementProductsStock = async (cartItems) => {
         ? { ...p, stock: Math.max(0, (Number(p.stock) || 0) - qtyMap[p.id]) }
         : p
     );
-    await AsyncStorage.setItem(
+    await dbStore.setItem(
       getShopKey(shopId, SHOP_PARTS.PRODUCTS),
       JSON.stringify(updated)
     );
@@ -1082,7 +1107,7 @@ export const getRecipe = async () => {
 export const getConsignment = async () => {
   try {
     const shopId = await resolveShopId();
-    const raw = await AsyncStorage.getItem(getShopKey(shopId, SHOP_PARTS.CONSIGNMENT));
+    const raw = await dbStore.getItem(getShopKey(shopId, SHOP_PARTS.CONSIGNMENT));
     const parsed = raw !== null ? JSON.parse(raw) : shopId === DEMO_SHOP_ID ? createDemoConsignment() : {};
     const normalized = {};
     for (const [key, val] of Object.entries(parsed || {})) {
@@ -1102,7 +1127,7 @@ export const saveConsignment = async (sessionMap) => {
     for (const [key, val] of Object.entries(sessionMap || {})) {
       normalized[key] = normalizeConsignmentSession(val, key);
     }
-    await AsyncStorage.setItem(
+    await dbStore.setItem(
       getShopKey(shopId, SHOP_PARTS.CONSIGNMENT),
       JSON.stringify(normalized)
     );
@@ -1146,7 +1171,7 @@ export const addPosTransaction = async (
 export const getStockItems = async () => {
   try {
     const shopId = await resolveShopId();
-    const raw = await AsyncStorage.getItem(getShopKey(shopId, SHOP_PARTS.STOCK_ITEMS));
+    const raw = await dbStore.getItem(getShopKey(shopId, SHOP_PARTS.STOCK_ITEMS));
     const list =
       raw !== null ? JSON.parse(raw) : shopId === DEMO_SHOP_ID ? createDemoStockItems() : [];
     setShopCachePart(shopId, 'stockItems', list);
@@ -1160,7 +1185,7 @@ export const saveStockItems = async (items) => {
   try {
     const shopId = await resolveShopId();
     const safeList = items || [];
-    await AsyncStorage.setItem(
+    await dbStore.setItem(
       getShopKey(shopId, SHOP_PARTS.STOCK_ITEMS),
       JSON.stringify(safeList)
     );
@@ -1263,7 +1288,7 @@ export const restockFromMarketItems = async (checkedMarketItems = []) => {
 export const getMarketItems = async () => {
   try {
     const shopId = await resolveShopId();
-    const raw = await AsyncStorage.getItem(getShopKey(shopId, SHOP_PARTS.MARKET_ITEMS));
+    const raw = await dbStore.getItem(getShopKey(shopId, SHOP_PARTS.MARKET_ITEMS));
     const list =
       raw !== null ? JSON.parse(raw) : shopId === DEMO_SHOP_ID ? createDemoMarketItems() : [];
     setShopCachePart(shopId, 'marketItems', list);
@@ -1277,7 +1302,7 @@ export const saveMarketItems = async (items) => {
   try {
     const shopId = await resolveShopId();
     const safeList = items || [];
-    await AsyncStorage.setItem(
+    await dbStore.setItem(
       getShopKey(shopId, SHOP_PARTS.MARKET_ITEMS),
       JSON.stringify(safeList)
     );
@@ -1291,7 +1316,7 @@ export const saveMarketItems = async (items) => {
 export const getDebts = async () => {
   try {
     const shopId = await resolveShopId();
-    const raw = await AsyncStorage.getItem(getShopKey(shopId, SHOP_PARTS.DEBTS));
+    const raw = await dbStore.getItem(getShopKey(shopId, SHOP_PARTS.DEBTS));
     const list =
       raw !== null ? JSON.parse(raw) : shopId === DEMO_SHOP_ID ? createDemoDebts() : [];
     setShopCachePart(shopId, 'debts', list);
@@ -1305,7 +1330,7 @@ export const saveDebts = async (debts) => {
   try {
     const shopId = await resolveShopId();
     const safeList = debts || [];
-    await AsyncStorage.setItem(
+    await dbStore.setItem(
       getShopKey(shopId, SHOP_PARTS.DEBTS),
       JSON.stringify(safeList)
     );
@@ -1364,7 +1389,7 @@ export const settleDebtRecord = async (debtId) => {
 export const getDrawerCheck = async () => {
   try {
     const shopId = await resolveShopId();
-    const raw = await AsyncStorage.getItem(getShopKey(shopId, SHOP_PARTS.DRAWER_CHECK));
+    const raw = await dbStore.getItem(getShopKey(shopId, SHOP_PARTS.DRAWER_CHECK));
     const record =
       raw !== null ? JSON.parse(raw) : shopId === DEMO_SHOP_ID ? createDemoDrawerCheck() : null;
     setShopCachePart(shopId, 'drawerCheck', record);
@@ -1391,7 +1416,7 @@ export const saveDrawerCheck = async (systemBalance, physicalAmount) => {
       status: diff === 0 ? 'matched' : diff > 0 ? 'surplus' : 'shortage',
       checkedAt: timeStr,
     };
-    await AsyncStorage.setItem(
+    await dbStore.setItem(
       getShopKey(shopId, SHOP_PARTS.DRAWER_CHECK),
       JSON.stringify(record)
     );
@@ -1423,7 +1448,7 @@ export const resetAllData = async () => {
       [getShopKey(shopId, SHOP_PARTS.DEBTS), JSON.stringify([])],
       [getShopKey(shopId, SHOP_PARTS.DRAWER_CHECK), JSON.stringify(null)],
     ];
-    await AsyncStorage.multiSet(pairs);
+    await dbStore.multiSet(pairs);
     await preloadActiveShopCache(shopId);
     return true;
   } catch {
@@ -1489,7 +1514,7 @@ export const restoreBackupJSON = async (jsonString) => {
     if (data.profile) await saveProfile(data.profile);
     if (data.canteens) await saveCanteens(data.canteens);
     if (data.products) {
-      await AsyncStorage.setItem(
+      await dbStore.setItem(
         getShopKey(shopId, SHOP_PARTS.PRODUCTS),
         JSON.stringify(data.products)
       );
@@ -1500,7 +1525,7 @@ export const restoreBackupJSON = async (jsonString) => {
     if (data.market) await saveMarketItems(data.market);
     if (data.debts) await saveDebts(data.debts);
     if (data.drawerCheck !== undefined) {
-      await AsyncStorage.setItem(
+      await dbStore.setItem(
         getShopKey(shopId, SHOP_PARTS.DRAWER_CHECK),
         JSON.stringify(data.drawerCheck)
       );

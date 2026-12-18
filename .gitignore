@@ -14,6 +14,7 @@ npm-debug.*
 
 # Catatan, memori, dan riset lokal asisten
 .ai-notes/
+graphify-out/
 
 # Build artifacts & file preview/render lokal
 *.apk

@@ -70,3 +70,10 @@ Sebelum membuat atau mengubah layar/komponen apa pun, selalu rujuk dokumen berik
 - [ ] Nol teks `<12px`, nol border 3D, nol kotak kaku pada ikon menu atau keypad PIN.
 - [ ] Interaksi tombol/kartu memakai `ScalePressable` dan modal/detail meluncur naik halus.
 - [ ] `paddingBottom >= 120` di atas *Floating Pill Dock* dan seluruh aksi tersimpan ke `src/db/storage.js`.
+
+---
+
+## 6. Code Knowledge Graph (Graphify)
+- **Sebelum `grep` luas atau membuka banyak file**, baca `graphify-out/GRAPH_REPORT.md` atau jalankan `graphify query "<pertanyaan>"` / `graphify explain "<simbol>"` / `graphify path "A" "B"` terhadap `graphify-out/graph.json`.
+- **Setelah perubahan kode besar**, perbarui graph dengan `graphify update .` (AST lokal, `$0` token LLM).
+- Skill lokal proyek tersedia di `.agents/skills/graphify/SKILL.md`.
