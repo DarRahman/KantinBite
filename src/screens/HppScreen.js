@@ -14,7 +14,7 @@ import { EDITORIAL_ASSETS } from '../assets';
 import { AppIcon } from '../components/AppIcon';
 import { HppRecipeCard } from '../components/HppRecipeCard';
 import { EmptyStateView, ScalePressable } from '../components/UiPrimitives';
-import { getProducts } from '../db/storage';
+import { getCachedShopSnapshot, getProducts } from '../db/storage';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import { formatRupiah } from '../utils/formatters';
 import { triggerLightHaptic } from '../utils/haptics';
@@ -27,7 +27,7 @@ const CATEGORIES = ['Semua', 'Gorengan Gurih', 'Kue Basah', 'Manis'];
  */
 export const HppScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
-  const [products, setProducts] = useState([]);
+  const [products, setProducts] = useState(() => getCachedShopSnapshot().products);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('Semua');
 

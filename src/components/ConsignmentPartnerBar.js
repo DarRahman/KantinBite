@@ -132,8 +132,8 @@ export const ConsignmentPartnerBar = ({
             <View style={styles.waBtn}>
               <AppIcon
                 name="message-circle"
-                size={16}
-                color={COLORS.inkInverse}
+                size={15}
+                color={COLORS.inkPrimary}
               />
               <Text style={styles.waBtnText}>WA</Text>
             </View>
@@ -146,13 +146,13 @@ export const ConsignmentPartnerBar = ({
 
 const styles = StyleSheet.create({
   wrap: {
-    marginTop: 14,
+    marginTop: 8,
   },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 10,
+    marginBottom: 7,
   },
   sectionTitle: {
     fontFamily: FONT.bold,
@@ -161,11 +161,11 @@ const styles = StyleSheet.create({
     color: COLORS.inkPrimary,
   },
   dirPill: {
-    minHeight: 34,
+    minHeight: 32,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 2,
-    paddingHorizontal: 11,
+    paddingHorizontal: 10,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.bgCanvas,
   },
@@ -181,18 +181,18 @@ const styles = StyleSheet.create({
   chipsWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: 6,
     paddingBottom: 2,
   },
   chipsRow: {
     paddingLeft: SPACING.base,
     paddingRight: SPACING.xl,
-    gap: 8,
+    gap: 6,
     paddingBottom: 4,
   },
   chip: {
-    minHeight: 38,
-    paddingHorizontal: 13,
+    minHeight: 34,
+    paddingHorizontal: 11,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.bgCanvas,
     borderWidth: 1,
@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
   chipText: {
     fontFamily: FONT.semiBold,
     fontSize: 12,
-    lineHeight: 17,
+    lineHeight: 16,
     color: COLORS.inkSecondary,
   },
   chipTextActive: {
@@ -215,19 +215,19 @@ const styles = StyleSheet.create({
     color: COLORS.inkInverse,
   },
   activeInfoCard: {
-    marginTop: 10,
+    marginTop: 8,
     backgroundColor: COLORS.bgCanvas,
     borderRadius: RADIUS.xl,
-    padding: 14,
+    padding: 11,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 10,
     borderWidth: 1,
     borderColor: COLORS.borderSubtle,
   },
   infoIconCircle: {
-    width: 44,
-    height: 44,
+    width: 40,
+    height: 40,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.bgPure,
     alignItems: 'center',
@@ -239,51 +239,53 @@ const styles = StyleSheet.create({
   infoTitle: {
     fontFamily: FONT.bold,
     fontSize: 14,
-    lineHeight: 20,
+    lineHeight: 19,
     color: COLORS.inkPrimary,
   },
   infoSub: {
     fontFamily: FONT.medium,
     fontSize: 12,
-    lineHeight: 17,
+    lineHeight: 16,
     color: COLORS.inkSecondary,
-    marginTop: 2,
+    marginTop: 1,
   },
   metaRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     columnGap: 10,
     rowGap: 2,
-    marginTop: 3,
+    marginTop: 2,
   },
   infoMeta: {
     fontFamily: FONT.regular,
     fontSize: 12,
-    lineHeight: 17,
+    lineHeight: 16,
     color: COLORS.inkMuted,
     fontVariant: ['tabular-nums'],
   },
   debtNote: {
     fontFamily: FONT.semiBold,
     fontSize: 12,
-    lineHeight: 17,
+    lineHeight: 16,
     color: COLORS.accentDanger,
-    marginTop: 4,
+    marginTop: 3,
     fontVariant: ['tabular-nums'],
   },
   waBtn: {
-    minHeight: 40,
-    paddingHorizontal: 13,
+    minHeight: 38,
+    paddingHorizontal: 12,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.bgPure,
+    borderWidth: 1,
+    borderColor: COLORS.borderStrong,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
   },
   waBtnText: {
-    fontFamily: FONT.bold,
+    fontFamily: FONT.semiBold,
     fontSize: 12,
     lineHeight: 16,
-    color: COLORS.inkInverse,
+    color: COLORS.inkPrimary,
   },
 });

@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Animated,
   Alert,
+  Platform,
   StyleSheet,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,6 +15,8 @@ import { formatDateIndo, formatRupiah } from '../utils/formatters';
 import { AppIcon } from './AppIcon';
 import { ScalePressable } from './UiPrimitives';
 import { useSwipeDismiss } from './useSwipeDismiss';
+
+const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 
 /**
  * TransactionDetailModal — Rincian catatan kas & aksi Hapus Transaksi (koreksi saldo otomatis).
@@ -35,12 +38,16 @@ export const TransactionDetailModal = ({
       slideY.setValue(280);
       fade.setValue(0);
       Animated.parallel([
-        Animated.timing(fade, { toValue: 1, duration: 190, useNativeDriver: true }),
+        Animated.timing(fade, {
+          toValue: 1,
+          duration: 190,
+          useNativeDriver: USE_NATIVE_DRIVER,
+        }),
         Animated.spring(slideY, {
           toValue: 0,
           tension: 92,
           friction: 13,
-          useNativeDriver: true,
+          useNativeDriver: USE_NATIVE_DRIVER,
         }),
       ]).start();
     }
@@ -228,6 +235,8 @@ export const TransactionDetailModal = ({
 const styles = StyleSheet.create({
   overlayWrap: {
     flex: 1,
+    width: '100%',
+    height: '100%',
     justifyContent: 'flex-end',
   },
   backdrop: {
@@ -240,6 +249,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: RADIUS.xxl,
     paddingHorizontal: SPACING.lg,
     paddingTop: 10,
+    maxHeight: '85%',
   },
   handleTouch: {
     paddingVertical: 10,

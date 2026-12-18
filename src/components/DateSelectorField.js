@@ -113,12 +113,14 @@ export const DateSelectorField = ({
 
   return (
     <View style={[styles.wrap, compact && styles.wrapCompact]}>
-      {label ? <Text style={styles.label}>{label}</Text> : null}
+      {label ? (
+        <Text style={[styles.label, compact && styles.labelCompact]}>{label}</Text>
+      ) : null}
       <View style={styles.chipRow}>
         <TouchableOpacity
           activeOpacity={0.8}
           onPress={() => selectDateObj(today)}
-          style={[styles.chip, isToday && styles.chipActive]}
+          style={[styles.chip, compact && styles.chipCompact, isToday && styles.chipActive]}
           accessibilityLabel="Pilih tanggal hari ini"
         >
           <Text style={[styles.chipText, isToday && styles.chipTextActive]}>
@@ -129,7 +131,7 @@ export const DateSelectorField = ({
         <TouchableOpacity
           activeOpacity={0.8}
           onPress={() => selectDateObj(yesterday)}
-          style={[styles.chip, isYesterday && styles.chipActive]}
+          style={[styles.chip, compact && styles.chipCompact, isYesterday && styles.chipActive]}
           accessibilityLabel="Pilih tanggal kemarin"
         >
           <Text style={[styles.chipText, isYesterday && styles.chipTextActive]}>
@@ -144,7 +146,12 @@ export const DateSelectorField = ({
             setViewCursor(new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1));
             setPickerOpen(true);
           }}
-          style={[styles.chip, styles.chipCalendar, isCustomPast && styles.chipActive]}
+          style={[
+            styles.chip,
+            compact && styles.chipCompact,
+            styles.chipCalendar,
+            isCustomPast && styles.chipActive,
+          ]}
           accessibilityLabel="Pilih tanggal lain"
         >
           <AppIcon
@@ -266,7 +273,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   wrapCompact: {
-    marginBottom: 10,
+    marginBottom: 2,
   },
   label: {
     fontFamily: FONT.semiBold,
@@ -275,10 +282,13 @@ const styles = StyleSheet.create({
     color: COLORS.inkSecondary,
     marginBottom: 8,
   },
+  labelCompact: {
+    marginBottom: 5,
+  },
   chipRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 7,
     flexWrap: 'wrap',
   },
   chip: {
@@ -291,6 +301,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
+  },
+  chipCompact: {
+    minHeight: 34,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
   },
   chipCalendar: {
     flexShrink: 1,

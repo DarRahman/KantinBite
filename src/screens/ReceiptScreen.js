@@ -13,8 +13,9 @@ import * as Clipboard from 'expo-clipboard';
 import { AppHeader } from '../components/AppHeader';
 import { AppIcon } from '../components/AppIcon';
 import { PrimaryButton, StatusBadge } from '../components/UiPrimitives';
-import { getProfile } from '../db/storage';
+import { getCachedShopSnapshot, getProfile } from '../db/storage';
 import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
+import { resolveReceiptFooter } from '../utils/calculations';
 import { formatDateIndo, formatRupiah } from '../utils/formatters';
 
 const formatWaNumber = (raw = '') => {
@@ -34,12 +35,15 @@ export const ReceiptScreen = ({ navigation, route }) => {
   const isPaid = params.isPaid !== false;
   const isQris = !isConsignment && params.paymentMethod === 'qris';
 
-  const [profile, setProfile] = useState({
-    businessName: 'Dapur Berkah Bunda',
-    ownerName: 'Bunda Sumiati',
-    phone: '081234567890',
-    address: 'Jl. Kartini No. 18, Kejaksan',
-  });
+  const [profile, setProfile] = useState(
+    () =>
+      getCachedShopSnapshot().profile || {
+        businessName: 'Dapur Berkah Bunda',
+        ownerName: 'Bunda Sumiati',
+        phone: '081234567890',
+        address: 'Jl. Kartini No. 18, Kejaksan',
+      }
+  );
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -63,8 +67,7 @@ export const ReceiptScreen = ({ navigation, route }) => {
 
   const showAddress = profile?.receiptShowAddress !== false && Boolean(profile?.address);
   const showPhone = profile?.receiptShowPhone !== false && Boolean(profile?.phone);
-  const footerNote =
-    profile?.receiptFooter || 'Terima kasih sudah jajan di dapur kami!';
+  const footerNote = resolveReceiptFooter(profile?.receiptFooter);
 
   const receiptText = useMemo(() => {
     const lines = [`*${profile.businessName}*`];
@@ -99,7 +102,9 @@ export const ReceiptScreen = ({ navigation, route }) => {
     lines.push(
       `Status: ${isPaid ? (isQris ? 'LUNAS QRIS' : 'LUNAS TUNAI') : 'CATAT PIUTANG'}`
     );
-    lines.push(`\n${footerNote}`);
+    if (footerNote) {
+      lines.push(`\n${footerNote}`);
+    }
     return lines.join('\n');
   }, [
     profile,
@@ -271,8 +276,12 @@ export const ReceiptScreen = ({ navigation, route }) => {
             </View>
           ) : null}
 
-          <View style={styles.dashedDivider} />
-          <Text style={styles.footerText}>{footerNote}</Text>
+          {footerNote ? (
+            <>
+              <View style={styles.dashedDivider} />
+              <Text style={styles.footerText}>{footerNote}</Text>
+            </>
+          ) : null}
         </View>
 
         {/* Tombol Aksi */}

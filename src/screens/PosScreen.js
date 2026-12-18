@@ -18,7 +18,7 @@ import {
 import { PosCheckoutModal } from '../components/PosCheckoutModal';
 import { SuccessFeedbackOverlay } from '../components/SuccessFeedbackOverlay';
 import { ScalePressable } from '../components/UiPrimitives';
-import { addPosTransaction, getProducts } from '../db/storage';
+import { addPosTransaction, getCachedShopSnapshot, getProducts } from '../db/storage';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import { triggerLightHaptic, triggerSuccessHaptic } from '../utils/haptics';
 
@@ -30,7 +30,7 @@ const CATEGORIES = ['Semua', 'Gorengan Gurih', 'Kue Basah', 'Manis'];
  */
 export const PosScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
-  const [products, setProducts] = useState([]);
+  const [products, setProducts] = useState(() => getCachedShopSnapshot().products);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('Semua');
   const [cart, setCart] = useState({});

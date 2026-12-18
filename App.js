@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { Animated, Platform, StyleSheet, Text, View } from 'react-native';
 import {
   NavigationContainer,
   useNavigationContainerRef,
@@ -36,21 +36,22 @@ import { WelcomeScreen } from './src/screens/WelcomeScreen';
 import { COLORS, FONT, RADIUS } from './src/theme/tokens';
 
 const Stack = createNativeStackNavigator();
+const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 
 const tabTransitionOptions = ({ route }) => {
   const dir = route?.params?.tabDirection;
   if (dir === 'left') {
-    return { animation: 'slide_from_left', animationDuration: 240 };
+    return { animation: 'slide_from_left', animationDuration: 180 };
   }
   if (dir === 'right') {
-    return { animation: 'slide_from_right', animationDuration: 240 };
+    return { animation: 'slide_from_right', animationDuration: 180 };
   }
-  return { animation: 'fade_from_bottom', animationDuration: 220 };
+  return { animation: 'fade_from_bottom', animationDuration: 170 };
 };
 
 const detailSlideUpOptions = {
   animation: 'slide_from_bottom',
-  animationDuration: 260,
+  animationDuration: 240,
 };
 
 /**
@@ -68,7 +69,7 @@ const BrandedBootSplash = ({ ready, fontsLoaded, onFinished }) => {
       toValue: 1,
       tension: 88,
       friction: 7,
-      useNativeDriver: true,
+      useNativeDriver: USE_NATIVE_DRIVER,
     }).start();
 
     const pulseLoop = Animated.loop(
@@ -77,24 +78,24 @@ const BrandedBootSplash = ({ ready, fontsLoaded, onFinished }) => {
           Animated.timing(ringScale, {
             toValue: 1.18,
             duration: 620,
-            useNativeDriver: true,
+            useNativeDriver: USE_NATIVE_DRIVER,
           }),
           Animated.timing(ringOpacity, {
             toValue: 0.08,
             duration: 620,
-            useNativeDriver: true,
+            useNativeDriver: USE_NATIVE_DRIVER,
           }),
         ]),
         Animated.parallel([
           Animated.timing(ringScale, {
             toValue: 0.92,
             duration: 540,
-            useNativeDriver: true,
+            useNativeDriver: USE_NATIVE_DRIVER,
           }),
           Animated.timing(ringOpacity, {
             toValue: 0.3,
             duration: 540,
-            useNativeDriver: true,
+            useNativeDriver: USE_NATIVE_DRIVER,
           }),
         ]),
       ])
@@ -109,7 +110,7 @@ const BrandedBootSplash = ({ ready, fontsLoaded, onFinished }) => {
       Animated.timing(fadeOut, {
         toValue: 0,
         duration: 280,
-        useNativeDriver: true,
+        useNativeDriver: USE_NATIVE_DRIVER,
       }).start(() => {
         onFinished();
       });

@@ -273,4 +273,16 @@ export const buildSalesHeatmap28Days = (activities = [], refNow = new Date()) =>
   };
 };
 
+export const DEFAULT_RECEIPT_FOOTER = 'Terima kasih sudah jajan di dapur kami!';
+
+/**
+ * Hanya pakai ucapan penutup bawaan bila belum pernah diatur (undefined/null).
+ * Bila pedagang sengaja mengosongkan catatan (""), biarkan kosong tanpa mengembalikan teks bawaan.
+ */
+export const resolveReceiptFooter = (rawFooter) => {
+  if (rawFooter === undefined || rawFooter === null) {
+    return DEFAULT_RECEIPT_FOOTER;
+  }
+  return String(rawFooter).trim();
+};
 

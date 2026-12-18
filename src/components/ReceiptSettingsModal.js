@@ -14,8 +14,11 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
+import { resolveReceiptFooter } from '../utils/calculations';
 import { AppIcon } from './AppIcon';
 import { ScalePressable } from './UiPrimitives';
+
+const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 
 /**
  * ReceiptSettingsModal — Pengaturan tampilan Nota & Struk WA beserta pratinjau langsung.
@@ -31,20 +34,22 @@ export const ReceiptSettingsModal = ({ visible, profile, onClose, onSave }) => {
 
   useEffect(() => {
     if (visible) {
-      setFooterNote(
-        profile?.receiptFooter || 'Terima kasih sudah jajan di dapur kami!'
-      );
+      setFooterNote(resolveReceiptFooter(profile?.receiptFooter));
       setShowAddress(profile?.receiptShowAddress !== false);
       setShowPhone(profile?.receiptShowPhone !== false);
       slideY.setValue(320);
       fade.setValue(0);
       Animated.parallel([
-        Animated.timing(fade, { toValue: 1, duration: 190, useNativeDriver: true }),
+        Animated.timing(fade, {
+          toValue: 1,
+          duration: 190,
+          useNativeDriver: USE_NATIVE_DRIVER,
+        }),
         Animated.spring(slideY, {
           toValue: 0,
           tension: 90,
           friction: 13,
-          useNativeDriver: true,
+          useNativeDriver: USE_NATIVE_DRIVER,
         }),
       ]).start();
     }
@@ -52,8 +57,7 @@ export const ReceiptSettingsModal = ({ visible, profile, onClose, onSave }) => {
 
   const handleSave = () => {
     onSave({
-      receiptFooter:
-        footerNote.trim() || 'Terima kasih sudah jajan di dapur kami!',
+      receiptFooter: footerNote.trim(),
       receiptShowAddress: showAddress,
       receiptShowPhone: showPhone,
     });
@@ -100,7 +104,11 @@ export const ReceiptSettingsModal = ({ visible, profile, onClose, onSave }) => {
             </TouchableOpacity>
           </View>
 
-          <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          <ScrollView
+            style={styles.scrollArea}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+          >
             {/* Contoh Langsung Nota */}
             <Text style={styles.sectionLabel}>Contoh Nota</Text>
             <View style={styles.previewPaper}>
@@ -120,10 +128,12 @@ export const ReceiptSettingsModal = ({ visible, profile, onClose, onSave }) => {
                 <Text style={styles.previewItemName}>1x Pastel Sayur</Text>
                 <Text style={styles.previewItemAmt}>Rp 1.500</Text>
               </View>
-              <View style={styles.previewDash} />
-              <Text style={styles.previewFooter}>
-                {footerNote.trim() || 'Terima kasih sudah jajan di dapur kami!'}
-              </Text>
+              {footerNote.trim().length > 0 ? (
+                <>
+                  <View style={styles.previewDash} />
+                  <Text style={styles.previewFooter}>{footerNote.trim()}</Text>
+                </>
+              ) : null}
             </View>
 
             {/* Pengaturan Tampilan */}
@@ -155,11 +165,11 @@ export const ReceiptSettingsModal = ({ visible, profile, onClose, onSave }) => {
               </View>
             </View>
 
-            <Text style={styles.label}>Catatan Penutup Nota</Text>
+            <Text style={styles.label}>Catatan Penutup Nota (Opsional)</Text>
             <TextInput
               value={footerNote}
               onChangeText={setFooterNote}
-              placeholder="Terima kasih sudah jajan di dapur kami!"
+              placeholder="Kosongkan bila tidak perlu catatan penutup"
               placeholderTextColor={COLORS.inkMuted}
               multiline
               style={styles.textArea}
@@ -193,7 +203,10 @@ const styles = StyleSheet.create({
     borderTopRightRadius: RADIUS.xxl,
     paddingHorizontal: SPACING.lg,
     paddingTop: 10,
-    maxHeight: '88%',
+    maxHeight: '85%',
+  },
+  scrollArea: {
+    flexShrink: 1,
   },
   handle: {
     width: 40,

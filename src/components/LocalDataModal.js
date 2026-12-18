@@ -74,12 +74,16 @@ export const LocalDataModal = ({
       slideY.setValue(300);
       fade.setValue(0);
       Animated.parallel([
-        Animated.timing(fade, { toValue: 1, duration: 190, useNativeDriver: true }),
+        Animated.timing(fade, {
+          toValue: 1,
+          duration: 190,
+          useNativeDriver: Platform.OS !== 'web',
+        }),
         Animated.spring(slideY, {
           toValue: 0,
           tension: 92,
           friction: 13,
-          useNativeDriver: true,
+          useNativeDriver: Platform.OS !== 'web',
         }),
       ]).start();
     }
@@ -303,6 +307,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: RADIUS.xxl,
     paddingHorizontal: SPACING.lg,
     paddingTop: 6,
+    maxHeight: '85%',
   },
   handleZone: {
     paddingVertical: 10,

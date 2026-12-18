@@ -19,6 +19,8 @@ import { AppIcon } from './AppIcon';
 import { PrimaryButton } from './UiPrimitives';
 import { useSwipeDismiss } from './useSwipeDismiss';
 
+const USE_NATIVE_DRIVER = Platform.OS !== 'web';
+
 /**
  * DrawerCheckModal — Lembar Cek Laci Sore modular dengan animasi slide-up 60fps.
  */
@@ -43,11 +45,11 @@ export const DrawerCheckModal = ({
         Animated.timing(backdropOpacity, {
           toValue: 1,
           duration: 200,
-          useNativeDriver: true,
+          useNativeDriver: USE_NATIVE_DRIVER,
         }),
         Animated.spring(sheetTranslateY, {
           toValue: 0,
-          useNativeDriver: true,
+          useNativeDriver: USE_NATIVE_DRIVER,
           damping: 22,
           stiffness: 230,
           mass: 0.9,
@@ -61,12 +63,12 @@ export const DrawerCheckModal = ({
       Animated.timing(backdropOpacity, {
         toValue: 0,
         duration: 150,
-        useNativeDriver: true,
+        useNativeDriver: USE_NATIVE_DRIVER,
       }),
       Animated.timing(sheetTranslateY, {
         toValue: 400,
         duration: 170,
-        useNativeDriver: true,
+        useNativeDriver: USE_NATIVE_DRIVER,
       }),
     ]).start(() => {
       onClose && onClose();
@@ -190,6 +192,8 @@ export const DrawerCheckModal = ({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
+    width: '100%',
+    height: '100%',
     justifyContent: 'flex-end',
   },
   backdrop: {
@@ -202,6 +206,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: RADIUS.xxl,
     paddingHorizontal: SPACING.lg,
     paddingTop: 10,
+    maxHeight: '85%',
   },
   handleTouch: {
     paddingVertical: 10,

@@ -9,8 +9,10 @@ import {
 } from './formatters';
 import {
   computeWalletBalanceDelta,
+  DEFAULT_RECEIPT_FOOTER,
   extractDailySnackBreakdown,
   getPaymentMethodLabel,
+  resolveReceiptFooter,
 } from './calculations';
 
 test('formatRupiahCompact formats small, million, and billion values cleanly without truncation', () => {
@@ -159,4 +161,13 @@ test('buildSalesHeatmap28Days builds 28 deterministic cells with Periwinkle inte
   assert.equal(hm.cells[15].level, 1);
   assert.equal(hm.cells[0].level, 0);
 });
+
+test('resolveReceiptFooter returns default only when unset and preserves intentionally empty string', () => {
+  assert.equal(resolveReceiptFooter(undefined), DEFAULT_RECEIPT_FOOTER);
+  assert.equal(resolveReceiptFooter(null), DEFAULT_RECEIPT_FOOTER);
+  assert.equal(resolveReceiptFooter(''), '');
+  assert.equal(resolveReceiptFooter('   '), '');
+  assert.equal(resolveReceiptFooter('  Hatur nuhun!  '), 'Hatur nuhun!');
+});
+
 

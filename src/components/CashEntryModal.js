@@ -36,6 +36,7 @@ const INCOME_CATEGORIES = [
 ];
 
 const cleanDigits = (text = '') => String(text).replace(/[^0-9]/g, '');
+const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 
 /**
  * CashEntryModal — Lembar Catat Kas Manual (+ Uang Masuk / - Uang Keluar) dengan animasi slide-up 60fps.
@@ -62,12 +63,16 @@ export const CashEntryModal = ({ visible, onClose, onSubmit }) => {
       slideY.setValue(320);
       fade.setValue(0);
       Animated.parallel([
-        Animated.timing(fade, { toValue: 1, duration: 200, useNativeDriver: true }),
+        Animated.timing(fade, {
+          toValue: 1,
+          duration: 200,
+          useNativeDriver: USE_NATIVE_DRIVER,
+        }),
         Animated.spring(slideY, {
           toValue: 0,
           tension: 92,
           friction: 13,
-          useNativeDriver: true,
+          useNativeDriver: USE_NATIVE_DRIVER,
         }),
       ]).start();
     }
@@ -300,6 +305,8 @@ export const CashEntryModal = ({ visible, onClose, onSubmit }) => {
 const styles = StyleSheet.create({
   overlayWrap: {
     flex: 1,
+    width: '100%',
+    height: '100%',
     justifyContent: 'flex-end',
   },
   backdrop: {
@@ -312,7 +319,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: RADIUS.xxl,
     paddingHorizontal: SPACING.lg,
     paddingTop: 10,
-    maxHeight: '88%',
+    maxHeight: '85%',
   },
   handleTouch: {
     paddingVertical: 10,

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Text, Animated, Platform, StyleSheet } from 'react-native';
+import { View, Text, Animated, Easing, Platform, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { COLORS, FONT, RADIUS } from '../theme/tokens';
@@ -23,14 +23,16 @@ export const TAB_ROUTE_TO_KEY = {
   Settings: 'Settings',
 };
 
-const SLOT_WIDTH = 64;
+const SLOT_WIDTH = 68;
 const SLOT_HEIGHT = 52;
-const SLOT_GAP = 2;
+const SLOT_GAP = 1;
 const SLOT_STRIDE = SLOT_WIDTH + SLOT_GAP;
+const USE_NATIVE_DRIVER = Platform.OS !== 'web';
+const DOCK_GLIDE_DURATION = 170;
 
 /**
  * BottomDockNav — Floating Pill Dock frosted glass dengan label 1 kata yang jelas
- * serta warna aktif Deep Pandan (#115E48) dan spring sliding indicator 60fps.
+ * serta warna aktif Deep Pandan (#115E48) dan animasi geser durasi tetap 170ms.
  */
 export const BottomDockNav = ({ activeTab = 'Home', onSelectTab, navigation }) => {
   const insets = useSafeAreaInsets();
@@ -44,24 +46,22 @@ export const BottomDockNav = ({ activeTab = 'Home', onSelectTab, navigation }) =
 
   useEffect(() => {
     const targetX = activeIndex * SLOT_STRIDE;
-    Animated.spring(slideAnim, {
+    Animated.timing(slideAnim, {
       toValue: targetX,
-      useNativeDriver: Platform.OS !== 'web',
-      damping: 19,
-      stiffness: 230,
-      mass: 0.85,
+      duration: DOCK_GLIDE_DURATION,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: USE_NATIVE_DRIVER,
     }).start();
   }, [activeIndex, slideAnim]);
 
   const handlePress = (tab, targetIndex) => {
     if (targetIndex === activeIndex) return;
     triggerLightHaptic();
-    Animated.spring(slideAnim, {
+    Animated.timing(slideAnim, {
       toValue: targetIndex * SLOT_STRIDE,
-      useNativeDriver: Platform.OS !== 'web',
-      damping: 19,
-      stiffness: 230,
-      mass: 0.85,
+      duration: DOCK_GLIDE_DURATION,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: USE_NATIVE_DRIVER,
     }).start();
     const tabDirection = targetIndex > activeIndex ? 'right' : 'left';
     if (onSelectTab) {
@@ -132,6 +132,8 @@ export const BottomDockNav = ({ activeTab = 'Home', onSelectTab, navigation }) =
                         isActive && styles.tabLabelActive,
                       ]}
                       numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.85}
                     >
                       {tab.label}
                     </Text>
@@ -178,7 +180,7 @@ const styles = StyleSheet.create({
     borderRadius: 31,
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.98)',
-    paddingHorizontal: 6,
+    paddingHorizontal: 5,
     paddingVertical: 5,
     overflow: 'hidden',
   },
@@ -219,6 +221,9 @@ const styles = StyleSheet.create({
     fontFamily: FONT.medium,
     fontSize: 12,
     lineHeight: 14,
+    letterSpacing: -0.3,
+    paddingHorizontal: 2,
+    textAlign: 'center',
     color: '#666B74',
   },
   tabLabelActive: {

@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   ScrollView,
   Animated,
+  Platform,
   StyleSheet,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,6 +14,8 @@ import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import { AppIcon } from './AppIcon';
 import { ScalePressable } from './UiPrimitives';
 import { useSwipeDismiss } from './useSwipeDismiss';
+
+const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 
 const getInitials = (name = 'KB') => {
   const parts = String(name).trim().split(/\s+/).filter(Boolean);
@@ -35,12 +38,16 @@ export const SavedShopsModal = ({ visible, shops = [], onClose, onSelectShop }) 
       slideY.setValue(280);
       fade.setValue(0);
       Animated.parallel([
-        Animated.timing(fade, { toValue: 1, duration: 190, useNativeDriver: true }),
+        Animated.timing(fade, {
+          toValue: 1,
+          duration: 190,
+          useNativeDriver: USE_NATIVE_DRIVER,
+        }),
         Animated.spring(slideY, {
           toValue: 0,
           tension: 92,
           friction: 13,
-          useNativeDriver: true,
+          useNativeDriver: USE_NATIVE_DRIVER,
         }),
       ]).start();
     }

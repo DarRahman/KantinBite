@@ -9,7 +9,7 @@ import { LocalDataModal } from '../components/LocalDataModal';
 import { PinChangeModal } from '../components/PinChangeModal';
 import { ProfileEditModal } from '../components/ProfileEditModal';
 import { ReceiptSettingsModal } from '../components/ReceiptSettingsModal';
-import { AboutAppModal, QuickGuideModal } from '../components/SettingsInfoModals';
+import { QuickGuideModal } from '../components/SettingsInfoModals';
 import {
   SettingsMenuRow,
   SettingsProfileCard,
@@ -21,11 +21,13 @@ import {
   deleteShop,
   exportBackupJSON,
   getActiveShopId,
+  getCachedShopSnapshot,
   getProfile,
   getShops,
   resetAllData,
   restoreBackupJSON,
   saveProfile,
+  setSessionHideBalance,
   switchActiveShop,
 } from '../db/storage';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
@@ -38,9 +40,12 @@ import { triggerLightHaptic } from '../utils/haptics';
  */
 export const SettingsScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
-  const [profile, setProfile] = useState(null);
-  const [shops, setShops] = useState([]);
-  const [activeShopId, setActiveShopId] = useState('');
+  const [initSnap] = useState(() => getCachedShopSnapshot());
+  const [profile, setProfile] = useState(() => initSnap.profile);
+  const [shops, setShops] = useState(() => initSnap.shops);
+  const [activeShopId, setActiveShopId] = useState(
+    () => initSnap.shopId || initSnap.profile?.id || ''
+  );
   const [bannerMsg, setBannerMsg] = useState('');
 
   const [profileModalOpen, setProfileModalOpen] = useState(false);
@@ -50,7 +55,6 @@ export const SettingsScreen = ({ navigation }) => {
   const [pinModalMode, setPinModalMode] = useState('');
   const [localDataOpen, setLocalDataOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
-  const [aboutOpen, setAboutOpen] = useState(false);
 
   const loadData = useCallback(async () => {
     const [p, shopList, currentId] = await Promise.all([
@@ -223,7 +227,7 @@ export const SettingsScreen = ({ navigation }) => {
           />
           <SettingsMenuRow
             icon="cashier"
-            title="Aturan Bawaan Titip Kantin"
+            title="Potongan & Jam Antar"
             subtitle={defaultCutText}
             onPress={() => setConsignmentModalOpen(true)}
           />
@@ -234,6 +238,7 @@ export const SettingsScreen = ({ navigation }) => {
             value={Boolean(profile?.hideBalanceOnLaunch)}
             onValueChange={(val) => {
               triggerLightHaptic();
+              setSessionHideBalance(val);
               updateProfilePrefs(
                 { hideBalanceOnLaunch: val },
                 val
@@ -294,12 +299,6 @@ export const SettingsScreen = ({ navigation }) => {
             title="Panduan Singkat Penggunaan"
             subtitle="Langkah harian dari belanja subuh hingga cek laci sore"
             onPress={() => setGuideOpen(true)}
-          />
-          <SettingsMenuRow
-            icon="alert-circle"
-            title="Tentang KantinBite"
-            subtitle="Versi 2.0.0"
-            onPress={() => setAboutOpen(true)}
             showDivider={false}
           />
         </View>
@@ -339,7 +338,7 @@ export const SettingsScreen = ({ navigation }) => {
         profile={profile}
         onClose={() => setConsignmentModalOpen(false)}
         onSave={(updates) =>
-          updateProfilePrefs(updates, 'Aturan bawaan titip kantin diperbarui.')
+          updateProfilePrefs(updates, 'Potongan & jam antar diperbarui.')
         }
       />
 
@@ -363,7 +362,6 @@ export const SettingsScreen = ({ navigation }) => {
       />
 
       <QuickGuideModal visible={guideOpen} onClose={() => setGuideOpen(false)} />
-      <AboutAppModal visible={aboutOpen} onClose={() => setAboutOpen(false)} />
     </View>
   );
 };

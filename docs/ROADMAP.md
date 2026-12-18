@@ -109,6 +109,15 @@ Peta jalan pengerjaan bertahap **KantinBite 2.0** di atas Expo SDK 58 (*Clean Co
 
 ---
 
+## Fase 5A-6 — Pemolesan UX Android, Cache Memori Instan, Fix Nota Kosong & Modal Web/Android *(Selesai)*
+- [x] **Navbar Bawah Presisi & Cepat (`BottomDockNav`):** Melebarkan slot & menyetel skala teks agar seluruh 5 label (*Beranda, Titip, Kasir, Resep, Toko*) muat rapi di dalam pil aktif Android tanpa meluber, serta mengganti animasi spring panjang menjadi `Animated.timing` 170ms (`Easing.out(Easing.cubic)`) yang seragam cepat untuk lompatan tab dekat maupun jauh.
+- [x] **Cache Memori Instan & Status Sembunyikan Saldo (`src/db/storage.js`):** Menambahkan lapisan cache sinkron di memori per toko aktif agar perpindahan antar tab tidak lagi mengalami *flash* `"Rp 0"` atau tampilan kosong, sekaligus menjaga status tombol mata sembunyikan saldo tetap aktif lintas tab selama sesi berjalan.
+- [x] **Perbaikan Catatan Penutup Nota Kosong (`ReceiptSettingsModal` & `ReceiptScreen`):** Memisahkan nilai belum diatur (`undefined`/`null`) dari sengaja dikosongkan (`""`) melalui `resolveReceiptFooter`, sehingga saat dikosongkan catatan penutup beserta garis pemisahnya tidak muncul di pratinjau maupun teks Nota WA.
+- [x] **Penyederhanaan Pengaturan & Ritme Titip Kantin:** Menghapus baris & modal *"Tentang KantinBite"*, menyederhanakan label menjadi *"Potongan & Jam Antar"*, menenangkan tombol `"WA"` kartu mitra aktif ke gaya outline sekunder, dan merapatkan bagian atas `ConsignmentScreen` agar kartu jajanan langsung tampak di atas lipatan layar 390dp.
+- [x] **Perbaikan Modal Web 390×844 & Android:** Menyelaraskan `useNativeDriver: Platform.OS !== 'web'` dan batas `maxHeight: '85%'` dengan gulir internal pada `PosCheckoutModal`, `useSwipeDismiss`, serta seluruh bottom sheet agar latar redup, pilihan Tunai/QRIS, dan tombol konfirmasi tidak pernah terpotong.
+
+---
+
 ## Fase 5B — Migrasi Penyimpanan ke `expo-sqlite` *(Terencana)*
 - [ ] Migrasi lapisan penyimpanan multi-toko dari `AsyncStorage` ke basis data lokal `expo-sqlite` dengan skema relasional ber-`shop_id` dan migrasi data otomatis tanpa kehilangan catatan.
 

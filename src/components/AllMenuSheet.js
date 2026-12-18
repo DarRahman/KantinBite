@@ -6,6 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
   Animated,
+  Platform,
   StyleSheet,
   Pressable,
 } from 'react-native';
@@ -16,6 +17,8 @@ import { AppIcon } from './AppIcon';
 import { MenuDuotoneIcon } from './MenuDuotoneIcon';
 import { ScalePressable } from './UiPrimitives';
 import { useSwipeDismiss } from './useSwipeDismiss';
+
+const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 
 const MENU_GROUPS = [
   {
@@ -70,11 +73,11 @@ export const AllMenuSheet = ({
         Animated.timing(backdropOpacity, {
           toValue: 1,
           duration: 210,
-          useNativeDriver: true,
+          useNativeDriver: USE_NATIVE_DRIVER,
         }),
         Animated.spring(sheetTranslateY, {
           toValue: 0,
-          useNativeDriver: true,
+          useNativeDriver: USE_NATIVE_DRIVER,
           damping: 22,
           stiffness: 230,
           mass: 0.9,
@@ -88,12 +91,12 @@ export const AllMenuSheet = ({
       Animated.timing(backdropOpacity, {
         toValue: 0,
         duration: 160,
-        useNativeDriver: true,
+        useNativeDriver: USE_NATIVE_DRIVER,
       }),
       Animated.timing(sheetTranslateY, {
         toValue: 440,
         duration: 180,
-        useNativeDriver: true,
+        useNativeDriver: USE_NATIVE_DRIVER,
       }),
     ]).start(() => {
       onClose && onClose();
@@ -197,6 +200,8 @@ export const AllMenuSheet = ({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
+    width: '100%',
+    height: '100%',
     justifyContent: 'flex-end',
   },
   backdrop: {
@@ -208,7 +213,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: RADIUS.xxl,
     borderTopRightRadius: RADIUS.xxl,
     paddingTop: 4,
-    maxHeight: '84%',
+    maxHeight: '85%',
   },
   handleTouch: {
     paddingVertical: 10,

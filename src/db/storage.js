@@ -234,6 +234,87 @@ const normalizeConsignmentSession = (session, partnerId) => {
 };
 
 // ============================================================
+// IN-MEMORY CACHE SINKRON & STATUS SESI (ZERO FLASH ANTAR TAB)
+// ============================================================
+
+const EMPTY_CASHFLOW_SNAPSHOT = {
+  walletBalance: 0,
+  totalIncomeToday: 0,
+  totalExpenseToday: 0,
+  weeklyTrend: [],
+  activities: [],
+};
+
+const memoryCache = {
+  activeShopId: '',
+  shops: [],
+  byShop: {},
+  sessionHideBalance: {},
+};
+
+const getOrCreateShopCache = (shopId) => {
+  if (!shopId) return null;
+  if (!memoryCache.byShop[shopId]) {
+    memoryCache.byShop[shopId] = {
+      profile: null,
+      cashflow: null,
+      products: null,
+      canteens: null,
+      consignment: null,
+      stockItems: null,
+      marketItems: null,
+      debts: null,
+      drawerCheck: undefined,
+    };
+  }
+  return memoryCache.byShop[shopId];
+};
+
+const setShopCachePart = (shopId, partKey, value) => {
+  const bucket = getOrCreateShopCache(shopId);
+  if (bucket) {
+    bucket[partKey] = value;
+  }
+};
+
+export const getSessionHideBalance = () => {
+  const shopId = memoryCache.activeShopId;
+  if (!shopId) return false;
+  if (typeof memoryCache.sessionHideBalance[shopId] === 'boolean') {
+    return memoryCache.sessionHideBalance[shopId];
+  }
+  return Boolean(memoryCache.byShop[shopId]?.profile?.hideBalanceOnLaunch);
+};
+
+export const setSessionHideBalance = (nextVal) => {
+  const shopId = memoryCache.activeShopId;
+  const boolVal = Boolean(nextVal);
+  if (shopId) {
+    memoryCache.sessionHideBalance[shopId] = boolVal;
+  }
+  return boolVal;
+};
+
+export const getCachedShopSnapshot = () => {
+  const shopId = memoryCache.activeShopId || '';
+  const bucket = shopId ? memoryCache.byShop[shopId] : null;
+  return {
+    shopId,
+    shops: Array.isArray(memoryCache.shops) ? memoryCache.shops : [],
+    profile: bucket?.profile || null,
+    cashflow: bucket?.cashflow || EMPTY_CASHFLOW_SNAPSHOT,
+    products: Array.isArray(bucket?.products) ? bucket.products : [],
+    canteens: Array.isArray(bucket?.canteens) ? bucket.canteens : [],
+    consignment: bucket?.consignment || {},
+    stockItems: Array.isArray(bucket?.stockItems) ? bucket.stockItems : [],
+    marketItems: Array.isArray(bucket?.marketItems) ? bucket.marketItems : [],
+    debts: Array.isArray(bucket?.debts) ? bucket.debts : [],
+    drawerCheck: bucket?.drawerCheck ?? null,
+    hideBalance: getSessionHideBalance(),
+  };
+};
+
+// ============================================================
 // MULTI-SHOP REGISTRY & SESSION API (SIAP MIGRASI SQLITE 5B)
 // ============================================================
 
@@ -241,21 +322,27 @@ export const getShops = async () => {
   try {
     const raw = await AsyncStorage.getItem(META_KEYS.SHOPS);
     const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
+    const list = Array.isArray(parsed) ? parsed : [];
+    memoryCache.shops = list;
+    return list;
   } catch {
     return [];
   }
 };
 
 const saveShopsRegistry = async (shops) => {
-  await AsyncStorage.setItem(META_KEYS.SHOPS, JSON.stringify(shops || []));
-  return shops;
+  const list = shops || [];
+  memoryCache.shops = list;
+  await AsyncStorage.setItem(META_KEYS.SHOPS, JSON.stringify(list));
+  return list;
 };
 
 export const getActiveShopId = async () => {
   try {
     const id = await AsyncStorage.getItem(META_KEYS.ACTIVE_SHOP_ID);
-    return id || '';
+    const clean = id || '';
+    memoryCache.activeShopId = clean;
+    return clean;
   } catch {
     return '';
   }
@@ -264,6 +351,7 @@ export const getActiveShopId = async () => {
 const resolveShopId = async () => {
   const id = await getActiveShopId();
   if (id) return id;
+  memoryCache.activeShopId = DEMO_SHOP_ID;
   return DEMO_SHOP_ID;
 };
 
@@ -271,6 +359,56 @@ export const getActiveShop = async () => {
   const [id, shops] = await Promise.all([getActiveShopId(), getShops()]);
   if (!id) return null;
   return shops.find((s) => s.id === id) || null;
+};
+
+export const preloadActiveShopCache = async (shopIdOverride = '', resetHideFlag = false) => {
+  try {
+    const shopId = shopIdOverride || (await getActiveShopId());
+    if (!shopId) return null;
+    memoryCache.activeShopId = shopId;
+    const [
+      shops,
+      profile,
+      cashflow,
+      products,
+      canteens,
+      consignment,
+      stockItems,
+      marketItems,
+      debts,
+      drawerCheck,
+    ] = await Promise.all([
+      getShops(),
+      getProfile(),
+      getCashflow(),
+      getProducts(),
+      getCanteens(),
+      getConsignment(),
+      getStockItems(),
+      getMarketItems(),
+      getDebts(),
+      getDrawerCheck(),
+    ]);
+    memoryCache.shops = shops;
+    const bucket = getOrCreateShopCache(shopId);
+    if (bucket) {
+      bucket.profile = profile;
+      bucket.cashflow = cashflow;
+      bucket.products = products;
+      bucket.canteens = canteens;
+      bucket.consignment = consignment;
+      bucket.stockItems = stockItems;
+      bucket.marketItems = marketItems;
+      bucket.debts = debts;
+      bucket.drawerCheck = drawerCheck;
+    }
+    if (resetHideFlag || typeof memoryCache.sessionHideBalance[shopId] !== 'boolean') {
+      memoryCache.sessionHideBalance[shopId] = Boolean(profile?.hideBalanceOnLaunch);
+    }
+    return getCachedShopSnapshot();
+  } catch {
+    return null;
+  }
 };
 
 const seedDemoShopIfNeeded = async (forceReset = false) => {
@@ -332,6 +470,9 @@ export const initStorage = async () => {
     if (activeId === DEMO_SHOP_ID && !shops.some((s) => s.id === DEMO_SHOP_ID)) {
       await seedDemoShopIfNeeded(false);
     }
+    if (activeId) {
+      await preloadActiveShopCache(activeId);
+    }
   } catch (err) {
     console.error('Storage Init Error:', err);
   }
@@ -353,6 +494,7 @@ export const getBootSession = async () => {
     }
     const found = shops.find((s) => s.id === activeId);
     if (!found) {
+      memoryCache.activeShopId = '';
       await AsyncStorage.removeItem(META_KEYS.ACTIVE_SHOP_ID);
       return {
         activeShopId: '',
@@ -362,7 +504,8 @@ export const getBootSession = async () => {
         initialRoute: 'Welcome',
       };
     }
-    const profile = await getProfile();
+    await preloadActiveShopCache(activeId);
+    const profile = memoryCache.byShop[activeId]?.profile || (await getProfile());
     const needsPin = Boolean(profile?.pinEnabled && profile?.pin);
     return {
       activeShopId: activeId,
@@ -437,6 +580,19 @@ export const createFreshShop = async ({
   const updatedShops = [shopMeta, ...existingShops.filter((s) => s.id !== shopId)];
   await saveShopsRegistry(updatedShops);
   await AsyncStorage.setItem(META_KEYS.ACTIVE_SHOP_ID, shopId);
+  memoryCache.activeShopId = shopId;
+  memoryCache.byShop[shopId] = {
+    profile,
+    cashflow,
+    products: [],
+    canteens: [],
+    consignment: {},
+    stockItems: [],
+    marketItems: [],
+    debts: [],
+    drawerCheck: null,
+  };
+  memoryCache.sessionHideBalance[shopId] = Boolean(profile.hideBalanceOnLaunch);
 
   return { shop: shopMeta, profile };
 };
@@ -444,7 +600,9 @@ export const createFreshShop = async ({
 export const enterDemoShop = async () => {
   const demoMeta = await seedDemoShopIfNeeded(false);
   await AsyncStorage.setItem(META_KEYS.ACTIVE_SHOP_ID, DEMO_SHOP_ID);
-  const profile = await getProfile();
+  memoryCache.activeShopId = DEMO_SHOP_ID;
+  await preloadActiveShopCache(DEMO_SHOP_ID, true);
+  const profile = memoryCache.byShop[DEMO_SHOP_ID]?.profile || (await getProfile());
   return { shop: demoMeta, profile };
 };
 
@@ -458,11 +616,14 @@ export const switchActiveShop = async (shopId) => {
     await seedDemoShopIfNeeded(false);
   }
   await AsyncStorage.setItem(META_KEYS.ACTIVE_SHOP_ID, shopId);
-  const profile = await getProfile();
+  memoryCache.activeShopId = shopId;
+  await preloadActiveShopCache(shopId, true);
+  const profile = memoryCache.byShop[shopId]?.profile || (await getProfile());
   return { shop: target, profile };
 };
 
 export const clearActiveShopSession = async () => {
+  memoryCache.activeShopId = '';
   await AsyncStorage.removeItem(META_KEYS.ACTIVE_SHOP_ID);
   return true;
 };
@@ -470,11 +631,14 @@ export const clearActiveShopSession = async () => {
 export const deleteShop = async (shopId) => {
   const keysToRemove = Object.values(SHOP_PARTS).map((part) => getShopKey(shopId, part));
   await AsyncStorage.multiRemove(keysToRemove);
+  delete memoryCache.byShop[shopId];
+  delete memoryCache.sessionHideBalance[shopId];
   const shops = await getShops();
   const remaining = shops.filter((s) => s.id !== shopId);
   await saveShopsRegistry(remaining);
   const activeId = await getActiveShopId();
   if (activeId === shopId) {
+    memoryCache.activeShopId = '';
     await AsyncStorage.removeItem(META_KEYS.ACTIVE_SHOP_ID);
   }
   return remaining;
@@ -490,18 +654,22 @@ export const getProfile = async () => {
     const raw = await AsyncStorage.getItem(getShopKey(shopId, SHOP_PARTS.PROFILE));
     if (raw) {
       const parsed = JSON.parse(raw);
-      return {
+      const result = {
         ...DEFAULT_SHOP_PREFS,
         pinEnabled: Boolean(parsed.pinEnabled),
         isDemoMode: shopId === DEMO_SHOP_ID || Boolean(parsed.isDemoMode),
         ...parsed,
       };
+      setShopCachePart(shopId, 'profile', result);
+      return result;
     }
     if (shopId === DEMO_SHOP_ID) {
       await seedDemoShopIfNeeded(false);
-      return createDemoProfile();
+      const demo = createDemoProfile();
+      setShopCachePart(shopId, 'profile', demo);
+      return demo;
     }
-    return {
+    const fallback = {
       ...DEFAULT_SHOP_PREFS,
       id: shopId,
       businessName: 'Dapur Kue',
@@ -512,6 +680,8 @@ export const getProfile = async () => {
       phone: '',
       address: '',
     };
+    setShopCachePart(shopId, 'profile', fallback);
+    return fallback;
   } catch {
     return createDemoProfile();
   }
@@ -526,6 +696,7 @@ export const saveProfile = async (newProfile) => {
       getShopKey(shopId, SHOP_PARTS.PROFILE),
       JSON.stringify(merged)
     );
+    setShopCachePart(shopId, 'profile', merged);
 
     const shops = await getShops();
     if (shops.some((s) => s.id === shopId)) {
@@ -551,8 +722,10 @@ export const getCanteens = async () => {
   try {
     const shopId = await resolveShopId();
     const raw = await AsyncStorage.getItem(getShopKey(shopId, SHOP_PARTS.CANTEENS));
-    if (raw !== null) return JSON.parse(raw);
-    return shopId === DEMO_SHOP_ID ? createDemoCanteens() : [];
+    const list =
+      raw !== null ? JSON.parse(raw) : shopId === DEMO_SHOP_ID ? createDemoCanteens() : [];
+    setShopCachePart(shopId, 'canteens', list);
+    return list;
   } catch {
     return [];
   }
@@ -561,11 +734,13 @@ export const getCanteens = async () => {
 export const saveCanteens = async (list) => {
   try {
     const shopId = await resolveShopId();
+    const safeList = list || [];
     await AsyncStorage.setItem(
       getShopKey(shopId, SHOP_PARTS.CANTEENS),
-      JSON.stringify(list || [])
+      JSON.stringify(safeList)
     );
-    return list || [];
+    setShopCachePart(shopId, 'canteens', safeList);
+    return safeList;
   } catch {
     return list || [];
   }
@@ -636,16 +811,19 @@ export const getCashflow = async () => {
   try {
     const shopId = await resolveShopId();
     const raw = await AsyncStorage.getItem(getShopKey(shopId, SHOP_PARTS.CASHFLOW));
+    let result;
     if (raw) {
-      return hydrateCashflow(JSON.parse(raw));
-    }
-    if (shopId === DEMO_SHOP_ID) {
-      return hydrateCashflow({
+      result = hydrateCashflow(JSON.parse(raw));
+    } else if (shopId === DEMO_SHOP_ID) {
+      result = hydrateCashflow({
         walletBalance: 888000,
         activities: createDemoActivities(),
       });
+    } else {
+      result = createEmptyCashflow(0);
     }
-    return createEmptyCashflow(0);
+    setShopCachePart(shopId, 'cashflow', result);
+    return result;
   } catch {
     return createEmptyCashflow(0);
   }
@@ -657,6 +835,7 @@ const saveCashflowRaw = async (shopId, cashflow) => {
     getShopKey(shopId, SHOP_PARTS.CASHFLOW),
     JSON.stringify(hydrated)
   );
+  setShopCachePart(shopId, 'cashflow', hydrated);
   return hydrated;
 };
 
@@ -809,14 +988,18 @@ export const getProducts = async () => {
   try {
     const shopId = await resolveShopId();
     const raw = await AsyncStorage.getItem(getShopKey(shopId, SHOP_PARTS.PRODUCTS));
+    let list;
     if (raw === null) {
-      return shopId === DEMO_SHOP_ID ? createDemoProducts() : [];
+      list = shopId === DEMO_SHOP_ID ? createDemoProducts() : [];
+    } else {
+      const parsed = JSON.parse(raw);
+      list = (parsed || []).map((p) => ({
+        ...p,
+        name: normalizeSnackName(p.name),
+      }));
     }
-    const parsed = JSON.parse(raw);
-    return (parsed || []).map((p) => ({
-      ...p,
-      name: normalizeSnackName(p.name),
-    }));
+    setShopCachePart(shopId, 'products', list);
+    return list;
   } catch {
     return [];
   }
@@ -840,6 +1023,7 @@ export const addProduct = async (prod) => {
       getShopKey(shopId, SHOP_PARTS.PRODUCTS),
       JSON.stringify(updated)
     );
+    setShopCachePart(shopId, 'products', updated);
     return updated;
   } catch {
     return [];
@@ -855,6 +1039,7 @@ export const deleteProduct = async (productId) => {
       getShopKey(shopId, SHOP_PARTS.PRODUCTS),
       JSON.stringify(updated)
     );
+    setShopCachePart(shopId, 'products', updated);
     return updated;
   } catch {
     return [];
@@ -878,6 +1063,7 @@ export const decrementProductsStock = async (cartItems) => {
       getShopKey(shopId, SHOP_PARTS.PRODUCTS),
       JSON.stringify(updated)
     );
+    setShopCachePart(shopId, 'products', updated);
     return updated;
   } catch {
     return [];
@@ -902,6 +1088,7 @@ export const getConsignment = async () => {
     for (const [key, val] of Object.entries(parsed || {})) {
       normalized[key] = normalizeConsignmentSession(val, key);
     }
+    setShopCachePart(shopId, 'consignment', normalized);
     return normalized;
   } catch {
     return {};
@@ -919,6 +1106,7 @@ export const saveConsignment = async (sessionMap) => {
       getShopKey(shopId, SHOP_PARTS.CONSIGNMENT),
       JSON.stringify(normalized)
     );
+    setShopCachePart(shopId, 'consignment', normalized);
     return normalized;
   } catch {
     return sessionMap || {};
@@ -959,8 +1147,10 @@ export const getStockItems = async () => {
   try {
     const shopId = await resolveShopId();
     const raw = await AsyncStorage.getItem(getShopKey(shopId, SHOP_PARTS.STOCK_ITEMS));
-    if (raw !== null) return JSON.parse(raw);
-    return shopId === DEMO_SHOP_ID ? createDemoStockItems() : [];
+    const list =
+      raw !== null ? JSON.parse(raw) : shopId === DEMO_SHOP_ID ? createDemoStockItems() : [];
+    setShopCachePart(shopId, 'stockItems', list);
+    return list;
   } catch {
     return [];
   }
@@ -969,11 +1159,13 @@ export const getStockItems = async () => {
 export const saveStockItems = async (items) => {
   try {
     const shopId = await resolveShopId();
+    const safeList = items || [];
     await AsyncStorage.setItem(
       getShopKey(shopId, SHOP_PARTS.STOCK_ITEMS),
-      JSON.stringify(items || [])
+      JSON.stringify(safeList)
     );
-    return items || [];
+    setShopCachePart(shopId, 'stockItems', safeList);
+    return safeList;
   } catch {
     return items || [];
   }
@@ -1072,8 +1264,10 @@ export const getMarketItems = async () => {
   try {
     const shopId = await resolveShopId();
     const raw = await AsyncStorage.getItem(getShopKey(shopId, SHOP_PARTS.MARKET_ITEMS));
-    if (raw !== null) return JSON.parse(raw);
-    return shopId === DEMO_SHOP_ID ? createDemoMarketItems() : [];
+    const list =
+      raw !== null ? JSON.parse(raw) : shopId === DEMO_SHOP_ID ? createDemoMarketItems() : [];
+    setShopCachePart(shopId, 'marketItems', list);
+    return list;
   } catch {
     return [];
   }
@@ -1082,11 +1276,13 @@ export const getMarketItems = async () => {
 export const saveMarketItems = async (items) => {
   try {
     const shopId = await resolveShopId();
+    const safeList = items || [];
     await AsyncStorage.setItem(
       getShopKey(shopId, SHOP_PARTS.MARKET_ITEMS),
-      JSON.stringify(items || [])
+      JSON.stringify(safeList)
     );
-    return items || [];
+    setShopCachePart(shopId, 'marketItems', safeList);
+    return safeList;
   } catch {
     return items || [];
   }
@@ -1096,8 +1292,10 @@ export const getDebts = async () => {
   try {
     const shopId = await resolveShopId();
     const raw = await AsyncStorage.getItem(getShopKey(shopId, SHOP_PARTS.DEBTS));
-    if (raw !== null) return JSON.parse(raw);
-    return shopId === DEMO_SHOP_ID ? createDemoDebts() : [];
+    const list =
+      raw !== null ? JSON.parse(raw) : shopId === DEMO_SHOP_ID ? createDemoDebts() : [];
+    setShopCachePart(shopId, 'debts', list);
+    return list;
   } catch {
     return [];
   }
@@ -1106,11 +1304,13 @@ export const getDebts = async () => {
 export const saveDebts = async (debts) => {
   try {
     const shopId = await resolveShopId();
+    const safeList = debts || [];
     await AsyncStorage.setItem(
       getShopKey(shopId, SHOP_PARTS.DEBTS),
-      JSON.stringify(debts || [])
+      JSON.stringify(safeList)
     );
-    return debts || [];
+    setShopCachePart(shopId, 'debts', safeList);
+    return safeList;
   } catch {
     return debts || [];
   }
@@ -1165,8 +1365,10 @@ export const getDrawerCheck = async () => {
   try {
     const shopId = await resolveShopId();
     const raw = await AsyncStorage.getItem(getShopKey(shopId, SHOP_PARTS.DRAWER_CHECK));
-    if (raw !== null) return JSON.parse(raw);
-    return shopId === DEMO_SHOP_ID ? createDemoDrawerCheck() : null;
+    const record =
+      raw !== null ? JSON.parse(raw) : shopId === DEMO_SHOP_ID ? createDemoDrawerCheck() : null;
+    setShopCachePart(shopId, 'drawerCheck', record);
+    return record;
   } catch {
     return null;
   }
@@ -1193,6 +1395,7 @@ export const saveDrawerCheck = async (systemBalance, physicalAmount) => {
       getShopKey(shopId, SHOP_PARTS.DRAWER_CHECK),
       JSON.stringify(record)
     );
+    setShopCachePart(shopId, 'drawerCheck', record);
     return record;
   } catch {
     return null;
@@ -1204,6 +1407,7 @@ export const resetAllData = async () => {
     const shopId = await resolveShopId();
     if (shopId === DEMO_SHOP_ID) {
       await seedDemoShopIfNeeded(true);
+      await preloadActiveShopCache(DEMO_SHOP_ID);
       return true;
     }
     const currentProfile = await getProfile();
@@ -1220,6 +1424,7 @@ export const resetAllData = async () => {
       [getShopKey(shopId, SHOP_PARTS.DRAWER_CHECK), JSON.stringify(null)],
     ];
     await AsyncStorage.multiSet(pairs);
+    await preloadActiveShopCache(shopId);
     return true;
   } catch {
     return false;
@@ -1300,6 +1505,7 @@ export const restoreBackupJSON = async (jsonString) => {
         JSON.stringify(data.drawerCheck)
       );
     }
+    await preloadActiveShopCache(shopId);
     return true;
   } catch (err) {
     console.error('Restore Backup Error:', err);

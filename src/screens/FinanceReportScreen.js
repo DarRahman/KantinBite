@@ -26,6 +26,7 @@ import { ScalePressable } from '../components/UiPrimitives';
 import {
   addManualCashTransaction,
   deleteCashflowActivity,
+  getCachedShopSnapshot,
   getCashflow,
 } from '../db/storage';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
@@ -52,7 +53,9 @@ const getActivityDate = (act) => {
 export const FinanceReportScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
   const [period, setPeriod] = useState('7d');
-  const [activities, setActivities] = useState([]);
+  const [activities, setActivities] = useState(
+    () => getCachedShopSnapshot().cashflow?.activities || []
+  );
   const [cashModalVisible, setCashModalVisible] = useState(false);
   const [selectedActivity, setSelectedActivity] = useState(null);
 

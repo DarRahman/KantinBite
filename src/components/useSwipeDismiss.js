@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { Animated, PanResponder } from 'react-native';
+import { Animated, PanResponder, Platform } from 'react-native';
+
+const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 
 /**
  * useSwipeDismiss — Hook PanResponder aman (Android, iOS & Web) untuk menarik
@@ -40,7 +42,7 @@ export const useSwipeDismiss = (visibleOrOnClose, maybeOnClose, threshold = 78) 
             Animated.timing(dragY, {
               toValue: 320,
               duration: 180,
-              useNativeDriver: true,
+              useNativeDriver: USE_NATIVE_DRIVER,
             }).start(() => {
               dragY.setValue(0);
               onCloseRef.current?.();
@@ -50,7 +52,7 @@ export const useSwipeDismiss = (visibleOrOnClose, maybeOnClose, threshold = 78) 
               toValue: 0,
               tension: 110,
               friction: 14,
-              useNativeDriver: true,
+              useNativeDriver: USE_NATIVE_DRIVER,
             }).start();
           }
         },
@@ -59,7 +61,7 @@ export const useSwipeDismiss = (visibleOrOnClose, maybeOnClose, threshold = 78) 
             toValue: 0,
             tension: 110,
             friction: 14,
-            useNativeDriver: true,
+            useNativeDriver: USE_NATIVE_DRIVER,
           }).start();
         },
       }),

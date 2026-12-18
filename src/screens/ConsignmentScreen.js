@@ -18,6 +18,7 @@ import {
 import {
   addDebtRecord,
   addIncomeTransaction,
+  getCachedShopSnapshot,
   getCanteens,
   getConsignment,
   getProducts,
@@ -49,10 +50,17 @@ const formatWaNumber = (raw = '') => {
  */
 export const ConsignmentScreen = ({ navigation, route }) => {
   const insets = useSafeAreaInsets();
-  const [canteens, setCanteens] = useState([]);
-  const [products, setProducts] = useState([]);
-  const [sessionMap, setSessionMap] = useState({});
-  const [selectedPartnerId, setSelectedPartnerId] = useState('');
+  const [initSnap] = useState(() => getCachedShopSnapshot());
+  const [canteens, setCanteens] = useState(() => initSnap.canteens);
+  const [products, setProducts] = useState(() => initSnap.products);
+  const [sessionMap, setSessionMap] = useState(() => initSnap.consignment);
+  const [selectedPartnerId, setSelectedPartnerId] = useState(() => {
+    const paramPartner = route?.params?.canteenId;
+    if (paramPartner && initSnap.canteens.some((c) => c.id === paramPartner)) {
+      return paramPartner;
+    }
+    return initSnap.canteens[0]?.id || '';
+  });
   const [mode, setMode] = useState('afternoon');
   const [settlementChoice, setSettlementChoice] = useState('paid');
   const [selectedDateISO, setSelectedDateISO] = useState(() => new Date().toISOString());
@@ -432,11 +440,11 @@ export const ConsignmentScreen = ({ navigation, route }) => {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: COLORS.bgPure },
   scrollContent: { paddingHorizontal: SPACING.base },
-  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
+  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
   title: { fontFamily: FONT.extraBold, fontSize: 22, lineHeight: 28, letterSpacing: -0.5, color: COLORS.inkPrimary },
   subtitle: { fontFamily: FONT.regular, fontSize: 13, lineHeight: 18, color: COLORS.inkSecondary, marginTop: 2 },
   debtPill: {
-    minHeight: 40,
+    minHeight: 38,
     paddingHorizontal: 13,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.bgCanvas,
@@ -447,8 +455,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   debtPillText: { fontFamily: FONT.semiBold, fontSize: 12, lineHeight: 16, color: COLORS.inkPrimary },
-  datePickerWrap: { marginTop: 12 },
-  itemsHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 16, marginBottom: 10 },
+  datePickerWrap: { marginTop: 8 },
+  itemsHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12, marginBottom: 8 },
   sectionTitle: { fontFamily: FONT.bold, fontSize: 15, lineHeight: 20, color: COLORS.inkPrimary },
   sectionSub: { fontFamily: FONT.regular, fontSize: 12, lineHeight: 16, color: COLORS.inkSecondary, marginTop: 2 },
   addSnackBtn: {

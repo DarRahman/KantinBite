@@ -29,6 +29,7 @@ import { ScalePressable } from '../components/UiPrimitives';
 import {
   addManualCashTransaction,
   deleteCashflowActivity,
+  getCachedShopSnapshot,
   getCanteens,
   getCashflow,
   getConsignment,
@@ -36,7 +37,9 @@ import {
   getDrawerCheck,
   getProducts,
   getProfile,
+  getSessionHideBalance,
   saveDrawerCheck,
+  setSessionHideBalance,
 } from '../db/storage';
 import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
 
@@ -60,25 +63,23 @@ const getCompactGreeting = (ownerName = 'Bunda') => {
 
 export const DashboardScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
-  const [profile, setProfile] = useState({
-    businessName: 'Dapur Berkah Bunda',
-    ownerName: 'Bunda Sumiati',
-    pinEnabled: false,
-  });
-  const [cashflow, setCashflow] = useState({
-    walletBalance: 0,
-    totalIncomeToday: 0,
-    totalExpenseToday: 0,
-    weeklyTrend: [],
-    activities: [],
-  });
-  const [products, setProducts] = useState([]);
-  const [canteens, setCanteens] = useState([]);
-  const [consignment, setConsignment] = useState({});
-  const [debts, setDebts] = useState([]);
-  const [drawerCheck, setDrawerCheck] = useState(null);
+  const [initSnap] = useState(() => getCachedShopSnapshot());
+  const [profile, setProfile] = useState(
+    () =>
+      initSnap.profile || {
+        businessName: 'Dapur Berkah Bunda',
+        ownerName: 'Bunda Sumiati',
+        pinEnabled: false,
+      }
+  );
+  const [cashflow, setCashflow] = useState(() => initSnap.cashflow);
+  const [products, setProducts] = useState(() => initSnap.products);
+  const [canteens, setCanteens] = useState(() => initSnap.canteens);
+  const [consignment, setConsignment] = useState(() => initSnap.consignment);
+  const [debts, setDebts] = useState(() => initSnap.debts);
+  const [drawerCheck, setDrawerCheck] = useState(() => initSnap.drawerCheck);
 
-  const [hideBalance, setHideBalance] = useState(false);
+  const [hideBalance, setHideBalance] = useState(() => initSnap.hideBalance);
   const [searchQuery, setSearchQuery] = useState('');
   const [drawerModalVisible, setDrawerModalVisible] = useState(false);
   const [cashModalVisible, setCashModalVisible] = useState(false);
@@ -102,9 +103,7 @@ export const DashboardScreen = ({ navigation }) => {
     setConsignment(cons);
     setDebts(dbs);
     setDrawerCheck(dc);
-    if (p?.hideBalanceOnLaunch) {
-      setHideBalance(true);
-    }
+    setHideBalance(getSessionHideBalance());
   }, []);
 
   useFocusEffect(
@@ -294,7 +293,13 @@ export const DashboardScreen = ({ navigation }) => {
             <HeroBalanceCard
               balance={cashflow.walletBalance}
               hideBalance={hideBalance}
-              onToggleHide={() => setHideBalance((prev) => !prev)}
+              onToggleHide={() => {
+                setHideBalance((prev) => {
+                  const next = !prev;
+                  setSessionHideBalance(next);
+                  return next;
+                });
+              }}
               drawerCheck={drawerCheck}
               onOpenDrawerCheck={() => setDrawerModalVisible(true)}
               onOpenCashEntry={() => setCashModalVisible(true)}

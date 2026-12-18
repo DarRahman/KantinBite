@@ -25,6 +25,7 @@ const PAYMENT_METHODS = [
   { value: 'cash', label: 'Tunai' },
   { value: 'qris', label: 'QRIS' },
 ];
+const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 
 /**
  * PosCheckoutModal — Panel pembayaran cepat Kasir Lapak dengan animasi slide-up 60fps,
@@ -56,11 +57,11 @@ export const PosCheckoutModal = ({
         Animated.timing(backdropOpacity, {
           toValue: 1,
           duration: 200,
-          useNativeDriver: true,
+          useNativeDriver: USE_NATIVE_DRIVER,
         }),
         Animated.spring(sheetTranslateY, {
           toValue: 0,
-          useNativeDriver: true,
+          useNativeDriver: USE_NATIVE_DRIVER,
           damping: 22,
           stiffness: 230,
           mass: 0.9,
@@ -74,12 +75,12 @@ export const PosCheckoutModal = ({
       Animated.timing(backdropOpacity, {
         toValue: 0,
         duration: 150,
-        useNativeDriver: true,
+        useNativeDriver: USE_NATIVE_DRIVER,
       }),
       Animated.timing(sheetTranslateY, {
         toValue: 480,
         duration: 170,
-        useNativeDriver: true,
+        useNativeDriver: USE_NATIVE_DRIVER,
       }),
     ]).start(() => {
       onClose && onClose();
@@ -164,6 +165,7 @@ export const PosCheckoutModal = ({
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             style={styles.scrollArea}
+            contentContainerStyle={styles.scrollContent}
           >
             {/* Ringkasan Item */}
             <View style={styles.summaryCard}>
@@ -347,6 +349,8 @@ export const PosCheckoutModal = ({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
+    width: '100%',
+    height: '100%',
     justifyContent: 'flex-end',
   },
   backdrop: {
@@ -358,11 +362,12 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: RADIUS.xxl,
     borderTopRightRadius: RADIUS.xxl,
     paddingHorizontal: SPACING.lg,
-    paddingTop: 10,
-    maxHeight: '86%',
+    paddingTop: 6,
+    maxHeight: '85%',
+    overflow: 'hidden',
   },
   handleTouch: {
-    paddingVertical: 10,
+    paddingVertical: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -376,7 +381,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 14,
+    marginBottom: 10,
   },
   title: {
     fontFamily: FONT.bold,
@@ -421,14 +426,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   scrollArea: {
-    marginBottom: 14,
+    flexShrink: 1,
+    marginBottom: 12,
+  },
+  scrollContent: {
+    paddingBottom: 4,
   },
   summaryCard: {
     backgroundColor: COLORS.bgCanvas,
     borderRadius: RADIUS.lg,
     paddingHorizontal: 14,
-    paddingVertical: 10,
-    marginBottom: 16,
+    paddingVertical: 8,
+    marginBottom: 12,
   },
   itemRow: {
     flexDirection: 'row',
@@ -490,29 +499,29 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 18,
     color: COLORS.inkPrimary,
-    marginBottom: 8,
+    marginBottom: 6,
   },
   cashInput: {
-    minHeight: 52,
+    minHeight: 48,
     backgroundColor: COLORS.bgCanvas,
     borderRadius: RADIUS.lg,
     paddingHorizontal: 16,
     fontFamily: FONT.bold,
-    fontSize: 20,
-    lineHeight: 26,
+    fontSize: 19,
+    lineHeight: 24,
     color: COLORS.inkPrimary,
     fontVariant: ['tabular-nums'],
-    marginBottom: 12,
+    marginBottom: 10,
   },
   quickGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: 14,
+    gap: 7,
+    marginBottom: 10,
   },
   quickChip: {
-    minHeight: 38,
-    paddingHorizontal: 14,
+    minHeight: 36,
+    paddingHorizontal: 13,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.bgCanvas,
     alignItems: 'center',
@@ -524,13 +533,13 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.pill,
     padding: 4,
     gap: 4,
-    marginBottom: 14,
+    marginBottom: 12,
     borderWidth: 1,
     borderColor: COLORS.borderSubtle,
   },
   methodBtn: {
     flex: 1,
-    minHeight: 42,
+    minHeight: 40,
     borderRadius: RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
@@ -554,7 +563,7 @@ const styles = StyleSheet.create({
     gap: 12,
     backgroundColor: COLORS.bgCanvas,
     borderRadius: RADIUS.lg,
-    padding: 14,
+    padding: 13,
     borderWidth: 1,
     borderColor: COLORS.borderSubtle,
   },
@@ -600,8 +609,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     borderRadius: RADIUS.lg,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
   },
   changeLabel: {
     fontFamily: FONT.semiBold,
@@ -610,11 +619,11 @@ const styles = StyleSheet.create({
   },
   changeVal: {
     fontFamily: FONT.extraBold,
-    fontSize: 18,
-    lineHeight: 24,
+    fontSize: 17,
+    lineHeight: 22,
     fontVariant: ['tabular-nums'],
   },
   submitBtn: {
-    minHeight: 54,
+    minHeight: 52,
   },
 });
