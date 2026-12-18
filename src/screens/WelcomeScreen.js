@@ -128,13 +128,6 @@ export const WelcomeScreen = ({ navigation }) => {
           { opacity: topOpacity, transform: [{ translateY: topY }] },
         ]}
       >
-        <View style={styles.brandRow}>
-          <View style={styles.brandMark}>
-            <Text style={styles.brandMarkText}>KB</Text>
-          </View>
-          <Text style={styles.brandText}>KantinBite</Text>
-        </View>
-
         <Text style={styles.headline}>
           Kelola Kue &{'\n'}Setoran Kantin{'\n'}Lebih Mudah
         </Text>
@@ -230,35 +223,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   topBlock: {
-    marginTop: 6,
-  },
-  brandRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 18,
-  },
-  brandMark: {
-    width: 26,
-    height: 26,
-    borderRadius: 8,
-    backgroundColor: COLORS.accentPandan,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  brandMarkText: {
-    fontFamily: FONT.extraBold,
-    fontSize: 12,
-    lineHeight: 15,
-    color: COLORS.inkInverse,
-    letterSpacing: -0.4,
-  },
-  brandText: {
-    fontFamily: FONT.bold,
-    fontSize: 15,
-    lineHeight: 20,
-    letterSpacing: -0.25,
-    color: COLORS.inkPrimary,
+    marginTop: 12,
   },
   headline: {
     fontFamily: FONT.extraBold,

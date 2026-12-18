@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Platform, StyleSheet, Text, View } from 'react-native';
+import { Animated, Platform, StyleSheet, View } from 'react-native';
 import {
   NavigationContainer,
   useNavigationContainerRef,
@@ -34,7 +34,7 @@ import { SettingsScreen } from './src/screens/SettingsScreen';
 import { ShopSetupScreen } from './src/screens/ShopSetupScreen';
 import { StockScreen } from './src/screens/StockScreen';
 import { WelcomeScreen } from './src/screens/WelcomeScreen';
-import { COLORS, FONT, RADIUS } from './src/theme/tokens';
+import { COLORS } from './src/theme/tokens';
 
 const Stack = createNativeStackNavigator();
 const USE_NATIVE_DRIVER = Platform.OS !== 'web';
@@ -56,10 +56,10 @@ const detailSlideUpOptions = {
 };
 
 /**
- * BrandedBootSplash — Layar pembuka bermerek putih bersih dengan logo monogram KB
- * memantul lembut (spring pulse) lalu memudar halus masuk ke layar awal.
+ * BrandedBootSplash — Layar pembuka bermerek putih bersih dengan simbol tudung saji
+ * memantul lembut (spring pulse) tanpa teks tambahan, lalu memudar halus.
  */
-const BrandedBootSplash = ({ ready, fontsLoaded, onFinished }) => {
+const BrandedBootSplash = ({ ready, onFinished }) => {
   const fadeOut = useRef(new Animated.Value(1)).current;
   const logoScale = useRef(new Animated.Value(0.76)).current;
   const ringScale = useRef(new Animated.Value(0.88)).current;
@@ -143,14 +143,6 @@ const BrandedBootSplash = ({ ready, fontsLoaded, onFinished }) => {
         >
           <BrandMark size={64} color={COLORS.inkInverse} cutoutColor={COLORS.accentPandan} />
         </Animated.View>
-        <Text
-          style={[
-            styles.splashBrandName,
-            fontsLoaded && { fontFamily: FONT.bold },
-          ]}
-        >
-          KantinBite
-        </Text>
       </View>
     </Animated.View>
   );
@@ -327,7 +319,6 @@ export default function App() {
         {!splashDone ? (
           <BrandedBootSplash
             ready={Boolean(appReady)}
-            fontsLoaded={Boolean(fontsLoaded)}
             onFinished={() => setSplashDone(true)}
           />
         ) : null}
@@ -354,11 +345,10 @@ const styles = StyleSheet.create({
   },
   splashHalo: {
     position: 'absolute',
-    width: 108,
-    height: 108,
+    width: 112,
+    height: 112,
     borderRadius: 34,
     backgroundColor: COLORS.accentPandanSoft,
-    top: -16,
   },
   splashMonogram: {
     width: 82,
@@ -367,12 +357,6 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.accentPandan,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 16,
-  },
-  splashBrandName: {
-    fontSize: 17,
-    lineHeight: 22,
-    letterSpacing: -0.3,
-    color: COLORS.inkPrimary,
+    overflow: 'hidden',
   },
 });
