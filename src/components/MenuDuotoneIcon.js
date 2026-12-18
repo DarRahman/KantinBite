@@ -3,29 +3,14 @@ import { View, StyleSheet } from 'react-native';
 import Svg, { Path, Circle, Rect, Line, Polyline, G } from 'react-native-svg';
 import { COLORS, RADIUS } from '../theme/tokens';
 
-const ICON_PALETTE = {
-  kasir: { bg: '#E6F4EE', stroke: '#115E48' },
-  titip: { bg: '#E8F1FD', stroke: '#1D4ED8' },
-  belanja: { bg: '#FEF3D6', stroke: '#B45309' },
-  hpp: { bg: '#EFEAFC', stroke: '#6D28D9' },
-  stok: { bg: '#E6F6F5', stroke: '#0F766E' },
-  piutang: { bg: '#FDECEC', stroke: '#BE123C' },
-  laporan: { bg: '#EAEFFB', stroke: '#3730A3' },
-  mitra: { bg: '#EAF5EC', stroke: '#15803D' },
-  racik: { bg: '#FBF0E6', stroke: '#C2410C' },
-  laci: { bg: '#E6F4EE', stroke: '#115E48' },
-  pengaturan: { bg: '#EFF1F5', stroke: '#374151' },
-  kunci: { bg: '#F3EFFA', stroke: '#5B21B6' },
-  semua: { bg: '#F0F2F4', stroke: COLORS.inkPrimary },
-};
+const MONO_CIRCLE_BG = '#F3F3F5';
 
 /**
- * MenuDuotoneIcon — Ikon garis presisi dengan sentuhan warna pastel lembut
- * yang berbeda & serasi per fungsi (terinspirasi kemudahan pindai GoFood Merchant).
+ * MenuDuotoneIcon — Ikon garis monokrom Charcoal (#121212) tajam dan seragam
+ * di atas lingkaran netral tenang (#F3F3F5), selaras dengan Onigakari & Sales Management.
  */
 export const MenuDuotoneIcon = ({ name = 'kasir', size = 21, containerSize = 46 }) => {
-  const palette = ICON_PALETTE[name] || ICON_PALETTE.semua;
-  const stroke = palette.stroke;
+  const stroke = COLORS.inkPrimary;
   const common = {
     stroke,
     strokeWidth: 1.9,
@@ -167,7 +152,7 @@ export const MenuDuotoneIcon = ({ name = 'kasir', size = 21, containerSize = 46 
           width: containerSize,
           height: containerSize,
           borderRadius: RADIUS.pill,
-          backgroundColor: palette.bg,
+          backgroundColor: MONO_CIRCLE_BG,
         },
       ]}
     >

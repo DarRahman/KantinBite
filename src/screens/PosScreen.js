@@ -359,27 +359,32 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   catRow: {
-    paddingHorizontal: SPACING.base,
-    gap: 8,
+    paddingLeft: SPACING.base,
+    paddingRight: SPACING.xl,
+    gap: 6,
   },
   catPill: {
     minHeight: 38,
-    paddingHorizontal: 15,
+    paddingHorizontal: 12,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.bgCanvas,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
     alignItems: 'center',
     justifyContent: 'center',
   },
   catPillActive: {
     backgroundColor: COLORS.charcoal,
+    borderColor: COLORS.charcoal,
   },
   catPillText: {
     fontFamily: FONT.semiBold,
-    fontSize: 13,
-    lineHeight: 17,
+    fontSize: 12,
+    lineHeight: 16,
     color: COLORS.inkSecondary,
   },
   catPillTextActive: {
+    fontFamily: FONT.bold,
     color: COLORS.inkInverse,
   },
 });

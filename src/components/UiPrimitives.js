@@ -142,13 +142,13 @@ export const PrimaryButton = ({
 
 export const StatusBadge = ({ label, tone = 'neutral', style }) => {
   const palette = {
-    success: { bg: COLORS.accentEmeraldSoft, text: COLORS.accentEmerald },
-    pandan: { bg: COLORS.accentPandanSoft, text: COLORS.accentPandan },
-    danger: { bg: COLORS.accentDangerSoft, text: COLORS.accentDanger },
-    amber: { bg: COLORS.accentAmberSoft, text: COLORS.accentAmber },
+    success: { bg: COLORS.badgeMint, text: COLORS.inkPrimary },
+    pandan: { bg: COLORS.badgeMint, text: COLORS.inkPrimary },
+    danger: { bg: COLORS.badgeCoral, text: COLORS.inkPrimary },
+    amber: { bg: COLORS.badgeCoral, text: COLORS.inkPrimary },
     dark: { bg: COLORS.charcoal, text: COLORS.inkInverse },
-    neutral: { bg: COLORS.bgSurfaceSubtle, text: COLORS.inkSecondary },
-  }[tone] || { bg: COLORS.bgSurfaceSubtle, text: COLORS.inkSecondary };
+    neutral: { bg: COLORS.badgeNeutral, text: COLORS.inkPrimary },
+  }[tone] || { bg: COLORS.badgeNeutral, text: COLORS.inkPrimary };
 
   return (
     <View style={[styles.badge, { backgroundColor: palette.bg }, style]}>
@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   badgeText: {
-    fontFamily: FONT.semiBold,
+    fontFamily: FONT.bold,
     fontSize: 12,
     lineHeight: 16,
     fontVariant: ['tabular-nums'],

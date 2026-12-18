@@ -305,12 +305,13 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   catRow: {
-    paddingHorizontal: SPACING.base,
-    gap: 8,
+    paddingLeft: SPACING.base,
+    paddingRight: SPACING.xl,
+    gap: 6,
   },
   catPill: {
-    minHeight: 40,
-    paddingHorizontal: 15,
+    minHeight: 38,
+    paddingHorizontal: 12,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.bgCanvas,
     borderWidth: 1,
@@ -324,11 +325,12 @@ const styles = StyleSheet.create({
   },
   catPillText: {
     fontFamily: FONT.semiBold,
-    fontSize: 13,
-    lineHeight: 17,
+    fontSize: 12,
+    lineHeight: 16,
     color: COLORS.inkSecondary,
   },
   catPillTextActive: {
+    fontFamily: FONT.bold,
     color: COLORS.inkInverse,
   },
   listWrap: {

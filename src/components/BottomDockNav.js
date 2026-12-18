@@ -44,14 +44,9 @@ export const BottomDockNav = ({ activeTab = 'Home', onSelectTab, navigation }) =
 
   useEffect(() => {
     const targetX = activeIndex * SLOT_STRIDE;
-    if (Platform.OS === 'web') {
-      slideAnim.stopAnimation();
-      slideAnim.setValue(targetX);
-      return;
-    }
     Animated.spring(slideAnim, {
       toValue: targetX,
-      useNativeDriver: true,
+      useNativeDriver: Platform.OS !== 'web',
       damping: 19,
       stiffness: 230,
       mass: 0.85,
@@ -61,10 +56,13 @@ export const BottomDockNav = ({ activeTab = 'Home', onSelectTab, navigation }) =
   const handlePress = (tab, targetIndex) => {
     if (targetIndex === activeIndex) return;
     triggerLightHaptic();
-    if (Platform.OS === 'web') {
-      slideAnim.stopAnimation();
-      slideAnim.setValue(targetIndex * SLOT_STRIDE);
-    }
+    Animated.spring(slideAnim, {
+      toValue: targetIndex * SLOT_STRIDE,
+      useNativeDriver: Platform.OS !== 'web',
+      damping: 19,
+      stiffness: 230,
+      mass: 0.85,
+    }).start();
     const tabDirection = targetIndex > activeIndex ? 'right' : 'left';
     if (onSelectTab) {
       onSelectTab(tab.route, tabDirection);

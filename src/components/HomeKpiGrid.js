@@ -290,8 +290,8 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   pctChip: {
-    backgroundColor: COLORS.accentEmeraldSoft,
-    paddingHorizontal: 7,
+    backgroundColor: COLORS.badgeMint,
+    paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: RADIUS.pill,
   },
@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
     fontFamily: FONT.bold,
     fontSize: 12,
     lineHeight: 15,
-    color: COLORS.accentEmerald,
+    color: COLORS.inkPrimary,
     fontVariant: ['tabular-nums'],
   },
   sub: {

@@ -37,17 +37,27 @@ export const COLORS = {
   accentAmber: '#B45309',
   accentAmberSoft: '#FEF3C7',
 
+  // Pil Lencana Solid Tajam (Persis +2.5% / -2.5% Sales Management)
+  badgeMint: '#86EFAC',
+  badgeCoral: '#F29C96',
+  badgeNeutral: '#EFEFF3',
+
   // Kartu Metrik Tonal Lembut (2x2 KPI Grid)
   tileSage: '#EAF5F0',
   tileRose: '#FBECEB',
   tileSand: '#F7F1E8',
   tileLilac: '#EFEDF8',
 
-  // Grafik Tren (Palet Segar Sales Management: Soft Coral + Periwinkle)
+  // Grafik Tren & Peta Ramai 28 Hari (Soft Coral + Skala Periwinkle)
   chartBar: '#F29C96',
   chartCoral: '#F29C96',
   chartActive: '#B9B6F8',
   chartTrack: '#F2F4F5',
+  heat0: '#F4F4F7',
+  heat1: '#E6E5FC',
+  heat2: '#CFCBFA',
+  heat3: '#B9B6F8',
+  heat4: '#9590F4',
 
   // Floating Pill Dock
   pillDockBg: '#EFF1F3',

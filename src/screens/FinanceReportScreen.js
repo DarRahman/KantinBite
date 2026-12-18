@@ -20,6 +20,7 @@ import {
 } from '../components/FinanceCalendarCard';
 import { FinanceKpiGrid } from '../components/FinanceKpiGrid';
 import { FinanceTransactionList } from '../components/FinanceTransactionList';
+import { SalesHeatmapCard } from '../components/SalesHeatmapCard';
 import { TransactionDetailModal } from '../components/TransactionDetailModal';
 import { ScalePressable } from '../components/UiPrimitives';
 import {
@@ -355,6 +356,8 @@ export const FinanceReportScreen = ({ navigation }) => {
               title={barChartConfig.title}
               subtitle={barChartConfig.subtitle}
             />
+
+            <SalesHeatmapCard activities={activities} />
 
             <IncomeDonutCard
               posAmount={metrics.posAmount}

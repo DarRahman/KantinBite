@@ -228,16 +228,16 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   demoBadge: {
-    paddingHorizontal: 8,
+    paddingHorizontal: 9,
     paddingVertical: 2,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accentPandanSoft,
+    backgroundColor: COLORS.badgeNeutral,
   },
   demoBadgeText: {
     fontFamily: FONT.bold,
     fontSize: 12,
     lineHeight: 15,
-    color: COLORS.accentPandan,
+    color: COLORS.inkPrimary,
   },
   ownerName: {
     fontFamily: FONT.medium,
@@ -321,7 +321,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgCanvas,
+    backgroundColor: COLORS.badgeNeutral,
   },
   rightBadgeText: {
     fontFamily: FONT.bold,

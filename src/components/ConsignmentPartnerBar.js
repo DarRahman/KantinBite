@@ -37,36 +37,69 @@ export const ConsignmentPartnerBar = ({
         </ScalePressable>
       </View>
 
-      {/* Chip Pilihan Kantin Ringkas Tanpa Terpotong */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.chipsRow}
-        style={styles.scroll}
-      >
-        {canteens.map((c) => {
-          const isSelected = activeCanteen && c.id === activeCanteen.id;
-          return (
-            <ScalePressable
-              key={c.id}
-              scaleTo={0.95}
-              onPress={() => {
-                triggerLightHaptic();
-                onSelect && onSelect(c.id);
-              }}
-              accessibilityLabel={c.name}
-            >
-              <View style={[styles.chip, isSelected && styles.chipActive]}>
-                <Text
-                  style={[styles.chipText, isSelected && styles.chipTextActive]}
-                >
-                  {c.name}
-                </Text>
-              </View>
-            </ScalePressable>
-          );
-        })}
-      </ScrollView>
+      {/* Chip Pilihan Kantin Utuh Tanpa Terpotong di Tepi Kanan */}
+      {canteens.length <= 6 ? (
+        <View style={styles.chipsWrap}>
+          {canteens.map((c) => {
+            const isSelected = activeCanteen && c.id === activeCanteen.id;
+            return (
+              <ScalePressable
+                key={c.id}
+                scaleTo={0.95}
+                onPress={() => {
+                  triggerLightHaptic();
+                  onSelect && onSelect(c.id);
+                }}
+                accessibilityLabel={c.name}
+              >
+                <View style={[styles.chip, isSelected && styles.chipActive]}>
+                  <Text
+                    style={[
+                      styles.chipText,
+                      isSelected && styles.chipTextActive,
+                    ]}
+                  >
+                    {c.name}
+                  </Text>
+                </View>
+              </ScalePressable>
+            );
+          })}
+        </View>
+      ) : (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.chipsRow}
+          style={styles.scroll}
+        >
+          {canteens.map((c) => {
+            const isSelected = activeCanteen && c.id === activeCanteen.id;
+            return (
+              <ScalePressable
+                key={c.id}
+                scaleTo={0.95}
+                onPress={() => {
+                  triggerLightHaptic();
+                  onSelect && onSelect(c.id);
+                }}
+                accessibilityLabel={c.name}
+              >
+                <View style={[styles.chip, isSelected && styles.chipActive]}>
+                  <Text
+                    style={[
+                      styles.chipText,
+                      isSelected && styles.chipTextActive,
+                    ]}
+                  >
+                    {c.name}
+                  </Text>
+                </View>
+              </ScalePressable>
+            );
+          })}
+        </ScrollView>
+      )}
 
       {/* 1 Kartu Detail Mitra Aktif — Utuh Tanpa Terpotong */}
       {activeCanteen ? (
@@ -145,14 +178,21 @@ const styles = StyleSheet.create({
   scroll: {
     marginHorizontal: -SPACING.base,
   },
+  chipsWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    paddingBottom: 2,
+  },
   chipsRow: {
-    paddingHorizontal: SPACING.base,
+    paddingLeft: SPACING.base,
+    paddingRight: SPACING.xl,
     gap: 8,
     paddingBottom: 4,
   },
   chip: {
-    minHeight: 40,
-    paddingHorizontal: 15,
+    minHeight: 38,
+    paddingHorizontal: 13,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.bgCanvas,
     borderWidth: 1,
@@ -166,11 +206,12 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontFamily: FONT.semiBold,
-    fontSize: 13,
-    lineHeight: 18,
+    fontSize: 12,
+    lineHeight: 17,
     color: COLORS.inkSecondary,
   },
   chipTextActive: {
+    fontFamily: FONT.bold,
     color: COLORS.inkInverse,
   },
   activeInfoCard: {

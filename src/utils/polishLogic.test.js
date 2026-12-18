@@ -128,3 +128,35 @@ test('computeWalletBalanceDelta updates drawer cash for Tunai/expense and leaves
   assert.equal(getPaymentMethodLabel('cash'), 'Tunai');
   assert.equal(getPaymentMethodLabel(undefined), 'Tunai');
 });
+
+test('buildSalesHeatmap28Days builds 28 deterministic cells with Periwinkle intensity levels 0..4', async () => {
+  const { buildSalesHeatmap28Days } = await import('./calculations');
+  const refNow = new Date(2026, 11, 18, 12, 0, 0); // 18 Des 2026
+  const makeIso = (daysAgo) =>
+    new Date(2026, 11, 18 - daysAgo, 10, 0, 0).toISOString();
+
+  const activities = [
+    { id: 'o1', type: 'income', source: 'opening_balance', amount: 500000, dateISO: makeIso(0) },
+    { id: 'a1', type: 'income', source: 'pos', amount: 400000, dateISO: makeIso(0) }, // peak -> level 4
+    { id: 'a2', type: 'income', source: 'pos', amount: 300000, dateISO: makeIso(2) }, // 0.75 -> level 3
+    { id: 'a3', type: 'income', source: 'consignment', amount: 160000, dateISO: makeIso(5) }, // 0.40 -> level 2
+    { id: 'a4', type: 'income', source: 'pos', amount: 60000, dateISO: makeIso(10) }, // 0.15 -> level 1
+    { id: 'e1', type: 'expense', source: 'market', amount: 50000, dateISO: makeIso(12) }, // expense only -> level 1
+    { id: 'old', type: 'income', source: 'pos', amount: 999000, dateISO: makeIso(35) }, // outside 28d window
+  ];
+
+  const hm = buildSalesHeatmap28Days(activities, refNow);
+  assert.equal(hm.cells.length, 28);
+  assert.equal(hm.totalTx, 5);
+  assert.equal(hm.activeDays, 5);
+  assert.equal(hm.totalIncome, 920000);
+  assert.equal(hm.busiestCell?.income, 400000);
+  assert.equal(hm.cells[27].isToday, true);
+  assert.equal(hm.cells[27].level, 4);
+  assert.equal(hm.cells[25].level, 3);
+  assert.equal(hm.cells[22].level, 2);
+  assert.equal(hm.cells[17].level, 1);
+  assert.equal(hm.cells[15].level, 1);
+  assert.equal(hm.cells[0].level, 0);
+});
+

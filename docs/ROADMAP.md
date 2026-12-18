@@ -100,6 +100,15 @@ Peta jalan pengerjaan bertahap **KantinBite 2.0** di atas Expo SDK 58 (*Clean Co
 
 ---
 
+## Fase 5A-5 — Sentuhan Penutup Presisi: Pil Solid Tajam, Grid Monokrom, Spring Dock & Peta Ramai 28 Hari *(Selesai)*
+- [x] **Pil Lencana Solid Tajam:** Mengganti seluruh lencana pastel pudar (`StatusBadge`, persentase `90%`, delta grafik `+20%`/`-5%`, `Kasir`/`Titip`, `Toko Contoh`, `Aktif`, `QRIS`) menjadi pil solid kontras tinggi (`#86EFAC` mint solid, `#F29C96` Soft Coral solid, `#EFEFF3` netral solid dengan tinta Charcoal `#121212`) persis referensi *Sales Management*.
+- [x] **Grid 4×2 Monokrom & Header Beranda Ringkas:** Mengembalikan seluruh ikon `HomeMenuGrid` & `AllMenuSheet` ke garis Charcoal `#121212` seragam di lingkaran `#F3F3F5`, serta merapikan header Beranda menjadi pil profil usaha kiri + 2 tombol utilitas kanan (**Kunci / Ganti Toko** dan tombol cepat **`+` Catat Kas**).
+- [x] **Animasi Spring `BottomDockNav` Lintas Platform:** Menghidupkan kembali `Animated.spring` mulus pada indikator pil aktif di Android maupun Expo Web (`useNativeDriver: Platform.OS !== 'web'`).
+- [x] **Kartu "Peta Ramai Jualan" 28 Hari (`SalesHeatmapCard`):** Menambahkan grid 4×7 kotak membulat skala Periwinkle interaktif di `FinanceReportScreen` berbasis data transaksi nyata (`buildSalesHeatmap28Days`).
+- [x] **Perbaikan Chip Tepi Kanan 390dp & Tombol Rekap Sore:** Membebaskan chip kategori (`PosScreen`, `HppScreen`) dan chip mitra (`ConsignmentPartnerBar`) dari potongan tepi kanan `390dp`, serta mengganti tombol `Lunas Tunai` / `Catat Piutang` di `ConsignmentSummaryCard` ke gaya putih bersih bertepi Charcoal tegas.
+
+---
+
 ## Fase 5B — Migrasi Penyimpanan ke `expo-sqlite` *(Terencana)*
 - [ ] Migrasi lapisan penyimpanan multi-toko dari `AsyncStorage` ke basis data lokal `expo-sqlite` dengan skema relasional ber-`shop_id` dan migrasi data otomatis tanpa kehilangan catatan.
 

@@ -93,19 +93,15 @@ export const PeriodBarChart = ({
                 styles.deltaPill,
                 {
                   backgroundColor: isPositive
-                    ? COLORS.accentEmeraldSoft
-                    : COLORS.accentDangerSoft,
+                    ? COLORS.badgeMint
+                    : COLORS.badgeCoral,
                 },
               ]}
             >
               <Text
                 style={[
                   styles.deltaText,
-                  {
-                    color: isPositive
-                      ? COLORS.accentEmerald
-                      : COLORS.accentDanger,
-                  },
+                  { color: COLORS.inkPrimary },
                 ]}
               >
                 {isPositive ? `+${deltaPct}%` : `${deltaPct}%`}

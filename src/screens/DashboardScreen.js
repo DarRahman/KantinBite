@@ -244,12 +244,12 @@ export const DashboardScreen = ({ navigation }) => {
               </View>
             </ScalePressable>
             <ScalePressable
-              onPress={() => navigateContextual('Settings')}
+              onPress={() => setCashModalVisible(true)}
               scaleTo={0.92}
-              accessibilityLabel="Pengaturan toko"
+              accessibilityLabel="Catat kas cepat"
             >
               <View style={styles.circleBtn}>
-                <AppIcon name="settings" size={18} color={COLORS.inkPrimary} />
+                <AppIcon name="plus" size={19} color={COLORS.inkPrimary} />
               </View>
             </ScalePressable>
           </View>
@@ -392,7 +392,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 10,
-    marginBottom: 12,
+    marginBottom: 14,
   },
   profilePillWrap: {
     flex: 1,
@@ -457,11 +457,11 @@ const styles = StyleSheet.create({
   },
   compactGreeting: {
     fontFamily: FONT.bold,
-    fontSize: 18,
-    lineHeight: 24,
+    fontSize: 19,
+    lineHeight: 25,
     letterSpacing: -0.35,
     color: COLORS.inkPrimary,
-    marginBottom: 12,
+    marginBottom: 14,
   },
   searchBar: {
     minHeight: 46,

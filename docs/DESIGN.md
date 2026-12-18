@@ -29,12 +29,16 @@ Sistem desain ini memadukan ketajaman editorial **`ref_01_onigakari_pos.png` (*S
 ### Kartu Metrik Tonal Hidup (50:50 Sejajar) & Grafik
 | Token | Hex | Peran |
 |---|---|---|
+| `badgeMint` | `#86EFAC` | **Pil lencana solid positif** (`90%`, `+20%`, `Aktif`, `Kasir`, `LUNAS`) dengan tinta Charcoal `#121212` |
+| `badgeCoral` | `#F29C96` | **Pil lencana solid negatif/peringatan** (`-5%`, `Belum Lunas`, `Menipis`) dengan tinta Charcoal `#121212` |
+| `badgeNeutral` | `#EFEFF3` | **Pil lencana solid netral/channel** (`Titip`, `Toko Contoh`, `QRIS`) dengan tinta Charcoal `#121212` |
 | `tileSage` | `#ECF5EC` | Kartu metrik **Masuk Hari Ini** / **Pemasukan** |
 | `tileRose` | `#FBECEB` | Kartu metrik **Belanja Subuh** / **Pengeluaran** |
 | `tileSand` | `#F7F1E8` | Kartu metrik **Kue Laku** / **Untung Bersih** |
 | `tileLilac` | `#EFEDF8` | Kartu metrik **Piutang Kantin** / **Transaksi** |
 | `chartBar` | `#F29C96` | Batang grafik harian (**Soft Coral** ala *Sales Management*) |
 | `chartActive` | `#B9B6F8` | Batang grafik hari aktif terpilih (**Periwinkle** dengan titik puncak Charcoal `#121212`) |
+| `heat0`–`heat4` | `#F4F4F7`→`#9590F4` | Skala intensitas 5 tingkat **Peta Ramai Jualan** 28 hari (4×7 kotak membulat Periwinkle) |
 
 ---
 
@@ -65,6 +69,6 @@ Seluruh animasi memakai `Animated` bawaan React Native (`useNativeDriver: true`)
 ## 4. Komponen Utama
 
 1. **`WelcomeScreen`:** Putih murni `#FFFFFF`, ilustrasi 2D datar tampak samping tinta hitam (`welcome_editorial_flat_1797593046672.jpg`), animasi masuk bertahap (*staggered fade-up*), 1 tombol CTA utama **Charcoal `#121212`** (`Mulai Usaha Baru`), serta tautan teks bersih (`Lihat Contoh Toko`, `Toko Tersimpan`).
-2. **`HomeMenuGrid` & `AllMenuSheet`:** Grid 4×2 dengan lingkaran pastel lembut berwarna serasi per fungsi ikon agar cepat dipindai; `AllMenuSheet` berjudul ringkas `Semua Menu` dengan baris mengalir bersih.
-3. **`PosScreen` & `PosCheckoutModal`:** Katalog kasir dengan tombol `+` / stepper blush-netral tenang (`#F5EFEF`), floating Checkout Bar **Charcoal `#121212`**, serta pilihan pembayaran **Tunai** atau **QRIS** (non-tunai, terpisah dari uang fisik laci).
-4. **`DateSelectorField` & `DailySnackBreakdownCard`:** Pilih tanggal mundur (*backdate*) di `CashEntryModal`, `MarketShoppingScreen`, dan `ConsignmentScreen`, serta rincian kue terjual harian (*Kasir* vs *Titip*) di Kalender Laporan Laba.
+2. **`HomeMenuGrid` & `AllMenuSheet`:** Grid 4×2 memakai **ikon garis monokrom Charcoal `#121212` seragam di atas lingkaran netral `#F3F3F5`**; `AllMenuSheet` berjudul ringkas `Semua Menu` dengan baris mengalir bersih. Header atas Beranda memakai pil profil usaha kiri + 2 utilitas kanan (**Kunci / Ganti Toko** dan tombol cepat **`+` Catat Kas**).
+3. **`PosScreen` & `PosCheckoutModal`:** Katalog kasir dengan tombol `+` / stepper blush-netral tenang (`#F5EFEF`), floating Checkout Bar **Charcoal `#121212`**, pilihan pembayaran **Tunai** atau **QRIS**, serta chip kategori/mitra bebas terpotong di layar `390dp`.
+4. **`SalesHeatmapCard`, `DateSelectorField` & `DailySnackBreakdownCard`:** Kartu **Peta Ramai Jualan** 28 hari (4×7 kotak membulat Periwinkle interaktif) di Laporan Laba, pilih tanggal mundur (*backdate*) di Catat Kas, Belanja Subuh, & Titip Kantin, serta rincian kue terjual harian (*Kasir* vs *Titip*) di Kalender Laporan Laba.

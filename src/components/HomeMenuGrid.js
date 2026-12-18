@@ -18,7 +18,7 @@ const MENU_ITEMS = [
 
 /**
  * HomeMenuGrid — Grid 4x2 bersih tanpa tumpukan kotak berat,
- * dengan ikon warna lembut khas GoFood Merchant agar mudah dihafal sekilas.
+ * memakai ikon garis monokrom Charcoal (#121212) di atas lingkaran netral (#F3F3F5).
  */
 export const HomeMenuGrid = ({ onSelectRoute, onOpenAllMenu }) => {
   return (

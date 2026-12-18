@@ -345,16 +345,16 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   qrisBadge: {
-    paddingHorizontal: 6,
+    paddingHorizontal: 7,
     paddingVertical: 1,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accentPandanSoft,
+    backgroundColor: COLORS.badgeNeutral,
   },
   qrisBadgeText: {
     fontFamily: FONT.bold,
     fontSize: 12,
     lineHeight: 15,
-    color: COLORS.accentPandan,
+    color: COLORS.inkPrimary,
   },
   activityTime: {
     fontFamily: FONT.regular,

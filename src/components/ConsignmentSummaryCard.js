@@ -74,7 +74,7 @@ export const ConsignmentSummaryCard = ({
             <View
               style={[
                 styles.settleChoice,
-                settlementChoice === 'paid' && styles.settleChoicePaid,
+                settlementChoice === 'paid' && styles.settleChoiceActive,
               ]}
             >
               <AppIcon
@@ -82,14 +82,14 @@ export const ConsignmentSummaryCard = ({
                 size={16}
                 color={
                   settlementChoice === 'paid'
-                    ? COLORS.accentEmerald
+                    ? COLORS.inkPrimary
                     : COLORS.inkSecondary
                 }
               />
               <Text
                 style={[
                   styles.settleChoiceText,
-                  settlementChoice === 'paid' && { color: COLORS.accentEmerald },
+                  settlementChoice === 'paid' && styles.settleChoiceTextActive,
                 ]}
               >
                 Lunas Tunai
@@ -105,7 +105,7 @@ export const ConsignmentSummaryCard = ({
             <View
               style={[
                 styles.settleChoice,
-                settlementChoice === 'debt' && styles.settleChoiceDebt,
+                settlementChoice === 'debt' && styles.settleChoiceActive,
               ]}
             >
               <AppIcon
@@ -113,14 +113,14 @@ export const ConsignmentSummaryCard = ({
                 size={16}
                 color={
                   settlementChoice === 'debt'
-                    ? COLORS.accentDanger
+                    ? COLORS.inkPrimary
                     : COLORS.inkSecondary
                 }
               />
               <Text
                 style={[
                   styles.settleChoiceText,
-                  settlementChoice === 'debt' && { color: COLORS.accentDanger },
+                  settlementChoice === 'debt' && styles.settleChoiceTextActive,
                 ]}
               >
                 Catat Piutang
@@ -132,7 +132,9 @@ export const ConsignmentSummaryCard = ({
 
       {savedBanner ? (
         <View style={styles.savedBanner}>
-          <AppIcon name="check" size={16} color={COLORS.accentEmerald} />
+          <View style={styles.savedDot}>
+            <AppIcon name="check" size={12} color={COLORS.inkPrimary} />
+          </View>
           <Text style={styles.savedBannerText}>{savedBanner}</Text>
         </View>
       ) : null}
@@ -235,43 +237,58 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   settleChoice: {
-    minHeight: 48,
+    minHeight: 46,
     borderRadius: RADIUS.lg,
     backgroundColor: COLORS.bgCanvas,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 7,
     paddingHorizontal: 10,
   },
-  settleChoicePaid: {
-    backgroundColor: COLORS.tileSage,
-  },
-  settleChoiceDebt: {
-    backgroundColor: COLORS.tileRose,
+  settleChoiceActive: {
+    backgroundColor: COLORS.bgPure,
+    borderWidth: 1.5,
+    borderColor: COLORS.charcoal,
   },
   settleChoiceText: {
-    fontFamily: FONT.bold,
+    fontFamily: FONT.semiBold,
     fontSize: 13,
     lineHeight: 18,
     color: COLORS.inkSecondary,
+  },
+  settleChoiceTextActive: {
+    fontFamily: FONT.bold,
+    color: COLORS.inkPrimary,
   },
   savedBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: COLORS.tileSage,
+    backgroundColor: COLORS.bgCanvas,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
     borderRadius: RADIUS.md,
     paddingHorizontal: 12,
     paddingVertical: 10,
     marginBottom: 12,
+  },
+  savedDot: {
+    width: 22,
+    height: 22,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.badgeMint,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   savedBannerText: {
     flex: 1,
     fontFamily: FONT.semiBold,
     fontSize: 12,
     lineHeight: 17,
-    color: COLORS.accentEmerald,
+    color: COLORS.inkPrimary,
   },
   actionBtn: {
     minHeight: 54,

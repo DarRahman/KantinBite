@@ -169,3 +169,108 @@ export const computeWalletBalanceDelta = (
 export const getPaymentMethodLabel = (paymentMethod = 'cash') =>
   paymentMethod === 'qris' ? 'QRIS' : 'Tunai';
 
+const HEATMAP_MONTHS_SHORT = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+  'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+];
+
+const formatLocalKey = (d) => {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+};
+
+/**
+ * Hitung data Peta Ramai Jualan 28 hari terakhir (4 pekan x 7 hari) secara deterministik
+ * dari daftar aktivitas kas nyata.
+ * Level intensitas 0..4 mengikuti omzet pemasukan harian relatif terhadap hari teramai.
+ */
+export const buildSalesHeatmap28Days = (activities = [], refNow = new Date()) => {
+  const baseDate = new Date(
+    refNow.getFullYear(),
+    refNow.getMonth(),
+    refNow.getDate()
+  );
+  const dailyMap = new Map();
+
+  for (const act of activities || []) {
+    if (!act || act.source === 'opening_balance') continue;
+    const parsed = act.dateISO ? new Date(act.dateISO) : null;
+    if (!parsed || isNaN(parsed.getTime())) continue;
+    const key = formatLocalKey(parsed);
+    if (!dailyMap.has(key)) {
+      dailyMap.set(key, { income: 0, expense: 0, txCount: 0 });
+    }
+    const bucket = dailyMap.get(key);
+    const amt = Math.max(0, Math.round(Number(act.amount) || 0));
+    bucket.txCount += 1;
+    if (act.type === 'expense') {
+      bucket.expense += amt;
+    } else {
+      bucket.income += amt;
+    }
+  }
+
+  const rawCells = [];
+  let maxIncome = 0;
+  let totalTx = 0;
+  let totalIncome = 0;
+  let activeDays = 0;
+
+  for (let offset = 27; offset >= 0; offset -= 1) {
+    const d = new Date(
+      baseDate.getFullYear(),
+      baseDate.getMonth(),
+      baseDate.getDate() - offset
+    );
+    const dateKey = formatLocalKey(d);
+    const bucket = dailyMap.get(dateKey) || { income: 0, expense: 0, txCount: 0 };
+    if (bucket.income > maxIncome) maxIncome = bucket.income;
+    totalTx += bucket.txCount;
+    totalIncome += bucket.income;
+    if (bucket.txCount > 0) activeDays += 1;
+
+    rawCells.push({
+      dateKey,
+      dayNumber: d.getDate(),
+      shortDate: `${d.getDate()} ${HEATMAP_MONTHS_SHORT[d.getMonth()]}`,
+      isToday: offset === 0,
+      income: bucket.income,
+      expense: bucket.expense,
+      txCount: bucket.txCount,
+    });
+  }
+
+  let busiestCell = null;
+  const cells = rawCells.map((cell) => {
+    let level = 0;
+    if (cell.income > 0 && maxIncome > 0) {
+      const ratio = cell.income / maxIncome;
+      if (ratio <= 0.25) level = 1;
+      else if (ratio <= 0.55) level = 2;
+      else if (ratio <= 0.82) level = 3;
+      else level = 4;
+    } else if (cell.txCount > 0) {
+      level = 1;
+    }
+    const enriched = { ...cell, level };
+    if (
+      enriched.income > 0 &&
+      (!busiestCell || enriched.income >= busiestCell.income)
+    ) {
+      busiestCell = enriched;
+    }
+    return enriched;
+  });
+
+  return {
+    cells,
+    totalTx,
+    totalIncome,
+    activeDays,
+    busiestCell,
+  };
+};
+
+
