@@ -126,7 +126,7 @@ export const DrawerCheckModal = ({
           </View>
 
           <Text style={styles.desc}>
-            Hitung uang tunai yang ada di laci saat ini, lalu bandingkan dengan catatan buku kas.
+            Hitung uang tunai di laci, lalu cocokkan dengan catatan buku kas.
           </Text>
 
           <View style={styles.summaryBox}>

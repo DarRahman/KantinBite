@@ -6,6 +6,7 @@ import {
   Pressable,
   Animated,
   Image,
+  Platform,
   StyleSheet,
 } from 'react-native';
 import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
@@ -29,7 +30,7 @@ export const ScalePressable = ({
   const animateTo = (val) => {
     Animated.spring(scaleAnim, {
       toValue: val,
-      useNativeDriver: true,
+      useNativeDriver: Platform.OS !== 'web',
       speed: 38,
       bounciness: 4,
     }).start();
@@ -91,13 +92,12 @@ export const PrimaryButton = ({
   onPress,
   icon,
   iconPosition = 'right',
-  variant = 'charcoal',
+  variant = 'pandan',
   disabled = false,
   style,
 }) => {
   const isOutline = variant === 'outline';
   const isSoft = variant === 'soft';
-  const isPandan = variant === 'pandan';
   const isDanger = variant === 'danger';
   const isWhatsapp = variant === 'whatsapp';
 
@@ -105,13 +105,11 @@ export const PrimaryButton = ({
     ? COLORS.bgPure
     : isSoft
     ? COLORS.bgSurfaceSubtle
-    : isPandan
-    ? COLORS.accentPandan
     : isWhatsapp
     ? COLORS.whatsappButton
     : isDanger
     ? COLORS.accentDanger
-    : COLORS.charcoal;
+    : COLORS.accentPandan;
 
   const textColor = isOutline || isSoft ? COLORS.inkPrimary : COLORS.inkInverse;
 
@@ -353,7 +351,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
   },
   segBtnActive: {
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
   },
   segText: {
     fontFamily: FONT.semiBold,
@@ -379,7 +377,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   stepBtnPlus: {
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
   },
   stepBtnDisabled: {
     opacity: 0.4,

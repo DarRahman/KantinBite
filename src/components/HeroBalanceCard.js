@@ -15,8 +15,8 @@ const formatCompactTime = (checkedAt) => {
 };
 
 /**
- * HeroBalanceCard — Kartu prioritas Uang Kas di Laci dengan sentuhan Deep Pandan (#115E48)
- * yang terukur (60-30-10) dan tombol aksi cepat Catat Kas & Cek Laci Sore.
+ * HeroBalanceCard — Jangkar warna brand Deep Pandan (#115E48) di Beranda ala DANA/BRImo
+ * dengan saldo Uang Kas di Laci kontras putih murni dan aksi cepat Catat Kas & Cek Laci Sore.
  */
 export const HeroBalanceCard = ({
   balance = 0,
@@ -39,10 +39,13 @@ export const HeroBalanceCard = ({
 
   return (
     <View style={styles.card}>
+      <View pointerEvents="none" style={styles.decorCircleLarge} />
+      <View pointerEvents="none" style={styles.decorCircleSmall} />
+
       <View style={styles.topRow}>
         <View style={styles.labelRow}>
           <View style={styles.walletBadge}>
-            <AppIcon name="wallet" size={16} color={COLORS.accentPandan} />
+            <AppIcon name="wallet" size={16} color={COLORS.inkInverse} />
           </View>
           <Text style={styles.labelText}>Uang Kas di Laci</Text>
         </View>
@@ -61,7 +64,7 @@ export const HeroBalanceCard = ({
             <AppIcon
               name={hideBalance ? 'eye-off' : 'eye'}
               size={18}
-              color={COLORS.inkSecondary}
+              color={COLORS.inkInverse}
             />
           </View>
         </ScalePressable>
@@ -76,15 +79,21 @@ export const HeroBalanceCard = ({
         {hideBalance ? 'Rp •••••••' : formatRupiah(balance)}
       </Text>
 
-      <Text
-        style={[
-          styles.statusText,
-          !isMatched && { color: COLORS.accentAmber },
-        ]}
-        numberOfLines={1}
-      >
-        {statusText}
-      </Text>
+      <View style={styles.statusRow}>
+        <View
+          style={[
+            styles.statusDot,
+            {
+              backgroundColor: isMatched
+                ? COLORS.badgeMint
+                : COLORS.badgeCoral,
+            },
+          ]}
+        />
+        <Text style={styles.statusText} numberOfLines={2}>
+          {statusText}
+        </Text>
+      </View>
 
       <View style={styles.divider} />
 
@@ -99,8 +108,13 @@ export const HeroBalanceCard = ({
           accessibilityLabel="Catat kas manual"
         >
           <View style={styles.cashPill}>
-            <AppIcon name="plus" size={14} color={COLORS.inkInverse} />
-            <Text style={styles.cashPillText} numberOfLines={1}>
+            <AppIcon name="plus" size={15} color={COLORS.accentPandan} />
+            <Text
+              style={styles.cashPillText}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
+            >
               Catat Kas
             </Text>
           </View>
@@ -116,10 +130,15 @@ export const HeroBalanceCard = ({
           accessibilityLabel="Cek Laci Sore"
         >
           <View style={styles.checkPill}>
-            <Text style={styles.checkPillText} numberOfLines={1}>
+            <Text
+              style={styles.checkPillText}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
+            >
               Cek Laci Sore
             </Text>
-            <AppIcon name="chevron-right" size={14} color={COLORS.inkPrimary} />
+            <AppIcon name="chevron-right" size={14} color={COLORS.inkInverse} />
           </View>
         </ScalePressable>
       </View>
@@ -129,17 +148,35 @@ export const HeroBalanceCard = ({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: COLORS.bgPure,
+    backgroundColor: COLORS.accentPandan,
     borderRadius: RADIUS.xl,
     padding: SPACING.lg,
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  decorCircleLarge: {
+    position: 'absolute',
+    width: 170,
+    height: 170,
+    borderRadius: 85,
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    top: -64,
+    right: -46,
+  },
+  decorCircleSmall: {
+    position: 'absolute',
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    bottom: -36,
+    left: -24,
   },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 6,
+    marginBottom: 8,
   },
   labelRow: {
     flexDirection: 'row',
@@ -147,24 +184,24 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   walletBadge: {
-    width: 30,
-    height: 30,
+    width: 32,
+    height: 32,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accentPandanSoft,
+    backgroundColor: 'rgba(255, 255, 255, 0.16)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   labelText: {
-    fontFamily: FONT.medium,
+    fontFamily: FONT.semiBold,
     fontSize: 13,
     lineHeight: 18,
-    color: COLORS.inkSecondary,
+    color: 'rgba(255, 255, 255, 0.88)',
   },
   eyeBtn: {
     width: 40,
     height: 40,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgCanvas,
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -173,22 +210,33 @@ const styles = StyleSheet.create({
     fontSize: 32,
     lineHeight: 40,
     letterSpacing: -0.9,
-    color: COLORS.inkPrimary,
+    color: COLORS.inkInverse,
     fontVariant: ['tabular-nums'],
   },
+  statusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    marginTop: 6,
+    marginBottom: 15,
+  },
+  statusDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
   statusText: {
+    flex: 1,
     fontFamily: FONT.medium,
     fontSize: 12,
     lineHeight: 17,
-    color: COLORS.inkSecondary,
+    color: 'rgba(255, 255, 255, 0.9)',
     fontVariant: ['tabular-nums'],
-    marginTop: 4,
-    marginBottom: 14,
   },
   divider: {
     height: 1,
-    backgroundColor: COLORS.borderSubtle,
-    marginBottom: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.16)',
+    marginBottom: 13,
   },
   actionRow: {
     flexDirection: 'row',
@@ -199,37 +247,35 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   cashPill: {
-    minHeight: 42,
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 5,
     paddingHorizontal: 12,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.bgPure,
   },
   cashPillText: {
     fontFamily: FONT.bold,
-    fontSize: 12,
-    lineHeight: 16,
-    color: COLORS.inkInverse,
+    fontSize: 13,
+    lineHeight: 17,
+    color: COLORS.accentPandan,
   },
   checkPill: {
-    minHeight: 42,
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 3,
+    gap: 4,
     paddingHorizontal: 12,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgCanvas,
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
+    backgroundColor: 'rgba(255, 255, 255, 0.16)',
   },
   checkPillText: {
     fontFamily: FONT.semiBold,
-    fontSize: 12,
-    lineHeight: 16,
-    color: COLORS.inkPrimary,
+    fontSize: 13,
+    lineHeight: 17,
+    color: COLORS.inkInverse,
   },
 });

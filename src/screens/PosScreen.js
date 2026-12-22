@@ -323,8 +323,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.bgCanvas,
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -365,17 +363,14 @@ const styles = StyleSheet.create({
   },
   catPill: {
     minHeight: 38,
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.bgCanvas,
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
     alignItems: 'center',
     justifyContent: 'center',
   },
   catPillActive: {
-    backgroundColor: COLORS.charcoal,
-    borderColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
   },
   catPillText: {
     fontFamily: FONT.semiBold,

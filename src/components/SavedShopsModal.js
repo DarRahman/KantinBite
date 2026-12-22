@@ -112,7 +112,7 @@ export const SavedShopsModal = ({ visible, shops = [], onClose, onSelectShop }) 
 
                   <View style={styles.shopMeta}>
                     <View style={styles.nameRow}>
-                      <Text style={styles.shopName} numberOfLines={1}>
+                      <Text style={styles.shopName} numberOfLines={2}>
                         {shop.businessName}
                       </Text>
                       {shop.isDemoMode ? (
@@ -121,7 +121,7 @@ export const SavedShopsModal = ({ visible, shops = [], onClose, onSelectShop }) 
                         </View>
                       ) : null}
                     </View>
-                    <Text style={styles.shopOwner} numberOfLines={1}>
+                    <Text style={styles.shopOwner} numberOfLines={2}>
                       {shop.ownerName}
                     </Text>
                   </View>
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: RADIUS.xxl,
     paddingHorizontal: SPACING.lg,
     paddingTop: 10,
-    maxHeight: '72%',
+    maxHeight: '85%',
   },
   handleTouch: {
     paddingVertical: 10,
@@ -219,6 +219,7 @@ const styles = StyleSheet.create({
   nameRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexWrap: 'wrap',
     gap: 6,
   },
   shopName: {

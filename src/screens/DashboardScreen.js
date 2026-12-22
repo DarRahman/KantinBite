@@ -11,6 +11,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { AllMenuSheet } from '../components/AllMenuSheet';
+import { showAppToast } from '../components/AppFeedbackProvider';
 import { AppIcon } from '../components/AppIcon';
 import { CashEntryModal } from '../components/CashEntryModal';
 import { PeriodBarChart } from '../components/Charts';
@@ -160,16 +161,34 @@ export const DashboardScreen = ({ navigation }) => {
   const handleSaveDrawerCheck = async (physicalVal) => {
     const saved = await saveDrawerCheck(cashflow.walletBalance, physicalVal);
     setDrawerCheck(saved);
+    showAppToast({
+      title: 'Cek laci tersimpan',
+      message:
+        saved?.status === 'matched'
+          ? 'Uang fisik laci cocok dengan buku kas.'
+          : 'Selisih laci tercatat di Beranda.',
+      type: saved?.status === 'matched' ? 'success' : 'warning',
+    });
   };
 
   const handleSaveManualCash = async (payload) => {
     const updated = await addManualCashTransaction(payload);
     setCashflow(updated);
+    showAppToast({
+      title: payload?.type === 'income' ? 'Uang masuk dicatat' : 'Uang keluar dicatat',
+      message: payload?.category || 'Saldo laci telah diperbarui.',
+      type: 'success',
+    });
   };
 
   const handleDeleteActivity = async (activityId) => {
     const updated = await deleteCashflowActivity(activityId);
     setCashflow(updated);
+    showAppToast({
+      title: 'Transaksi dihapus',
+      message: 'Saldo buku kas ikut disesuaikan.',
+      type: 'info',
+    });
   };
 
   return (

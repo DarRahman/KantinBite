@@ -42,6 +42,7 @@ export const DateSelectorField = ({
   onChange,
   label = 'Tanggal Catatan',
   compact = false,
+  inlinePill = false,
 }) => {
   const [pickerOpen, setPickerOpen] = useState(false);
 
@@ -111,34 +112,15 @@ export const DateSelectorField = ({
     (viewCursor.getFullYear() === today.getFullYear() &&
       viewCursor.getMonth() < today.getMonth());
 
+  const inlinePillText = isToday
+    ? 'Hari Ini'
+    : isYesterday
+    ? 'Kemarin'
+    : formatShortDateIndo(selectedDate);
+
   return (
-    <View style={[styles.wrap, compact && styles.wrapCompact]}>
-      {label ? (
-        <Text style={[styles.label, compact && styles.labelCompact]}>{label}</Text>
-      ) : null}
-      <View style={styles.chipRow}>
-        <TouchableOpacity
-          activeOpacity={0.8}
-          onPress={() => selectDateObj(today)}
-          style={[styles.chip, compact && styles.chipCompact, isToday && styles.chipActive]}
-          accessibilityLabel="Pilih tanggal hari ini"
-        >
-          <Text style={[styles.chipText, isToday && styles.chipTextActive]}>
-            Hari Ini
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          activeOpacity={0.8}
-          onPress={() => selectDateObj(yesterday)}
-          style={[styles.chip, compact && styles.chipCompact, isYesterday && styles.chipActive]}
-          accessibilityLabel="Pilih tanggal kemarin"
-        >
-          <Text style={[styles.chipText, isYesterday && styles.chipTextActive]}>
-            Kemarin
-          </Text>
-        </TouchableOpacity>
-
+    <View style={[styles.wrap, compact && styles.wrapCompact, inlinePill && styles.wrapInline]}>
+      {inlinePill ? (
         <TouchableOpacity
           activeOpacity={0.8}
           onPress={() => {
@@ -146,27 +128,83 @@ export const DateSelectorField = ({
             setViewCursor(new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1));
             setPickerOpen(true);
           }}
-          style={[
-            styles.chip,
-            compact && styles.chipCompact,
-            styles.chipCalendar,
-            isCustomPast && styles.chipActive,
-          ]}
-          accessibilityLabel="Pilih tanggal lain"
+          style={[styles.inlineDatePill, !isToday && styles.inlineDatePillActive]}
+          accessibilityRole="button"
+          accessibilityLabel={`Tanggal titipan ${inlinePillText}`}
         >
           <AppIcon
             name="calendar"
             size={14}
-            color={isCustomPast ? COLORS.inkInverse : COLORS.inkSecondary}
+            color={!isToday ? COLORS.inkInverse : COLORS.accentPandan}
           />
           <Text
-            style={[styles.chipText, isCustomPast && styles.chipTextActive]}
+            style={[
+              styles.inlineDatePillText,
+              !isToday && styles.inlineDatePillTextActive,
+            ]}
             numberOfLines={1}
           >
-            {isCustomPast ? formatShortDateIndo(selectedDate) : 'Pilih Tanggal'}
+            {inlinePillText}
           </Text>
         </TouchableOpacity>
-      </View>
+      ) : (
+        <>
+          {label ? (
+            <Text style={[styles.label, compact && styles.labelCompact]}>{label}</Text>
+          ) : null}
+          <View style={styles.chipRow}>
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => selectDateObj(today)}
+              style={[styles.chip, compact && styles.chipCompact, isToday && styles.chipActive]}
+              accessibilityLabel="Pilih tanggal hari ini"
+            >
+              <Text style={[styles.chipText, isToday && styles.chipTextActive]}>
+                Hari Ini
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => selectDateObj(yesterday)}
+              style={[styles.chip, compact && styles.chipCompact, isYesterday && styles.chipActive]}
+              accessibilityLabel="Pilih tanggal kemarin"
+            >
+              <Text style={[styles.chipText, isYesterday && styles.chipTextActive]}>
+                Kemarin
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => {
+                triggerLightHaptic();
+                setViewCursor(new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1));
+                setPickerOpen(true);
+              }}
+              style={[
+                styles.chip,
+                compact && styles.chipCompact,
+                styles.chipCalendar,
+                isCustomPast && styles.chipActive,
+              ]}
+              accessibilityLabel="Pilih tanggal lain"
+            >
+              <AppIcon
+                name="calendar"
+                size={14}
+                color={isCustomPast ? COLORS.inkInverse : COLORS.inkSecondary}
+              />
+              <Text
+                style={[styles.chipText, isCustomPast && styles.chipTextActive]}
+                numberOfLines={1}
+              >
+                {isCustomPast ? formatShortDateIndo(selectedDate) : 'Pilih Tanggal'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </>
+      )}
 
       <Modal
         visible={pickerOpen}
@@ -181,6 +219,32 @@ export const DateSelectorField = ({
             onPress={() => setPickerOpen(false)}
           />
           <View style={styles.calendarCard}>
+            <View style={styles.modalQuickRow}>
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={() => {
+                  selectDateObj(today);
+                  setPickerOpen(false);
+                }}
+                style={[styles.modalQuickChip, isToday && styles.chipActive]}
+              >
+                <Text style={[styles.chipText, isToday && styles.chipTextActive]}>
+                  Hari Ini
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={() => {
+                  selectDateObj(yesterday);
+                  setPickerOpen(false);
+                }}
+                style={[styles.modalQuickChip, isYesterday && styles.chipActive]}
+              >
+                <Text style={[styles.chipText, isYesterday && styles.chipTextActive]}>
+                  Kemarin
+                </Text>
+              </TouchableOpacity>
+            </View>
             <View style={styles.calHeader}>
               <TouchableOpacity
                 onPress={() =>
@@ -275,6 +339,43 @@ const styles = StyleSheet.create({
   wrapCompact: {
     marginBottom: 2,
   },
+  wrapInline: {
+    marginBottom: 0,
+  },
+  inlineDatePill: {
+    minHeight: 34,
+    paddingHorizontal: 11,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.accentPandanSoft,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  inlineDatePillActive: {
+    backgroundColor: COLORS.accentPandan,
+  },
+  inlineDatePillText: {
+    fontFamily: FONT.bold,
+    fontSize: 12,
+    lineHeight: 16,
+    color: COLORS.accentPandan,
+  },
+  inlineDatePillTextActive: {
+    color: COLORS.inkInverse,
+  },
+  modalQuickRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 12,
+  },
+  modalQuickChip: {
+    flex: 1,
+    minHeight: 36,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.bgSurfaceSubtle,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   label: {
     fontFamily: FONT.semiBold,
     fontSize: 12,
@@ -311,7 +412,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   chipActive: {
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
   },
   chipText: {
     fontFamily: FONT.semiBold,
@@ -386,7 +487,7 @@ const styles = StyleSheet.create({
     marginVertical: 2,
   },
   dayCellSelected: {
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
   },
   dayCellToday: {
     backgroundColor: COLORS.bgSurfaceSubtle,

@@ -27,7 +27,7 @@ export const SettingsProfileCard = ({ profile, onEditProfile }) => {
 
         <View style={styles.identity}>
           <View style={styles.nameRow}>
-            <Text style={styles.bizName} numberOfLines={1}>
+            <Text style={styles.bizName} numberOfLines={2}>
               {biz}
             </Text>
             {profile?.isDemoMode ? (
@@ -36,7 +36,7 @@ export const SettingsProfileCard = ({ profile, onEditProfile }) => {
               </View>
             ) : null}
           </View>
-          <Text style={styles.ownerName} numberOfLines={1}>
+          <Text style={styles.ownerName} numberOfLines={2}>
             {owner}
           </Text>
         </View>
@@ -60,13 +60,13 @@ export const SettingsProfileCard = ({ profile, onEditProfile }) => {
       <View style={styles.metaGrid}>
         <View style={styles.metaItem}>
           <AppIcon name="whatsapp" size={15} color={COLORS.whatsappIcon} />
-          <Text style={styles.metaText} numberOfLines={1}>
+          <Text style={styles.metaText} numberOfLines={2}>
             {phone}
           </Text>
         </View>
         <View style={styles.metaItem}>
           <AppIcon name="store" size={14} color={COLORS.inkSecondary} />
-          <Text style={styles.metaText} numberOfLines={1}>
+          <Text style={styles.metaText} numberOfLines={2}>
             {address}
           </Text>
         </View>
@@ -107,7 +107,7 @@ export const SettingsMenuRow = ({
         <View style={styles.rowBody}>
           <Text
             style={[styles.rowTitle, danger && styles.rowTitleDanger]}
-            numberOfLines={1}
+            numberOfLines={2}
           >
             {title}
           </Text>
@@ -146,7 +146,7 @@ export const SettingsSwitchRow = ({
         <AppIcon name={icon} size={18} color={COLORS.inkPrimary} />
       </View>
       <View style={styles.rowBody}>
-        <Text style={styles.rowTitle} numberOfLines={1}>
+        <Text style={styles.rowTitle} numberOfLines={2}>
           {title}
         </Text>
         {subtitle ? (
@@ -172,8 +172,6 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.bgCanvas,
     borderRadius: RADIUS.xl,
     padding: 16,
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
   },
   topRow: {
     flexDirection: 'row',
@@ -220,8 +218,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.bgPure,
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -229,7 +225,7 @@ const styles = StyleSheet.create({
     fontFamily: FONT.bold,
     fontSize: 12,
     lineHeight: 16,
-    color: COLORS.inkPrimary,
+    color: COLORS.accentPandan,
   },
   divider: {
     height: 1,

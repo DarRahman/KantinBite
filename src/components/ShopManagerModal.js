@@ -6,13 +6,13 @@ import {
   TouchableOpacity,
   ScrollView,
   Animated,
-  Alert,
   Platform,
   StyleSheet,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import { triggerLightHaptic } from '../utils/haptics';
+import { showAppConfirm } from './AppFeedbackProvider';
 import { AppIcon } from './AppIcon';
 import { DefaultAvatar } from './DefaultAvatar';
 import { ScalePressable } from './UiPrimitives';
@@ -58,22 +58,14 @@ export const ShopManagerModal = ({
 
   const confirmDelete = (shop) => {
     triggerLightHaptic();
-    if (Platform.OS === 'web') {
-      onDeleteShop(shop);
-      return;
-    }
-    Alert.alert(
-      'Hapus Toko Ini?',
-      `Seluruh catatan kas, resep, dan mitra milik "${shop.businessName}" akan dihapus permanen dari HP ini.`,
-      [
-        { text: 'Batal', style: 'cancel' },
-        {
-          text: 'Hapus Toko',
-          style: 'destructive',
-          onPress: () => onDeleteShop(shop),
-        },
-      ]
-    );
+    showAppConfirm({
+      title: 'Hapus Toko Ini?',
+      message: `Seluruh catatan kas, resep, dan mitra milik "${shop.businessName}" akan dihapus permanen dari HP ini.`,
+      confirmLabel: 'Hapus Toko',
+      cancelLabel: 'Batal',
+      destructive: true,
+      onConfirm: () => onDeleteShop(shop),
+    });
   };
 
   return (
@@ -141,7 +133,7 @@ export const ShopManagerModal = ({
                       />
                       <View style={styles.shopMeta}>
                         <View style={styles.nameRow}>
-                          <Text style={styles.shopName} numberOfLines={1}>
+                          <Text style={styles.shopName} numberOfLines={2}>
                             {shop.businessName}
                           </Text>
                           {isActive ? (
@@ -155,7 +147,7 @@ export const ShopManagerModal = ({
                             </View>
                           ) : null}
                         </View>
-                        <Text style={styles.shopOwner} numberOfLines={1}>
+                        <Text style={styles.shopOwner} numberOfLines={2}>
                           {shop.ownerName}
                           {shop.pinEnabled ? ', PIN Aktif' : ''}
                         </Text>
@@ -213,7 +205,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: RADIUS.xxl,
     paddingHorizontal: SPACING.lg,
     paddingTop: 6,
-    maxHeight: '80%',
+    maxHeight: '85%',
   },
   handleZone: {
     paddingVertical: 10,
@@ -271,7 +263,7 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   shopRowActive: {
-    borderColor: COLORS.charcoal,
+    borderColor: COLORS.accentPandan,
     backgroundColor: COLORS.bgPure,
   },
   shopMainPress: {
@@ -340,7 +332,7 @@ const styles = StyleSheet.create({
   createBtn: {
     minHeight: 52,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

@@ -9,15 +9,17 @@ import {
   Platform,
   ScrollView,
   Animated,
-  Alert,
   StyleSheet,
 } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
+import { showAppToast } from './AppFeedbackProvider';
 import { AppIcon } from './AppIcon';
 import { DefaultAvatar } from './DefaultAvatar';
 import { ScalePressable } from './UiPrimitives';
+
+const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 
 /**
  * ProfileEditModal — Lembar edit profil usaha, kontak nota WA, dan logo toko.
@@ -45,12 +47,16 @@ export const ProfileEditModal = ({ visible, profile, onClose, onSave }) => {
       slideY.setValue(320);
       fade.setValue(0);
       Animated.parallel([
-        Animated.timing(fade, { toValue: 1, duration: 190, useNativeDriver: true }),
+        Animated.timing(fade, {
+          toValue: 1,
+          duration: 190,
+          useNativeDriver: USE_NATIVE_DRIVER,
+        }),
         Animated.spring(slideY, {
           toValue: 0,
           tension: 90,
           friction: 13,
-          useNativeDriver: true,
+          useNativeDriver: USE_NATIVE_DRIVER,
         }),
       ]).start();
     }
@@ -66,7 +72,11 @@ export const ProfileEditModal = ({ visible, profile, onClose, onSave }) => {
         setLogoUri(res.assets[0].uri);
       }
     } catch {
-      Alert.alert('Gagal Membuka Galeri', 'Silakan coba pilih foto logo sekali lagi.');
+      showAppToast({
+        title: 'Gagal Membuka Galeri',
+        message: 'Coba pilih foto logo sekali lagi.',
+        type: 'error',
+      });
     }
   };
 
@@ -226,7 +236,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: RADIUS.xxl,
     paddingHorizontal: SPACING.lg,
     paddingTop: 10,
-    maxHeight: '88%',
+    maxHeight: '85%',
   },
   handle: {
     width: 40,
@@ -337,7 +347,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
     minHeight: 52,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

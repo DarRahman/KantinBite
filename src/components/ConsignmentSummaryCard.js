@@ -82,7 +82,7 @@ export const ConsignmentSummaryCard = ({
                 size={16}
                 color={
                   settlementChoice === 'paid'
-                    ? COLORS.inkPrimary
+                    ? COLORS.accentPandan
                     : COLORS.inkSecondary
                 }
               />
@@ -113,7 +113,7 @@ export const ConsignmentSummaryCard = ({
                 size={16}
                 color={
                   settlementChoice === 'debt'
-                    ? COLORS.inkPrimary
+                    ? COLORS.accentPandan
                     : COLORS.inkSecondary
                 }
               />
@@ -157,12 +157,10 @@ export const ConsignmentSummaryCard = ({
 
 const styles = StyleSheet.create({
   summaryCard: {
-    marginTop: 16,
-    backgroundColor: COLORS.bgPure,
+    marginTop: 14,
+    backgroundColor: COLORS.bgCanvas,
     borderRadius: RADIUS.xl,
     padding: SPACING.base,
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
   },
   morningTopRow: {
     flexDirection: 'row',
@@ -239,9 +237,7 @@ const styles = StyleSheet.create({
   settleChoice: {
     minHeight: 46,
     borderRadius: RADIUS.lg,
-    backgroundColor: COLORS.bgCanvas,
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
+    backgroundColor: COLORS.bgPure,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -249,9 +245,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
   },
   settleChoiceActive: {
-    backgroundColor: COLORS.bgPure,
+    backgroundColor: COLORS.accentPandanSoft,
     borderWidth: 1.5,
-    borderColor: COLORS.charcoal,
+    borderColor: COLORS.accentPandan,
   },
   settleChoiceText: {
     fontFamily: FONT.semiBold,
@@ -261,7 +257,7 @@ const styles = StyleSheet.create({
   },
   settleChoiceTextActive: {
     fontFamily: FONT.bold,
-    color: COLORS.inkPrimary,
+    color: COLORS.accentPandan,
   },
   savedBanner: {
     flexDirection: 'row',

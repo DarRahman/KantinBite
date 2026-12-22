@@ -6,6 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
   Animated,
+  Platform,
   Pressable,
   StyleSheet,
 } from 'react-native';
@@ -30,6 +31,8 @@ export const ConsignmentAddSnackModal = ({
   const backdropOpacity = useRef(new Animated.Value(0)).current;
   const sheetTranslateY = useRef(new Animated.Value(420)).current;
 
+  const useNative = Platform.OS !== 'web';
+
   useEffect(() => {
     if (visible) {
       backdropOpacity.setValue(0);
@@ -38,30 +41,30 @@ export const ConsignmentAddSnackModal = ({
         Animated.timing(backdropOpacity, {
           toValue: 1,
           duration: 200,
-          useNativeDriver: true,
+          useNativeDriver: useNative,
         }),
         Animated.spring(sheetTranslateY, {
           toValue: 0,
-          useNativeDriver: true,
+          useNativeDriver: useNative,
           damping: 22,
           stiffness: 230,
           mass: 0.9,
         }),
       ]).start();
     }
-  }, [visible, backdropOpacity, sheetTranslateY]);
+  }, [visible, backdropOpacity, sheetTranslateY, useNative]);
 
   const handleClose = (afterClose) => {
     Animated.parallel([
       Animated.timing(backdropOpacity, {
         toValue: 0,
         duration: 150,
-        useNativeDriver: true,
+        useNativeDriver: useNative,
       }),
       Animated.timing(sheetTranslateY, {
         toValue: 440,
         duration: 170,
-        useNativeDriver: true,
+        useNativeDriver: useNative,
       }),
     ]).start(() => {
       onClose && onClose();
@@ -182,7 +185,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: RADIUS.xxl,
     paddingHorizontal: SPACING.lg,
     paddingTop: 10,
-    maxHeight: '78%',
+    maxHeight: '85%',
   },
   handle: {
     width: 42,
@@ -253,7 +256,7 @@ const styles = StyleSheet.create({
     minHeight: 34,
     paddingHorizontal: 13,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     alignItems: 'center',
     justifyContent: 'center',
   },

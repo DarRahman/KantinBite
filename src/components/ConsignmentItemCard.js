@@ -101,6 +101,7 @@ export const ConsignmentItemCard = ({
   item,
   mode = 'morning',
   canRemove = false,
+  showDivider = true,
   onChangeInitial,
   onChangeReturn,
   onRemove,
@@ -113,16 +114,18 @@ export const ConsignmentItemCard = ({
   const estMorning = Math.round(initQty * unitNet);
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, showDivider && styles.cardDivider]}>
       <View style={styles.topRow}>
         <SnackThumbnail
           icon={item.icon || 'risoles_rogout'}
           customImageUri={item.customImageUri}
-          size={48}
-          borderRadius={14}
+          size={46}
+          borderRadius={13}
         />
         <View style={styles.titleWrap}>
-          <Text style={styles.name}>{item.name}</Text>
+          <Text style={styles.name} numberOfLines={2}>
+            {item.name}
+          </Text>
           <Text style={styles.netPrice}>
             Setor bersih {formatRupiah(unitNet)}/pcs
           </Text>
@@ -187,16 +190,17 @@ export const ConsignmentItemCard = ({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: COLORS.bgPure,
-    borderRadius: RADIUS.xl,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
+    paddingVertical: 14,
+  },
+  cardDivider: {
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.borderSubtle,
   },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 11,
-    marginBottom: 12,
+    marginBottom: 10,
   },
   titleWrap: {
     flex: 1,
@@ -267,7 +271,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   stepBtnDark: {
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
   },
   stepInput: {
     flex: 1,
@@ -294,10 +298,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderTopWidth: 1,
-    borderTopColor: COLORS.borderSubtle,
-    paddingTop: 10,
-    marginTop: 12,
+    paddingTop: 9,
+    marginTop: 2,
   },
   soldText: {
     fontFamily: FONT.semiBold,

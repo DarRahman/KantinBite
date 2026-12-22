@@ -16,6 +16,7 @@ import {
   PlusJakartaSans_800ExtraBold,
 } from '@expo-google-fonts/plus-jakarta-sans';
 
+import { AppFeedbackProvider } from './src/components/AppFeedbackProvider';
 import { BottomDockNav, TAB_ROUTE_TO_KEY } from './src/components/BottomDockNav';
 import { BrandMark } from './src/components/BrandMark';
 import { getBootSession, initStorage } from './src/db/storage';
@@ -211,8 +212,9 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar style="dark" backgroundColor={COLORS.bgCanvas} />
-      <View style={styles.appShell}>
+      <AppFeedbackProvider>
+        <StatusBar style="dark" backgroundColor={COLORS.bgCanvas} />
+        <View style={styles.appShell}>
         {appReady ? (
           <>
             <NavigationContainer
@@ -322,7 +324,8 @@ export default function App() {
             onFinished={() => setSplashDone(true)}
           />
         ) : null}
-      </View>
+        </View>
+      </AppFeedbackProvider>
     </SafeAreaProvider>
   );
 }

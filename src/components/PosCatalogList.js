@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, View, Text, StyleSheet } from 'react-native';
+import { Animated, Platform, View, Text, StyleSheet } from 'react-native';
 import { EDITORIAL_ASSETS } from '../assets';
 import { AppIcon } from './AppIcon';
 import { SnackThumbnail } from './SnackThumbnail';
@@ -66,7 +66,9 @@ export const PosCatalogList = ({
             />
 
             <View style={styles.itemBody}>
-              <Text style={styles.itemName}>{item.name}</Text>
+              <Text style={styles.itemName} numberOfLines={2}>
+                {item.name}
+              </Text>
               <Text style={styles.itemPrice}>{formatRupiah(item.price)}</Text>
               <Text style={styles.itemStock}>
                 {outOfStock ? 'Stok habis' : `Sisa ${stockLeft} pcs`}
@@ -88,8 +90,8 @@ export const PosCatalogList = ({
                 >
                   <AppIcon
                     name="plus"
-                    size={17}
-                    color={outOfStock ? COLORS.inkMuted : COLORS.inkPrimary}
+                    size={18}
+                    color={outOfStock ? COLORS.inkMuted : COLORS.accentPandan}
                   />
                 </View>
               </ScalePressable>
@@ -101,7 +103,7 @@ export const PosCatalogList = ({
                   accessibilityLabel={`Kurangi ${item.name}`}
                 >
                   <View style={styles.stepBtn}>
-                    <AppIcon name="minus" size={15} color={COLORS.inkPrimary} />
+                    <AppIcon name="minus" size={16} color={COLORS.inkPrimary} />
                   </View>
                 </ScalePressable>
                 <Text style={styles.stepQty}>{qty}</Text>
@@ -118,7 +120,7 @@ export const PosCatalogList = ({
                       qty >= stockLeft && { opacity: 0.4 },
                     ]}
                   >
-                    <AppIcon name="plus" size={15} color={COLORS.inkPrimary} />
+                    <AppIcon name="plus" size={16} color={COLORS.inkInverse} />
                   </View>
                 </ScalePressable>
               </View>
@@ -148,7 +150,7 @@ export const PosFloatingCheckoutBar = ({
       toValue: 1,
       friction: 4,
       tension: 180,
-      useNativeDriver: true,
+      useNativeDriver: Platform.OS !== 'web',
     }).start();
   }, [totalQty, badgeScale]);
 
@@ -184,7 +186,7 @@ export const PosFloatingCheckoutBar = ({
 
           <View style={styles.payPill}>
             <Text style={styles.payPillText}>Bayar</Text>
-            <AppIcon name="arrow-right" size={16} color={COLORS.inkPrimary} />
+            <AppIcon name="arrow-right" size={16} color={COLORS.accentPandan} />
           </View>
         </View>
       </ScalePressable>
@@ -236,12 +238,12 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   quickAddBtn: {
-    width: 42,
-    height: 42,
+    width: 44,
+    height: 44,
     borderRadius: RADIUS.pill,
-    backgroundColor: '#F5EFEF',
-    borderWidth: 1,
-    borderColor: '#EAE2E2',
+    backgroundColor: COLORS.accentPandanSoft,
+    borderWidth: 1.5,
+    borderColor: COLORS.accentPandan,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -255,18 +257,18 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   stepBtn: {
-    width: 34,
-    height: 34,
+    width: 36,
+    height: 36,
     borderRadius: RADIUS.pill,
-    backgroundColor: '#F5EFEF',
+    backgroundColor: COLORS.bgSurfaceSubtle,
     borderWidth: 1,
-    borderColor: '#EAE2E2',
+    borderColor: COLORS.borderStrong,
     alignItems: 'center',
     justifyContent: 'center',
   },
   stepBtnPlus: {
-    backgroundColor: '#F5EFEF',
-    borderColor: '#EAE2E2',
+    backgroundColor: COLORS.accentPandan,
+    borderColor: COLORS.accentPandan,
   },
   stepQty: {
     minWidth: 22,
@@ -285,7 +287,7 @@ const styles = StyleSheet.create({
   },
   checkoutBar: {
     minHeight: 62,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     borderRadius: RADIUS.pill,
     paddingLeft: 14,
     paddingRight: 10,
@@ -342,6 +344,6 @@ const styles = StyleSheet.create({
     fontFamily: FONT.bold,
     fontSize: 14,
     lineHeight: 18,
-    color: COLORS.inkPrimary,
+    color: COLORS.accentPandan,
   },
 });

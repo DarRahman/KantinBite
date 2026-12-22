@@ -5,7 +5,6 @@ import {
   Text,
   TouchableOpacity,
   Animated,
-  Alert,
   Platform,
   StyleSheet,
 } from 'react-native';
@@ -15,6 +14,7 @@ import * as Sharing from 'expo-sharing';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import { triggerLightHaptic } from '../utils/haptics';
+import { showAppConfirm } from './AppFeedbackProvider';
 import { AppIcon } from './AppIcon';
 import { ScalePressable } from './UiPrimitives';
 import { useSwipeDismiss } from './useSwipeDismiss';
@@ -145,28 +145,23 @@ export const LocalDataModal = ({
     }
   };
 
-  const confirmReset = async () => {
+  const confirmReset = () => {
     triggerLightHaptic();
-    if (Platform.OS === 'web') {
-      await onResetShopData();
-      onClose();
-      return;
-    }
     const title = isDemoMode ? 'Muat Ulang Toko Contoh?' : 'Kosongkan Catatan Toko Ini?';
     const message = isDemoMode
       ? 'Seluruh contoh transaksi, mitra, dan resep akan dikembalikan seperti semula.'
       : `Seluruh catatan kas, resep, stok, dan piutang di "${businessName}" akan dikosongkan ke Rp 0. Profil toko tetap tersimpan.`;
-    Alert.alert(title, message, [
-      { text: 'Batal', style: 'cancel' },
-      {
-        text: isDemoMode ? 'Muat Ulang' : 'Kosongkan',
-        style: 'destructive',
-        onPress: async () => {
-          await onResetShopData();
-          onClose();
-        },
+    showAppConfirm({
+      title,
+      message,
+      confirmLabel: isDemoMode ? 'Muat Ulang' : 'Kosongkan',
+      cancelLabel: 'Batal',
+      destructive: true,
+      onConfirm: async () => {
+        await onResetShopData();
+        onClose();
       },
-    ]);
+    });
   };
 
   return (
@@ -379,7 +374,7 @@ const styles = StyleSheet.create({
   primaryAction: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     borderRadius: RADIUS.xl,
     padding: 14,
     gap: 12,
@@ -445,9 +440,7 @@ const styles = StyleSheet.create({
   dangerBtn: {
     minHeight: 50,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgCanvas,
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
+    backgroundColor: COLORS.tileRose,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

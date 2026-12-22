@@ -177,7 +177,7 @@ export const PosCheckoutModal = ({
                     idx < cartItems.length - 1 && styles.itemDivider,
                   ]}
                 >
-                  <Text style={styles.itemName} numberOfLines={1}>
+                  <Text style={styles.itemName} numberOfLines={2}>
                     {item.name}
                   </Text>
                   <Text style={styles.itemQty}>×{item.qty}</Text>
@@ -534,8 +534,6 @@ const styles = StyleSheet.create({
     padding: 4,
     gap: 4,
     marginBottom: 12,
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
   },
   methodBtn: {
     flex: 1,
@@ -545,7 +543,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   methodBtnActive: {
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
   },
   methodText: {
     fontFamily: FONT.semiBold,
@@ -564,8 +562,6 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.bgCanvas,
     borderRadius: RADIUS.lg,
     padding: 13,
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
   },
   qrisIconCircle: {
     width: 38,
@@ -592,7 +588,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   quickChipActive: {
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
   },
   quickChipText: {
     fontFamily: FONT.semiBold,

@@ -4,18 +4,21 @@ import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import { formatRupiah } from '../utils/formatters';
 import { triggerLightHaptic } from '../utils/haptics';
 import { AppIcon } from './AppIcon';
+import { DateSelectorField } from './DateSelectorField';
 import { DefaultAvatar } from './DefaultAvatar';
 import { ScalePressable } from './UiPrimitives';
 
 /**
- * ConsignmentPartnerBar — Deretan chip/pil kantin horizontal yang ringkas & utuh
- * diikuti 1 kartu detail mitra aktif bersih di bawahnya tanpa duplikasi maupun teks terpotong.
+ * ConsignmentPartnerBar — Blok terpadu Mitra Kantin & Tanggal Titipan (Layer 3 ringkas).
+ * Chip kantin membungkus alami tanpa terpotong di 360dp, aktif Deep Pandan (#115E48),
+ * diikuti 1 strip detail mitra aktif datar tanpa kotak berlapis.
  */
 export const ConsignmentPartnerBar = ({
   canteens = [],
   selectedId,
+  selectedDateISO,
+  onChangeDate,
   onSelect,
-  onOpenDirectory,
   onContactWa,
 }) => {
   const activeCanteen =
@@ -24,101 +27,105 @@ export const ConsignmentPartnerBar = ({
 
   return (
     <View style={styles.wrap}>
-      <View style={styles.topRow}>
-        <Text style={styles.sectionTitle}>Mitra Kantin</Text>
-        <ScalePressable
-          scaleTo={0.94}
-          onPress={onOpenDirectory}
-          accessibilityLabel="Kelola daftar mitra kantin"
-        >
-          <View style={styles.dirPill}>
-            <Text style={styles.dirPillText}>Daftar Mitra</Text>
-            <AppIcon name="chevron-right" size={14} color={COLORS.inkPrimary} />
+      {/* Chip Pilihan Kantin Utuh + Pil Tanggal Ringkas */}
+      <View style={styles.selectorBar}>
+        {canteens.length <= 6 ? (
+          <View style={styles.chipsWrap}>
+            {canteens.map((c) => {
+              const isSelected = activeCanteen && c.id === activeCanteen.id;
+              return (
+                <ScalePressable
+                  key={c.id}
+                  scaleTo={0.95}
+                  onPress={() => {
+                    triggerLightHaptic();
+                    onSelect && onSelect(c.id);
+                  }}
+                  accessibilityLabel={c.name}
+                >
+                  <View style={[styles.chip, isSelected && styles.chipActive]}>
+                    <Text
+                      style={[
+                        styles.chipText,
+                        isSelected && styles.chipTextActive,
+                      ]}
+                    >
+                      {c.name}
+                    </Text>
+                  </View>
+                </ScalePressable>
+              );
+            })}
+            {onChangeDate ? (
+              <DateSelectorField
+                valueISO={selectedDateISO}
+                onChange={onChangeDate}
+                inlinePill
+              />
+            ) : null}
           </View>
-        </ScalePressable>
+        ) : (
+          <View style={styles.manyPartnersWrap}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.chipsRow}
+              style={styles.scroll}
+            >
+              {canteens.map((c) => {
+                const isSelected = activeCanteen && c.id === activeCanteen.id;
+                return (
+                  <ScalePressable
+                    key={c.id}
+                    scaleTo={0.95}
+                    onPress={() => {
+                      triggerLightHaptic();
+                      onSelect && onSelect(c.id);
+                    }}
+                    accessibilityLabel={c.name}
+                  >
+                    <View style={[styles.chip, isSelected && styles.chipActive]}>
+                      <Text
+                        style={[
+                          styles.chipText,
+                          isSelected && styles.chipTextActive,
+                        ]}
+                      >
+                        {c.name}
+                      </Text>
+                    </View>
+                  </ScalePressable>
+                );
+              })}
+            </ScrollView>
+            {onChangeDate ? (
+              <View style={styles.dateRowFallback}>
+                <DateSelectorField
+                  valueISO={selectedDateISO}
+                  onChange={onChangeDate}
+                  inlinePill
+                />
+              </View>
+            ) : null}
+          </View>
+        )}
       </View>
 
-      {/* Chip Pilihan Kantin Utuh Tanpa Terpotong di Tepi Kanan */}
-      {canteens.length <= 6 ? (
-        <View style={styles.chipsWrap}>
-          {canteens.map((c) => {
-            const isSelected = activeCanteen && c.id === activeCanteen.id;
-            return (
-              <ScalePressable
-                key={c.id}
-                scaleTo={0.95}
-                onPress={() => {
-                  triggerLightHaptic();
-                  onSelect && onSelect(c.id);
-                }}
-                accessibilityLabel={c.name}
-              >
-                <View style={[styles.chip, isSelected && styles.chipActive]}>
-                  <Text
-                    style={[
-                      styles.chipText,
-                      isSelected && styles.chipTextActive,
-                    ]}
-                  >
-                    {c.name}
-                  </Text>
-                </View>
-              </ScalePressable>
-            );
-          })}
-        </View>
-      ) : (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.chipsRow}
-          style={styles.scroll}
-        >
-          {canteens.map((c) => {
-            const isSelected = activeCanteen && c.id === activeCanteen.id;
-            return (
-              <ScalePressable
-                key={c.id}
-                scaleTo={0.95}
-                onPress={() => {
-                  triggerLightHaptic();
-                  onSelect && onSelect(c.id);
-                }}
-                accessibilityLabel={c.name}
-              >
-                <View style={[styles.chip, isSelected && styles.chipActive]}>
-                  <Text
-                    style={[
-                      styles.chipText,
-                      isSelected && styles.chipTextActive,
-                    ]}
-                  >
-                    {c.name}
-                  </Text>
-                </View>
-              </ScalePressable>
-            );
-          })}
-        </ScrollView>
-      )}
-
-      {/* 1 Kartu Detail Mitra Aktif — Utuh Tanpa Terpotong */}
+      {/* 1 Strip Detail Mitra Aktif Datar — Utuh Tanpa Terpotong */}
       {activeCanteen ? (
-        <View style={styles.activeInfoCard}>
-          <DefaultAvatar size={42} variant="partner" tone="neutral" />
+        <View style={styles.activeStrip}>
+          <DefaultAvatar size={38} variant="partner" tone="neutral" />
 
           <View style={styles.infoBody}>
-            <Text style={styles.infoTitle}>{activeCanteen.name}</Text>
-            <Text style={styles.infoSub}>Pengurus: {activeCanteen.pic}</Text>
-            <View style={styles.metaRow}>
-              <Text style={styles.infoMeta}>
-                Antar {activeCanteen.dropSchedule}
-              </Text>
-              <Text style={styles.infoMeta}>{activeCanteen.phone}</Text>
-            </View>
+            <Text style={styles.infoTitle} numberOfLines={2}>
+              {activeCanteen.name}
+            </Text>
+            <Text style={styles.infoSub} numberOfLines={2}>
+              {activeCanteen.pic} · Antar {activeCanteen.dropSchedule}
+            </Text>
             {activeDebt > 0 ? (
               <Text style={styles.debtNote}>
-                Piutang berjalan {formatRupiah(activeDebt)}
+                Piutang {formatRupiah(activeDebt)}
               </Text>
             ) : null}
           </View>
@@ -145,34 +152,16 @@ export const ConsignmentPartnerBar = ({
 
 const styles = StyleSheet.create({
   wrap: {
-    marginTop: 8,
+    marginTop: 10,
   },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 7,
+  selectorBar: {
+    marginBottom: 8,
   },
-  sectionTitle: {
-    fontFamily: FONT.bold,
-    fontSize: 15,
-    lineHeight: 20,
-    color: COLORS.inkPrimary,
+  manyPartnersWrap: {
+    gap: 8,
   },
-  dirPill: {
-    minHeight: 32,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-    paddingHorizontal: 10,
-    borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgCanvas,
-  },
-  dirPillText: {
-    fontFamily: FONT.semiBold,
-    fontSize: 12,
-    lineHeight: 16,
-    color: COLORS.accentPandan,
+  dateRowFallback: {
+    alignSelf: 'flex-start',
   },
   scroll: {
     marginHorizontal: -SPACING.base,
@@ -180,28 +169,24 @@ const styles = StyleSheet.create({
   chipsWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    alignItems: 'center',
     gap: 6,
-    paddingBottom: 2,
   },
   chipsRow: {
     paddingLeft: SPACING.base,
     paddingRight: SPACING.xl,
     gap: 6,
-    paddingBottom: 4,
   },
   chip: {
     minHeight: 34,
-    paddingHorizontal: 11,
+    paddingHorizontal: 12,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.bgCanvas,
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
     alignItems: 'center',
     justifyContent: 'center',
   },
   chipActive: {
-    backgroundColor: COLORS.charcoal,
-    borderColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
   },
   chipText: {
     fontFamily: FONT.semiBold,
@@ -213,16 +198,14 @@ const styles = StyleSheet.create({
     fontFamily: FONT.bold,
     color: COLORS.inkInverse,
   },
-  activeInfoCard: {
-    marginTop: 8,
+  activeStrip: {
     backgroundColor: COLORS.bgCanvas,
     borderRadius: RADIUS.xl,
-    padding: 11,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
   },
   infoBody: {
     flex: 1,
@@ -234,32 +217,18 @@ const styles = StyleSheet.create({
     color: COLORS.inkPrimary,
   },
   infoSub: {
-    fontFamily: FONT.medium,
+    fontFamily: FONT.regular,
     fontSize: 12,
     lineHeight: 16,
     color: COLORS.inkSecondary,
     marginTop: 1,
-  },
-  metaRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    columnGap: 10,
-    rowGap: 2,
-    marginTop: 2,
-  },
-  infoMeta: {
-    fontFamily: FONT.regular,
-    fontSize: 12,
-    lineHeight: 16,
-    color: COLORS.inkMuted,
-    fontVariant: ['tabular-nums'],
   },
   debtNote: {
     fontFamily: FONT.semiBold,
     fontSize: 12,
     lineHeight: 16,
     color: COLORS.accentDanger,
-    marginTop: 3,
+    marginTop: 2,
     fontVariant: ['tabular-nums'],
   },
   waBtn: {
