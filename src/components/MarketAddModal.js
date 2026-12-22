@@ -9,11 +9,11 @@ import {
   Platform,
   Animated,
   Pressable,
-  Alert,
   StyleSheet,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
+import { showToast } from './AppFeedback';
 import { AppIcon } from './AppIcon';
 import { PrimaryButton } from './UiPrimitives';
 
@@ -26,6 +26,7 @@ export const MarketAddModal = ({ visible, onClose, onAddItem }) => {
   const [qtyNeeded, setQtyNeeded] = useState('');
   const [estCost, setEstCost] = useState('');
   const [note, setNote] = useState('');
+  const [validationError, setValidationError] = useState('');
 
   const backdropOpacity = useRef(new Animated.Value(0)).current;
   const sheetTranslateY = useRef(new Animated.Value(440)).current;
@@ -36,6 +37,7 @@ export const MarketAddModal = ({ visible, onClose, onAddItem }) => {
       setQtyNeeded('');
       setEstCost('');
       setNote('');
+      setValidationError('');
       backdropOpacity.setValue(0);
       sheetTranslateY.setValue(440);
       Animated.parallel([
@@ -76,9 +78,15 @@ export const MarketAddModal = ({ visible, onClose, onAddItem }) => {
   const handleSave = () => {
     const cleanName = name.trim();
     if (!cleanName) {
-      Alert.alert('Nama barang kosong', 'Tulis barang yang ingin dibeli di pasar.');
+      setValidationError('Tulis barang yang ingin dibeli di pasar.');
+      showToast({
+        title: 'Nama barang kosong',
+        message: 'Tulis barang yang ingin dibeli di pasar.',
+        tone: 'warning',
+      });
       return;
     }
+    setValidationError('');
     const costNum = Math.max(0, parseInt(estCost, 10) || 0);
     const newItem = {
       id: 'mk_' + Date.now(),
@@ -175,6 +183,10 @@ export const MarketAddModal = ({ visible, onClose, onAddItem }) => {
             style={styles.input}
           />
 
+          {validationError ? (
+            <Text style={styles.errorText}>{validationError}</Text>
+          ) : null}
+
           <PrimaryButton
             label="Tambahkan ke Daftar"
             icon="check"
@@ -202,6 +214,13 @@ const styles = StyleSheet.create({
     borderTopRightRadius: RADIUS.xxl,
     paddingHorizontal: SPACING.lg,
     paddingTop: 10,
+  },
+  errorText: {
+    fontFamily: FONT.semiBold,
+    fontSize: 12,
+    lineHeight: 17,
+    color: COLORS.accentDanger,
+    marginTop: 10,
   },
   handle: {
     width: 42,

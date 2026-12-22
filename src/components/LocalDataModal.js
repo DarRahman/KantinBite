@@ -5,7 +5,6 @@ import {
   Text,
   TouchableOpacity,
   Animated,
-  Alert,
   Platform,
   StyleSheet,
 } from 'react-native';
@@ -15,6 +14,7 @@ import * as Sharing from 'expo-sharing';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import { triggerLightHaptic } from '../utils/haptics';
+import { showConfirm, showToast } from './AppFeedback';
 import { AppIcon } from './AppIcon';
 import { ScalePressable } from './UiPrimitives';
 import { useSwipeDismiss } from './useSwipeDismiss';
@@ -145,28 +145,31 @@ export const LocalDataModal = ({
     }
   };
 
-  const confirmReset = async () => {
+  const confirmReset = () => {
     triggerLightHaptic();
-    if (Platform.OS === 'web') {
-      await onResetShopData();
-      onClose();
-      return;
-    }
     const title = isDemoMode ? 'Muat Ulang Toko Contoh?' : 'Kosongkan Catatan Toko Ini?';
     const message = isDemoMode
       ? 'Seluruh contoh transaksi, mitra, dan resep akan dikembalikan seperti semula.'
       : `Seluruh catatan kas, resep, stok, dan piutang di "${businessName}" akan dikosongkan ke Rp 0. Profil toko tetap tersimpan.`;
-    Alert.alert(title, message, [
-      { text: 'Batal', style: 'cancel' },
-      {
-        text: isDemoMode ? 'Muat Ulang' : 'Kosongkan',
-        style: 'destructive',
-        onPress: async () => {
-          await onResetShopData();
-          onClose();
-        },
+    showConfirm({
+      title,
+      message,
+      confirmLabel: isDemoMode ? 'Muat Ulang' : 'Kosongkan',
+      cancelLabel: 'Batal',
+      destructive: true,
+      icon: isDemoMode ? 'refresh' : 'trash',
+      onConfirm: async () => {
+        await onResetShopData();
+        onClose();
+        showToast({
+          title: isDemoMode ? 'Toko contoh dimuat ulang' : 'Catatan toko dikosongkan',
+          message: isDemoMode
+            ? 'Data contoh kembali segar seperti semula.'
+            : `Buku kas "${businessName}" dimulai ulang dari Rp 0.`,
+          tone: 'success',
+        });
       },
-    ]);
+    });
   };
 
   return (

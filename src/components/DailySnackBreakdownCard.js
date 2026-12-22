@@ -26,7 +26,7 @@ export const DailySnackBreakdownCard = ({ items = [], totalPcs = 0 }) => (
             style={[styles.row, !isLast && styles.rowDivider]}
           >
             <View style={styles.left}>
-              <Text style={styles.name} numberOfLines={1}>
+              <Text style={styles.name}>
                 {snack.name}
               </Text>
               <View style={styles.channelRow}>

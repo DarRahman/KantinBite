@@ -177,7 +177,7 @@ export const PosCheckoutModal = ({
                     idx < cartItems.length - 1 && styles.itemDivider,
                   ]}
                 >
-                  <Text style={styles.itemName} numberOfLines={1}>
+                  <Text style={styles.itemName}>
                     {item.name}
                   </Text>
                   <Text style={styles.itemQty}>×{item.qty}</Text>

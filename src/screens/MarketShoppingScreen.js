@@ -3,13 +3,12 @@ import {
   View,
   Text,
   ScrollView,
-  Alert,
-  Platform,
   StyleSheet,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EDITORIAL_ASSETS } from '../assets';
+import { showConfirm, showToast } from '../components/AppFeedback';
 import { AppHeader } from '../components/AppHeader';
 import { AppIcon } from '../components/AppIcon';
 import { DateSelectorField } from '../components/DateSelectorField';
@@ -129,24 +128,26 @@ export const MarketShoppingScreen = ({ navigation }) => {
   }, [lowStockSuggestions]);
 
   const handleDeleteItem = useCallback((target) => {
-    Alert.alert(
-      'Hapus dari Daftar?',
-      `Yakin menghapus "${target.name}" dari daftar belanja?`,
-      [
-        { text: 'Batal', style: 'cancel' },
-        {
-          text: 'Hapus',
-          style: 'destructive',
-          onPress: () => {
-            setItems((prev) => {
-              const next = prev.filter((it) => it.id !== target.id);
-              saveMarketItems(next);
-              return next;
-            });
-          },
-        },
-      ]
-    );
+    showConfirm({
+      title: 'Hapus dari Daftar?',
+      message: `Yakin menghapus "${target.name}" dari daftar belanja?`,
+      confirmLabel: 'Hapus',
+      cancelLabel: 'Batal',
+      destructive: true,
+      icon: 'trash',
+      onConfirm: () => {
+        setItems((prev) => {
+          const next = prev.filter((it) => it.id !== target.id);
+          saveMarketItems(next);
+          return next;
+        });
+        showToast({
+          title: 'Item dihapus',
+          message: `"${target.name}" dihapus dari daftar belanja.`,
+          tone: 'info',
+        });
+      },
+    });
   }, []);
 
   const executeCheckoutMarket = useCallback(async () => {
@@ -182,23 +183,16 @@ export const MarketShoppingScreen = ({ navigation }) => {
 
   const handleCheckoutMarket = useCallback(() => {
     if (selectedTotal <= 0 || checkedCount === 0 || submitting) return;
-    if (Platform.OS === 'web') {
-      executeCheckoutMarket();
-      return;
-    }
-    Alert.alert(
-      'Potong Uang Kas di Laci?',
-      `Catat pengeluaran Belanja Subuh sebesar ${formatRupiah(
+    showConfirm({
+      title: 'Potong Uang Kas di Laci?',
+      message: `Catat pengeluaran Belanja Subuh sebesar ${formatRupiah(
         selectedTotal
       )} untuk ${checkedCount} item terpilih? Stok bahan terkait di Gudang juga langsung ditambah.`,
-      [
-        { text: 'Batal', style: 'cancel' },
-        {
-          text: 'Catat & Potong Kas',
-          onPress: executeCheckoutMarket,
-        },
-      ]
-    );
+      confirmLabel: 'Catat & Potong Kas',
+      cancelLabel: 'Batal',
+      icon: 'shopping-basket',
+      onConfirm: executeCheckoutMarket,
+    });
   }, [selectedTotal, checkedCount, submitting, executeCheckoutMarket]);
 
   const addAction = (
@@ -239,18 +233,30 @@ export const MarketShoppingScreen = ({ navigation }) => {
         <View style={styles.summaryRow}>
           <View style={[styles.summaryTile, { backgroundColor: COLORS.tileSand }]}>
             <Text style={styles.summaryLabel}>Daftar Belanja</Text>
-            <Text style={styles.summaryValue}>{items.length} item</Text>
-            <Text style={styles.summaryHint} numberOfLines={1}>
+            <Text
+              style={styles.summaryValue}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.78}
+            >
+              {items.length} item
+            </Text>
+            <Text style={styles.summaryHint}>
               Total {formatRupiah(totalEstAll)}
             </Text>
           </View>
 
           <View style={[styles.summaryTile, { backgroundColor: COLORS.tileRose }]}>
             <Text style={styles.summaryLabel}>Siap Potong Kas</Text>
-            <Text style={[styles.summaryValue, { color: COLORS.accentDanger }]}>
+            <Text
+              style={[styles.summaryValue, { color: COLORS.accentDanger }]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.74}
+            >
               {selectedTotal > 0 ? `-${formatRupiah(selectedTotal)}` : 'Rp 0'}
             </Text>
-            <Text style={styles.summaryHint} numberOfLines={1}>
+            <Text style={styles.summaryHint}>
               {checkedCount} item dicentang
             </Text>
           </View>

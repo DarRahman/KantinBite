@@ -57,7 +57,7 @@ export const GlobalSearchResults = ({
                 />
                 <View style={styles.rowBody}>
                   <Text style={styles.rowTitle}>{item.name}</Text>
-                  <Text style={styles.rowSub} numberOfLines={1}>
+                  <Text style={styles.rowSub}>
                     {item.category}, Stok {item.stock} pcs
                   </Text>
                 </View>
@@ -93,7 +93,7 @@ export const GlobalSearchResults = ({
                 </View>
                 <View style={styles.rowBody}>
                   <Text style={styles.rowTitle}>{c.name}</Text>
-                  <Text style={styles.rowSub} numberOfLines={1}>
+                  <Text style={styles.rowSub}>
                     {c.pic}, {c.dropSchedule}
                   </Text>
                 </View>

@@ -201,7 +201,7 @@ export const AuthScreen = ({ navigation }) => {
           </View>
         )}
 
-        <Text style={styles.businessName} numberOfLines={1}>
+        <Text style={styles.businessName}>
           {bizName}
         </Text>
         <Text style={styles.helperText}>

@@ -3,7 +3,6 @@ import {
   View,
   Text,
   ScrollView,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
@@ -11,6 +10,7 @@ import {
 import * as DocumentPicker from 'expo-document-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
+import { showConfirm, showToast } from '../components/AppFeedback';
 import { AppHeader } from '../components/AppHeader';
 import { AppIcon } from '../components/AppIcon';
 import { MarginSimulatorCard } from '../components/MarginSimulatorCard';
@@ -147,10 +147,11 @@ export const RecipeEditorScreen = ({ navigation, route }) => {
         setCustomImageUri(pickedUri);
       }
     } catch {
-      Alert.alert(
-        'Gagal membuka galeri',
-        'Pastikan izin buka galeri foto aktif di HP Anda.'
-      );
+      showToast({
+        title: 'Gagal membuka galeri',
+        message: 'Pastikan izin buka galeri foto aktif di HP Anda.',
+        tone: 'warning',
+      });
     }
   };
 
@@ -171,11 +172,19 @@ export const RecipeEditorScreen = ({ navigation, route }) => {
   const handleSave = async () => {
     const cleanName = name.trim();
     if (!cleanName) {
-      Alert.alert('Nama kue belum diisi', 'Tulis nama jajanan terlebih dahulu.');
+      showToast({
+        title: 'Nama kue belum diisi',
+        message: 'Tulis nama jajanan terlebih dahulu.',
+        tone: 'warning',
+      });
       return;
     }
     if (numSellPrice <= 0) {
-      Alert.alert('Harga jual belum diisi', 'Masukkan harga jual per kue.');
+      showToast({
+        title: 'Harga jual belum diisi',
+        message: 'Masukkan harga jual per kue.',
+        tone: 'warning',
+      });
       return;
     }
 
@@ -226,21 +235,23 @@ export const RecipeEditorScreen = ({ navigation, route }) => {
 
   const handleDelete = () => {
     if (!isEditing) return;
-    Alert.alert(
-      `Hapus ${existing.name}?`,
-      'Menu ini akan dihapus dari katalog resep dan daftar kasir.',
-      [
-        { text: 'Batal', style: 'cancel' },
-        {
-          text: 'Hapus',
-          style: 'destructive',
-          onPress: async () => {
-            await deleteProduct(existing.id);
-            navigation.goBack();
-          },
-        },
-      ]
-    );
+    showConfirm({
+      title: `Hapus ${existing.name}?`,
+      message: 'Menu ini akan dihapus dari katalog resep dan daftar kasir.',
+      confirmLabel: 'Hapus',
+      cancelLabel: 'Batal',
+      destructive: true,
+      icon: 'trash',
+      onConfirm: async () => {
+        await deleteProduct(existing.id);
+        showToast({
+          title: 'Resep dihapus',
+          message: `"${existing.name}" telah dihapus dari daftar kue.`,
+          tone: 'info',
+        });
+        navigation.goBack();
+      },
+    });
   };
 
   return (

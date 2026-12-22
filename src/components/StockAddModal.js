@@ -9,11 +9,11 @@ import {
   Platform,
   Animated,
   Pressable,
-  Alert,
   StyleSheet,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
+import { showToast } from './AppFeedback';
 import { AppIcon } from './AppIcon';
 import { PrimaryButton, ScalePressable } from './UiPrimitives';
 
@@ -30,6 +30,7 @@ export const StockAddModal = ({ visible, onClose, onAddItem }) => {
   const [unit, setUnit] = useState('kg');
   const [qty, setQty] = useState('2');
   const [minQty, setMinQty] = useState('1');
+  const [validationError, setValidationError] = useState('');
 
   const backdropOpacity = useRef(new Animated.Value(0)).current;
   const sheetTranslateY = useRef(new Animated.Value(440)).current;
@@ -41,6 +42,7 @@ export const StockAddModal = ({ visible, onClose, onAddItem }) => {
       setUnit('kg');
       setQty('2');
       setMinQty('1');
+      setValidationError('');
       backdropOpacity.setValue(0);
       sheetTranslateY.setValue(440);
       Animated.parallel([
@@ -81,9 +83,15 @@ export const StockAddModal = ({ visible, onClose, onAddItem }) => {
   const handleSave = () => {
     const cleanName = name.trim();
     if (!cleanName) {
-      Alert.alert('Nama bahan kosong', 'Tulis nama bahan baku terlebih dahulu.');
+      setValidationError('Tulis nama bahan baku terlebih dahulu.');
+      showToast({
+        title: 'Nama bahan kosong',
+        message: 'Tulis nama bahan baku terlebih dahulu.',
+        tone: 'warning',
+      });
       return;
     }
+    setValidationError('');
     const numQty = Math.max(0, parseInt(qty, 10) || 0);
     const minNum = Math.max(1, parseInt(minQty, 10) || 1);
     const cap = Math.min(100, Math.round((numQty / (minNum * 2.5)) * 100));
@@ -222,6 +230,10 @@ export const StockAddModal = ({ visible, onClose, onAddItem }) => {
             </View>
           </View>
 
+          {validationError ? (
+            <Text style={styles.errorText}>{validationError}</Text>
+          ) : null}
+
           <PrimaryButton
             label="Simpan ke Gudang"
             icon="check"
@@ -242,6 +254,13 @@ const styles = StyleSheet.create({
   backdrop: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: 'rgba(18, 18, 18, 0.44)',
+  },
+  errorText: {
+    fontFamily: FONT.semiBold,
+    fontSize: 12,
+    lineHeight: 17,
+    color: COLORS.accentDanger,
+    marginTop: 10,
   },
   sheet: {
     backgroundColor: COLORS.bgPure,

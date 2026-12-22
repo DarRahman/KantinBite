@@ -5,13 +5,13 @@ import {
   Text,
   TouchableOpacity,
   Animated,
-  Alert,
   Platform,
   StyleSheet,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
-import { formatDateIndo, formatRupiah } from '../utils/formatters';
+import { formatDateIndo, formatRupiah, normalizeTime24 } from '../utils/formatters';
+import { showConfirm, showToast } from './AppFeedback';
 import { AppIcon } from './AppIcon';
 import { ScalePressable } from './UiPrimitives';
 import { useSwipeDismiss } from './useSwipeDismiss';
@@ -57,37 +57,40 @@ export const TransactionDetailModal = ({
 
   const isIncome = activity.type !== 'expense';
   const dateObj = activity.dateISO ? new Date(activity.dateISO) : null;
+  const normalizedTime = normalizeTime24(activity.time, activity.dateISO) || '09:00';
   const formattedDate =
     dateObj && !isNaN(dateObj.getTime())
-      ? `${formatDateIndo(dateObj)} (${activity.time || '09:00'})`
-      : activity.time || 'Hari ini';
+      ? `${formatDateIndo(dateObj)} (${normalizedTime})`
+      : normalizedTime;
 
   const isQris = isIncome && activity.paymentMethod === 'qris';
 
   const confirmDelete = () => {
-    Alert.alert(
-      'Hapus Transaksi Ini?',
-      isQris
+    showConfirm({
+      title: 'Hapus Transaksi Ini?',
+      message: isQris
         ? `Catatan QRIS "${activity.title}" sebesar ${formatRupiah(
             activity.amount
           )} akan dihapus dari laporan pemasukan.`
         : `Catatan "${activity.title}" sebesar ${formatRupiah(
             activity.amount
           )} akan dihapus dan saldo Uang Kas di Laci ikut disesuaikan.`,
-      [
-        { text: 'Batal', style: 'cancel' },
-        {
-          text: 'Hapus',
-          style: 'destructive',
-          onPress: async () => {
-            if (onDelete) {
-              await onDelete(activity.id);
-            }
-            onClose();
-          },
-        },
-      ]
-    );
+      confirmLabel: 'Hapus',
+      cancelLabel: 'Batal',
+      destructive: true,
+      icon: 'trash',
+      onConfirm: async () => {
+        if (onDelete) {
+          await onDelete(activity.id);
+        }
+        onClose();
+        showToast({
+          title: 'Transaksi dihapus',
+          message: `Catatan "${activity.title}" sudah dihapus.`,
+          tone: 'info',
+        });
+      },
+    });
   };
 
   return (

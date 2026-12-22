@@ -202,10 +202,10 @@ export const DashboardScreen = ({ navigation }) => {
                 tone="pandan"
               />
               <View style={styles.profileMeta}>
-                <Text style={styles.profileBiz} numberOfLines={1}>
+                <Text style={styles.profileBiz}>
                   {profile.businessName}
                 </Text>
-                <Text style={styles.profileOwner} numberOfLines={1}>
+                <Text style={styles.profileOwner}>
                   {profile.ownerName}
                 </Text>
               </View>
@@ -240,7 +240,7 @@ export const DashboardScreen = ({ navigation }) => {
           </View>
         </View>
 
-        <Text style={styles.compactGreeting} numberOfLines={1}>
+        <Text style={styles.compactGreeting}>
           {getCompactGreeting(profile.ownerName)}
         </Text>
 

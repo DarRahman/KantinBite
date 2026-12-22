@@ -9,13 +9,13 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
-  Alert,
   StyleSheet,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import { formatNumber } from '../utils/formatters';
 import { triggerLightHaptic, triggerSuccessHaptic } from '../utils/haptics';
+import { showToast } from './AppFeedback';
 import { AppIcon } from './AppIcon';
 import { DateSelectorField } from './DateSelectorField';
 import { PrimaryButton, ScalePressable } from './UiPrimitives';
@@ -48,6 +48,7 @@ export const CashEntryModal = ({ visible, onClose, onSubmit }) => {
   const [amountText, setAmountText] = useState('');
   const [note, setNote] = useState('');
   const [dateISO, setDateISO] = useState(() => new Date().toISOString());
+  const [validationError, setValidationError] = useState('');
 
   const slideY = useRef(new Animated.Value(320)).current;
   const fade = useRef(new Animated.Value(0)).current;
@@ -60,6 +61,7 @@ export const CashEntryModal = ({ visible, onClose, onSubmit }) => {
       setAmountText('');
       setNote('');
       setDateISO(new Date().toISOString());
+      setValidationError('');
       slideY.setValue(320);
       fade.setValue(0);
       Animated.parallel([
@@ -92,9 +94,15 @@ export const CashEntryModal = ({ visible, onClose, onSubmit }) => {
 
   const handleSave = async () => {
     if (numericAmount <= 0) {
-      Alert.alert('Nominal belum diisi', 'Masukkan nominal uang lebih dari Rp 0.');
+      setValidationError('Masukkan nominal uang lebih dari Rp 0.');
+      showToast({
+        title: 'Nominal belum diisi',
+        message: 'Masukkan nominal uang lebih dari Rp 0.',
+        tone: 'warning',
+      });
       return;
     }
+    setValidationError('');
     triggerSuccessHaptic();
     if (onSubmit) {
       await onSubmit({
@@ -288,6 +296,10 @@ export const CashEntryModal = ({ visible, onClose, onSubmit }) => {
               style={styles.noteInput}
             />
 
+            {validationError ? (
+              <Text style={styles.errorText}>{validationError}</Text>
+            ) : null}
+
             <PrimaryButton
               label={isIncome ? 'Simpan Uang Masuk' : 'Simpan Uang Keluar'}
               icon="check"
@@ -312,6 +324,13 @@ const styles = StyleSheet.create({
   backdrop: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: COLORS.overlay,
+  },
+  errorText: {
+    fontFamily: FONT.semiBold,
+    fontSize: 12,
+    lineHeight: 17,
+    color: COLORS.accentDanger,
+    marginTop: 10,
   },
   sheet: {
     backgroundColor: COLORS.bgPure,

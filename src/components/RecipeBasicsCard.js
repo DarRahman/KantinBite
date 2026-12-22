@@ -69,7 +69,7 @@ export const RecipeBasicsCard = ({
 
       <View style={styles.gridRow}>
         <View style={styles.gridCol}>
-          <Text style={styles.fieldLabel} numberOfLines={1}>
+          <Text style={styles.fieldLabel}>
             Hasil Adonan (pcs)
           </Text>
           <TextInput
@@ -82,7 +82,7 @@ export const RecipeBasicsCard = ({
           />
         </View>
         <View style={styles.gridCol}>
-          <Text style={styles.fieldLabel} numberOfLines={1}>
+          <Text style={styles.fieldLabel}>
             Stok Siap (pcs)
           </Text>
           <TextInput
@@ -98,7 +98,7 @@ export const RecipeBasicsCard = ({
 
       <View style={styles.gridRow}>
         <View style={styles.gridCol}>
-          <Text style={styles.fieldLabel} numberOfLines={1}>
+          <Text style={styles.fieldLabel}>
             Pot. Kantin (Rp)
           </Text>
           <TextInput
@@ -111,7 +111,7 @@ export const RecipeBasicsCard = ({
           />
         </View>
         <View style={styles.gridCol}>
-          <Text style={styles.fieldLabel} numberOfLines={1}>
+          <Text style={styles.fieldLabel}>
             Harga Jual (Rp)
           </Text>
           <TextInput

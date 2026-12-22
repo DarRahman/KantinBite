@@ -9,12 +9,12 @@ import {
   Platform,
   ScrollView,
   Animated,
-  Alert,
   StyleSheet,
 } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
+import { showToast } from './AppFeedback';
 import { AppIcon } from './AppIcon';
 import { DefaultAvatar } from './DefaultAvatar';
 import { ScalePressable } from './UiPrimitives';
@@ -66,7 +66,12 @@ export const ProfileEditModal = ({ visible, profile, onClose, onSave }) => {
         setLogoUri(res.assets[0].uri);
       }
     } catch {
-      Alert.alert('Gagal Membuka Galeri', 'Silakan coba pilih foto logo sekali lagi.');
+      setError('Gagal membuka galeri. Silakan coba pilih foto logo sekali lagi.');
+      showToast({
+        title: 'Gagal Membuka Galeri',
+        message: 'Silakan coba pilih foto logo sekali lagi.',
+        tone: 'warning',
+      });
     }
   };
 

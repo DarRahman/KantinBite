@@ -76,7 +76,7 @@ export const HomeKpiGrid = ({
                 >
                   {formatRupiahCompact(incomeToday)}
                 </Text>
-                <Text style={styles.sub} numberOfLines={1}>
+                <Text style={styles.sub}>
                   Kasir & setoran
                 </Text>
               </View>
@@ -114,7 +114,7 @@ export const HomeKpiGrid = ({
                 >
                   {formatRupiahCompact(expenseToday)}
                 </Text>
-                <Text style={styles.sub} numberOfLines={1}>
+                <Text style={styles.sub}>
                   Modal pasar pagi
                 </Text>
               </View>
@@ -156,7 +156,7 @@ export const HomeKpiGrid = ({
                     <Text style={styles.pctText}>{sellThroughPct}%</Text>
                   </View>
                 </View>
-                <Text style={styles.sub} numberOfLines={1}>
+                <Text style={styles.sub}>
                   Dari {totalDropped} titip pagi
                 </Text>
               </View>
@@ -194,7 +194,7 @@ export const HomeKpiGrid = ({
                 >
                   {formatRupiahCompact(totalDebt)}
                 </Text>
-                <Text style={styles.sub} numberOfLines={1}>
+                <Text style={styles.sub}>
                   {debtCount > 0 ? `${debtCount} gerai belum setor` : 'Semua sudah lunas'}
                 </Text>
               </View>

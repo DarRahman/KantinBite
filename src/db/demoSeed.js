@@ -537,7 +537,7 @@ export const createDemoDebts = () => [
     pic: 'Bang Hendra',
     phone: '085712345678',
     amount: 15000,
-    dueDate: 'Hari Ini (16.00 WIB)',
+    dueDate: 'Hari Ini (16:00)',
     items: '18 Dadar Gulung',
     daysLate: 0,
     status: 'unpaid',
@@ -549,5 +549,5 @@ export const createDemoDrawerCheck = () => ({
   physicalAmount: 888000,
   diff: 0,
   status: 'matched',
-  checkedAt: '16.15',
+  checkedAt: '16:15',
 });

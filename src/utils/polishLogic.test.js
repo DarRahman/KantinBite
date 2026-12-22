@@ -2,9 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   formatRupiahCompact,
+  formatTime24,
   isCompactedRupiah,
   getDateGroupLabel,
   groupActivitiesByDate,
+  normalizeTime24,
   toDateKeyLocal,
 } from './formatters';
 import {
@@ -168,6 +170,23 @@ test('resolveReceiptFooter returns default only when unset and preserves intenti
   assert.equal(resolveReceiptFooter(''), '');
   assert.equal(resolveReceiptFooter('   '), '');
   assert.equal(resolveReceiptFooter('  Hatur nuhun!  '), 'Hatur nuhun!');
+});
+
+test('formatTime24 and normalizeTime24 consistently enforce 24-hour HH:mm format', () => {
+  assert.equal(formatTime24(new Date(2026, 11, 22, 5, 7, 0)), '05:07');
+  assert.equal(formatTime24(new Date(2026, 11, 22, 23, 40, 0)), '23:40');
+  assert.equal(normalizeTime24('11:40 PM'), '23:40');
+  assert.equal(normalizeTime24('12:05 AM'), '00:05');
+  assert.equal(normalizeTime24('12:30 PM'), '12:30');
+  assert.equal(normalizeTime24('7:05 am'), '07:05');
+  assert.equal(normalizeTime24('16.15'), '16:15');
+  assert.equal(normalizeTime24('Hari ini • 16.15'), '16:15');
+  assert.equal(normalizeTime24('16.00 WIB'), '16:00');
+  assert.equal(normalizeTime24('24:00'), '00:00');
+  assert.equal(
+    normalizeTime24('', new Date(2026, 11, 22, 18, 9, 0).toISOString()),
+    '18:09'
+  );
 });
 
 

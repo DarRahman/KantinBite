@@ -5,12 +5,12 @@ import {
   Image,
   ScrollView,
   Linking,
-  Alert,
   StyleSheet,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EDITORIAL_ASSETS } from '../assets';
+import { showConfirm, showToast } from '../components/AppFeedback';
 import { AppHeader } from '../components/AppHeader';
 import { AppIcon } from '../components/AppIcon';
 import { PartnerAddModal } from '../components/PartnerAddModal';
@@ -91,28 +91,34 @@ export const PartnerDirectoryScreen = ({ navigation }) => {
   }, []);
 
   const handleDeletePartner = useCallback((partner) => {
-    Alert.alert(
-      'Hapus Mitra Kantin?',
-      `Yakin menghapus "${partner.name}" dari daftar mitra kantin?`,
-      [
-        { text: 'Batal', style: 'cancel' },
-        {
-          text: 'Hapus',
-          style: 'destructive',
-          onPress: async () => {
-            const updated = await deleteCanteen(partner.id);
-            setCanteens(Array.isArray(updated) ? updated : []);
-          },
-        },
-      ]
-    );
+    showConfirm({
+      title: 'Hapus Mitra Kantin?',
+      message: `Yakin menghapus "${partner.name}" dari daftar mitra kantin?`,
+      confirmLabel: 'Hapus',
+      cancelLabel: 'Batal',
+      destructive: true,
+      icon: 'trash',
+      onConfirm: async () => {
+        const updated = await deleteCanteen(partner.id);
+        setCanteens(Array.isArray(updated) ? updated : []);
+        showToast({
+          title: 'Mitra dihapus',
+          message: `"${partner.name}" telah dihapus dari daftar mitra.`,
+          tone: 'info',
+        });
+      },
+    });
   }, []);
 
   const handleOpenWa = useCallback(
     async (partner) => {
       const phone = formatWaNumber(partner.phone);
       if (!phone) {
-        Alert.alert('Nomor WA kosong', 'Nomor WhatsApp pengurus kantin belum diisi.');
+        showToast({
+          title: 'Nomor WA kosong',
+          message: 'Nomor WhatsApp pengurus kantin belum diisi.',
+          tone: 'warning',
+        });
         return;
       }
       const shopName = profile?.businessName || 'Dapur Kami';
@@ -122,7 +128,11 @@ export const PartnerDirectoryScreen = ({ navigation }) => {
       try {
         await Linking.openURL(`https://wa.me/${phone}?text=${text}`);
       } catch {
-        Alert.alert('Gagal membuka WhatsApp', 'Pastikan aplikasi WhatsApp terpasang di HP Anda.');
+        showToast({
+          title: 'Gagal membuka WhatsApp',
+          message: 'Pastikan aplikasi WhatsApp terpasang di HP Anda.',
+          tone: 'warning',
+        });
       }
     },
     [profile]

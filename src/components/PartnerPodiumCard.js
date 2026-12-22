@@ -85,7 +85,6 @@ export const PartnerPodiumCard = ({ rankedPartners = [], onSelectPartner }) => {
                     styles.nameText,
                     isFirst && { color: COLORS.inkInverse },
                   ]}
-                  numberOfLines={2}
                 >
                   {item.name}
                 </Text>

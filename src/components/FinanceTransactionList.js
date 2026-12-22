@@ -5,6 +5,7 @@ import { COLORS, FONT, RADIUS } from '../theme/tokens';
 import {
   formatRupiah,
   groupActivitiesByDate,
+  normalizeTime24,
 } from '../utils/formatters';
 import { triggerLightHaptic } from '../utils/haptics';
 import { AppIcon } from './AppIcon';
@@ -120,7 +121,7 @@ export const FinanceTransactionList = ({
                         </View>
                       ) : null}
                       <Text style={styles.txTime} numberOfLines={1}>
-                        {item.time || '09:00'}
+                        {normalizeTime24(item.time, item.dateISO) || '09:00'}
                       </Text>
                     </View>
                   </View>

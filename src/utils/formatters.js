@@ -99,6 +99,58 @@ export const toDateKeyLocal = (dateInput = new Date()) => {
 };
 
 /**
+ * Format jam seragam 24 jam (HH:mm), deterministik lintas perangkat Android/iOS/Web.
+ */
+export const formatTime24 = (dateInput = new Date()) => {
+  const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+  if (isNaN(d.getTime())) return '00:00';
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+};
+
+/**
+ * Normalisasi berbagai format jam lama ("11:40 PM", "12:05 AM", "16.15", "Hari ini • 16.15")
+ * menjadi format 24 jam seragam "HH:mm".
+ */
+export const normalizeTime24 = (timeValue, fallbackDateISO = null) => {
+  if (timeValue instanceof Date) {
+    return formatTime24(timeValue);
+  }
+  const raw = String(timeValue || '')
+    .replace(/^Hari ini\s*[•·,-]?\s*/i, '')
+    .replace(/\s*WIB\s*$/i, '')
+    .trim();
+
+  if (raw) {
+    const amPmMatch = raw.match(/^(\d{1,2})[:.](\d{1,2})(?::\d{1,2})?\s*(AM|PM)$/i);
+    if (amPmMatch) {
+      let hours = parseInt(amPmMatch[1], 10);
+      const minutes = Math.min(59, Math.max(0, parseInt(amPmMatch[2], 10)));
+      const period = amPmMatch[3].toUpperCase();
+      if (period === 'PM' && hours < 12) hours += 12;
+      if (period === 'AM' && hours === 12) hours = 0;
+      hours = hours % 24;
+      return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+    }
+
+    const hmMatch = raw.match(/^(\d{1,2})[:.](\d{1,2})(?::\d{1,2})?$/);
+    if (hmMatch) {
+      const hours = parseInt(hmMatch[1], 10) % 24;
+      const minutes = Math.min(59, Math.max(0, parseInt(hmMatch[2], 10)));
+      return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+    }
+  }
+
+  if (fallbackDateISO) {
+    const fallback = new Date(fallbackDateISO);
+    if (!isNaN(fallback.getTime())) {
+      return formatTime24(fallback);
+    }
+  }
+
+  return '';
+};
+
+/**
  * Label grup tanggal bersih ala Finora: "Hari Ini", "Kemarin", atau "27 Nov".
  */
 export const getDateGroupLabel = (dateISO, referenceDate = new Date()) => {

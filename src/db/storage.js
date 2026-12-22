@@ -16,13 +16,6 @@ const dbStore = {
   multiRemove: kvMultiRemove,
 };
 
-const formatTime24 = (dateInput = new Date()) => {
-  const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
-  if (isNaN(d.getTime())) return '00:00';
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-};
-
-export { getStorageEngineInfo };
 import {
   createDemoActivities,
   createDemoCanteens,
@@ -37,6 +30,9 @@ import {
   DEMO_SHOP_ID,
 } from './demoSeed';
 import { computeWalletBalanceDelta } from '../utils/calculations';
+import { formatTime24, normalizeTime24 } from '../utils/formatters';
+
+export { getStorageEngineInfo };
 
 const META_KEYS = {
   SHOPS: '@kantinbite_shops',
@@ -148,21 +144,25 @@ const computeTodayTotals = (activities = [], referenceDate = new Date()) => {
 
 const hydrateCashflow = (rawCashflow) => {
   const activities = (rawCashflow?.activities || [])
-    .map((act) => ({
-      ...act,
-      amount: Math.round(Number(act.amount) || 0),
-      dateISO: act.dateISO || daysAgoISO(0, 9, 0),
-      paymentMethod: act.paymentMethod === 'qris' ? 'qris' : 'cash',
-      source:
-        act.source ||
-        (act.tag === 'Modal Awal'
-          ? 'opening_balance'
-          : act.type === 'expense'
-          ? 'market_shopping'
-          : (act.tag || '').toLowerCase().includes('kasir')
-          ? 'pos'
-          : 'consignment'),
-    }))
+    .map((act) => {
+      const safeDateISO = act.dateISO || daysAgoISO(0, 9, 0);
+      return {
+        ...act,
+        amount: Math.round(Number(act.amount) || 0),
+        dateISO: safeDateISO,
+        time: normalizeTime24(act.time, safeDateISO) || formatTime24(safeDateISO),
+        paymentMethod: act.paymentMethod === 'qris' ? 'qris' : 'cash',
+        source:
+          act.source ||
+          (act.tag === 'Modal Awal'
+            ? 'opening_balance'
+            : act.type === 'expense'
+            ? 'market_shopping'
+            : (act.tag || '').toLowerCase().includes('kasir')
+            ? 'pos'
+            : 'consignment'),
+      };
+    })
     .sort((a, b) => new Date(b.dateISO || 0).getTime() - new Date(a.dateISO || 0).getTime());
   const { totalIncomeToday, totalExpenseToday } = computeTodayTotals(activities);
   const weeklyTrend = computeWeeklyTrendFromActivities(activities);
@@ -1390,8 +1390,14 @@ export const getDrawerCheck = async () => {
   try {
     const shopId = await resolveShopId();
     const raw = await dbStore.getItem(getShopKey(shopId, SHOP_PARTS.DRAWER_CHECK));
-    const record =
+    const parsed =
       raw !== null ? JSON.parse(raw) : shopId === DEMO_SHOP_ID ? createDemoDrawerCheck() : null;
+    const record = parsed
+      ? {
+          ...parsed,
+          checkedAt: normalizeTime24(parsed.checkedAt) || parsed.checkedAt || '',
+        }
+      : null;
     setShopCachePart(shopId, 'drawerCheck', record);
     return record;
   } catch {
@@ -1406,9 +1412,7 @@ export const saveDrawerCheck = async (systemBalance, physicalAmount) => {
     const phys = Math.round(Number(physicalAmount) || 0);
     const diff = phys - sys;
     const now = new Date();
-    const timeStr = now
-      .toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })
-      .replace(':', '.');
+    const timeStr = formatTime24(now);
     const record = {
       systemBalance: sys,
       physicalAmount: phys,

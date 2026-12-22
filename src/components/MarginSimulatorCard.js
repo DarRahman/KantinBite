@@ -58,10 +58,10 @@ export const MarginSimulatorCard = ({
       {/* Ringkasan Modal vs Untung — Label 1 Baris Sejajar Sempurna */}
       <View style={styles.liveRow}>
         <View style={[styles.liveTile, { backgroundColor: COLORS.tileSand }]}>
-          <Text style={styles.tileLabel} numberOfLines={1}>
+          <Text style={styles.tileLabel}>
             Modal / pcs
           </Text>
-          <Text style={styles.tileVal} numberOfLines={1}>
+          <Text style={styles.tileVal} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.76}>
             {formatRupiah(unitHpp)}
           </Text>
         </View>
@@ -76,7 +76,7 @@ export const MarginSimulatorCard = ({
             },
           ]}
         >
-          <Text style={styles.tileLabel} numberOfLines={1}>
+          <Text style={styles.tileLabel}>
             Untung / pcs
           </Text>
           <Text
@@ -89,6 +89,8 @@ export const MarginSimulatorCard = ({
               },
             ]}
             numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.76}
           >
             {currentProfitPositive ? '+' : '-'}
             {formatRupiah(Math.abs(currentNetProfit))}
@@ -157,13 +159,13 @@ export const MarginSimulatorCard = ({
       {/* Hasil Simulasi + 1 Ketuk Terapkan Harga */}
       <View style={styles.resultBox}>
         <View style={styles.resultInfo}>
-          <Text style={styles.resultCaption} numberOfLines={1}>
+          <Text style={styles.resultCaption}>
             Saran Harga ({selectedMargin}%)
           </Text>
-          <Text style={styles.resultPrice} numberOfLines={1}>
+          <Text style={styles.resultPrice} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.76}>
             {formatRupiah(sim.suggestedPrice)}
           </Text>
-          <Text style={styles.resultProfit} numberOfLines={1}>
+          <Text style={styles.resultProfit} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78}>
             +{formatRupiah(sim.netProfit)}/pcs
           </Text>
         </View>

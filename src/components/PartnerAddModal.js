@@ -10,11 +10,11 @@ import {
   Platform,
   Animated,
   Pressable,
-  Alert,
   StyleSheet,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
+import { showToast } from './AppFeedback';
 import { AppIcon } from './AppIcon';
 import { PrimaryButton } from './UiPrimitives';
 
@@ -38,6 +38,7 @@ export const PartnerAddModal = ({
   const [address, setAddress] = useState('');
   const [dropSchedule, setDropSchedule] = useState(defaultDropSchedule);
   const [fee, setFee] = useState(String(defaultFee));
+  const [validationError, setValidationError] = useState('');
 
   const backdropOpacity = useRef(new Animated.Value(0)).current;
   const sheetTranslateY = useRef(new Animated.Value(480)).current;
@@ -59,6 +60,7 @@ export const PartnerAddModal = ({
         setDropSchedule(defaultDropSchedule || '06:30 Pagi');
         setFee(String(Math.round(Number(defaultFee) || 300)));
       }
+      setValidationError('');
       backdropOpacity.setValue(0);
       sheetTranslateY.setValue(480);
       Animated.parallel([
@@ -98,13 +100,24 @@ export const PartnerAddModal = ({
 
   const handleSave = () => {
     if (!name.trim()) {
-      Alert.alert('Nama kantin kosong', 'Tulis nama gerai kantin mitra.');
+      setValidationError('Tulis nama gerai kantin mitra terlebih dahulu.');
+      showToast({
+        title: 'Nama kantin kosong',
+        message: 'Tulis nama gerai kantin mitra.',
+        tone: 'warning',
+      });
       return;
     }
     if (!pic.trim()) {
-      Alert.alert('Nama pengurus kosong', 'Tulis nama pengurus kantin.');
+      setValidationError('Tulis nama pengurus kantin terlebih dahulu.');
+      showToast({
+        title: 'Nama pengurus kosong',
+        message: 'Tulis nama pengurus kantin.',
+        tone: 'warning',
+      });
       return;
     }
+    setValidationError('');
     const payload = {
       name: name.trim(),
       pic: pic.trim(),
@@ -229,6 +242,10 @@ export const PartnerAddModal = ({
             </View>
           </ScrollView>
 
+          {validationError ? (
+            <Text style={styles.errorText}>{validationError}</Text>
+          ) : null}
+
           <PrimaryButton
             label={isEditing ? 'Simpan Perubahan' : 'Simpan Mitra Baru'}
             icon="check"
@@ -257,6 +274,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
     paddingTop: 10,
     maxHeight: '86%',
+  },
+  errorText: {
+    fontFamily: FONT.semiBold,
+    fontSize: 12,
+    lineHeight: 17,
+    color: COLORS.accentDanger,
+    marginTop: 10,
   },
   handle: {
     width: 42,

@@ -69,10 +69,10 @@ export const StockItemRow = ({
         </View>
 
         <View style={styles.infoWrap}>
-          <Text style={styles.name} numberOfLines={1}>
+          <Text style={styles.name}>
             {item.name}
           </Text>
-          <Text style={styles.meta} numberOfLines={1}>
+          <Text style={styles.meta}>
             {item.category || 'Bahan Dapur'} (Min {item.minNum} {item.unit})
           </Text>
         </View>

@@ -1,18 +1,12 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
-import { formatRupiah } from '../utils/formatters';
+import { formatRupiah, normalizeTime24 } from '../utils/formatters';
 import { triggerLightHaptic } from '../utils/haptics';
 import { AppIcon } from './AppIcon';
 import { ScalePressable } from './UiPrimitives';
 
-const formatCompactTime = (checkedAt) => {
-  if (!checkedAt) return '';
-  return String(checkedAt)
-    .replace(/^Hari ini\s*•\s*/i, '')
-    .replace(':', '.')
-    .trim();
-};
+const formatCompactTime = (checkedAt) => normalizeTime24(checkedAt);
 
 /**
  * HeroBalanceCard — Kartu prioritas Uang Kas di Laci dengan sentuhan Deep Pandan (#115E48)
@@ -81,7 +75,6 @@ export const HeroBalanceCard = ({
           styles.statusText,
           !isMatched && { color: COLORS.accentAmber },
         ]}
-        numberOfLines={1}
       >
         {statusText}
       </Text>

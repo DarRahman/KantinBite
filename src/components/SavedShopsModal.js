@@ -112,7 +112,7 @@ export const SavedShopsModal = ({ visible, shops = [], onClose, onSelectShop }) 
 
                   <View style={styles.shopMeta}>
                     <View style={styles.nameRow}>
-                      <Text style={styles.shopName} numberOfLines={1}>
+                      <Text style={styles.shopName}>
                         {shop.businessName}
                       </Text>
                       {shop.isDemoMode ? (
@@ -121,7 +121,7 @@ export const SavedShopsModal = ({ visible, shops = [], onClose, onSelectShop }) 
                         </View>
                       ) : null}
                     </View>
-                    <Text style={styles.shopOwner} numberOfLines={1}>
+                    <Text style={styles.shopOwner}>
                       {shop.ownerName}
                     </Text>
                   </View>

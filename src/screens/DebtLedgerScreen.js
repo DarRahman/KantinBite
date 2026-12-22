@@ -4,13 +4,12 @@ import {
   Text,
   ScrollView,
   Linking,
-  Alert,
-  Platform,
   StyleSheet,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EDITORIAL_ASSETS } from '../assets';
+import { showConfirm, showToast } from '../components/AppFeedback';
 import { AppHeader } from '../components/AppHeader';
 import { AppIcon } from '../components/AppIcon';
 import { DebtAddModal } from '../components/DebtAddModal';
@@ -84,7 +83,11 @@ export const DebtLedgerScreen = ({ navigation }) => {
     async (debt) => {
       const phone = formatWaNumber(debt.phone);
       if (!phone) {
-        Alert.alert('Nomor WA kosong', 'Nomor WhatsApp pengurus kantin belum tersedia.');
+        showToast({
+          title: 'Nomor WA kosong',
+          message: 'Nomor WhatsApp pengurus kantin belum tersedia.',
+          tone: 'warning',
+        });
         return;
       }
       const shopName = profile?.businessName || 'Dapur Kami';
@@ -96,7 +99,11 @@ export const DebtLedgerScreen = ({ navigation }) => {
       try {
         await Linking.openURL(`https://wa.me/${phone}?text=${text}`);
       } catch {
-        Alert.alert('Gagal membuka WhatsApp', 'Pastikan aplikasi WhatsApp terpasang di HP Anda.');
+        showToast({
+          title: 'Gagal membuka WhatsApp',
+          message: 'Pastikan aplikasi WhatsApp terpasang di HP Anda.',
+          tone: 'warning',
+        });
       }
     },
     [profile]
@@ -114,23 +121,16 @@ export const DebtLedgerScreen = ({ navigation }) => {
 
   const handleSettleDebt = useCallback(
     (debt) => {
-      if (Platform.OS === 'web') {
-        executeSettleDebt(debt);
-        return;
-      }
-      Alert.alert(
-        'Tandai Piutang Lunas?',
-        `Konfirmasi setoran tunai dari ${debt.canteenName} sebesar ${formatRupiah(
+      showConfirm({
+        title: 'Tandai Piutang Lunas?',
+        message: `Konfirmasi setoran tunai dari ${debt.canteenName} sebesar ${formatRupiah(
           debt.amount
         )} sudah diterima? Uang masuk ke Kas di Laci.`,
-        [
-          { text: 'Batal', style: 'cancel' },
-          {
-            text: 'Sudah Diterima',
-            onPress: () => executeSettleDebt(debt),
-          },
-        ]
-      );
+        confirmLabel: 'Sudah Diterima',
+        cancelLabel: 'Batal',
+        icon: 'check-circle',
+        onConfirm: () => executeSettleDebt(debt),
+      });
     },
     [executeSettleDebt]
   );

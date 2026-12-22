@@ -142,7 +142,7 @@ export const BottomDockNav = ({ activeTab = 'Home', onSelectTab, navigation }) =
                       <AppIcon
                         name={tab.icon}
                         size={19}
-                        color={isActive ? COLORS.inkInverse : '#666B74'}
+                        color={isActive ? COLORS.accentPandan : '#666B74'}
                         strokeWidth={isActive ? 2.15 : 1.85}
                         filled={false}
                       />
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
     width: SLOT_WIDTH,
     height: SLOT_HEIGHT,
     borderRadius: 22,
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: 'rgba(17, 94, 72, 0.12)',
   },
   tabSlot: {
     width: SLOT_WIDTH,
@@ -254,6 +254,6 @@ const styles = StyleSheet.create({
   },
   tabLabelActive: {
     fontFamily: FONT.bold,
-    color: COLORS.inkInverse,
+    color: COLORS.accentPandan,
   },
 });

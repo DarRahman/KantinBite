@@ -8,11 +8,11 @@ import {
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
-  Alert,
   StyleSheet,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
+import { showToast } from '../components/AppFeedback';
 import { AppIcon } from '../components/AppIcon';
 import { PrimaryButton } from '../components/UiPrimitives';
 import { createFreshShop } from '../db/storage';
@@ -41,16 +41,28 @@ export const ShopSetupScreen = ({ navigation }) => {
     const biz = businessName.trim();
     const owner = ownerName.trim();
     if (!biz) {
-      Alert.alert('Nama usaha belum diisi', 'Tulis nama dapur atau toko kue Anda terlebih dahulu.');
+      showToast({
+        title: 'Nama usaha belum diisi',
+        message: 'Tulis nama dapur atau toko kue Anda terlebih dahulu.',
+        tone: 'warning',
+      });
       return;
     }
     if (!owner) {
-      Alert.alert('Nama pemilik belum diisi', 'Tulis nama panggilan pemilik atau pengelola toko.');
+      showToast({
+        title: 'Nama pemilik belum diisi',
+        message: 'Tulis nama panggilan pemilik atau pengelola toko.',
+        tone: 'warning',
+      });
       return;
     }
     const cleanPin = cleanDigits(pinValue);
     if (pinEnabled && cleanPin.length !== 6) {
-      Alert.alert('PIN harus 6 angka', 'Masukkan tepat 6 angka untuk mengunci buku kas, atau matikan saklar kunci PIN.');
+      showToast({
+        title: 'PIN harus 6 angka',
+        message: 'Masukkan tepat 6 angka untuk mengunci buku kas, atau matikan saklar kunci PIN.',
+        tone: 'warning',
+      });
       return;
     }
 

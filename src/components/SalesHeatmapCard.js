@@ -81,7 +81,7 @@ export const SalesHeatmapCard = ({ activities = [] }) => {
           <Text style={styles.bigMetricUnit}>catatan</Text>
         </View>
         <View style={styles.metricRight}>
-          <Text style={styles.peakLabel} numberOfLines={1}>
+          <Text style={styles.peakLabel}>
             {heatmap.busiestCell
               ? `Puncak ${heatmap.busiestCell.shortDate}`
               : 'Belum ada puncak'}
@@ -125,12 +125,12 @@ export const SalesHeatmapCard = ({ activities = [] }) => {
       {activeCell ? (
         <View style={styles.detailStrip}>
           <View style={styles.detailLeft}>
-            <Text style={styles.detailDate} numberOfLines={1}>
+            <Text style={styles.detailDate}>
               {activeCell.isToday
                 ? `Hari Ini, ${activeCell.shortDate}`
                 : activeCell.shortDate}
             </Text>
-            <Text style={styles.detailSub} numberOfLines={1}>
+            <Text style={styles.detailSub}>
               {activeCell.txCount > 0
                 ? `${activeCell.txCount} catatan kas`
                 : 'Belum ada transaksi'}

@@ -1,8 +1,9 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { View, Text, ScrollView, Linking, Alert, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, Linking, StyleSheet } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
+import { showToast } from '../components/AppFeedback';
 import { EDITORIAL_ASSETS } from '../assets';
 import { AppIcon } from '../components/AppIcon';
 import { ConsignmentAddSnackModal } from '../components/ConsignmentAddSnackModal';
@@ -267,10 +268,11 @@ export const ConsignmentScreen = ({ navigation, route }) => {
       `Halo ${canteen.pic}, konfirmasi titipan kue hari ini untuk ${canteen.name}. Terima kasih.`
     );
     Linking.openURL(`https://wa.me/${phone}?text=${text}`).catch(() => {
-      Alert.alert(
-        'WhatsApp tidak terbuka',
-        'Pastikan aplikasi WhatsApp terpasang di HP Anda.'
-      );
+      showToast({
+        title: 'WhatsApp tidak terbuka',
+        message: 'Pastikan aplikasi WhatsApp terpasang di HP Anda.',
+        tone: 'warning',
+      });
     });
   };
 

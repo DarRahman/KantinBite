@@ -29,10 +29,10 @@ export const MarketChecklistRow = ({ item, isLast = false, onToggle, onDelete })
       </View>
 
       <View style={styles.itemInfo}>
-        <Text style={styles.itemName} numberOfLines={1}>
+        <Text style={styles.itemName}>
           {item.name}
         </Text>
-        <Text style={styles.itemMeta} numberOfLines={1}>
+        <Text style={styles.itemMeta}>
           {item.qtyNeeded} ({item.note || 'Belanja pasar'})
         </Text>
       </View>
@@ -186,7 +186,7 @@ export const MarketLowStockBanner = ({ suggestions = [], onPull }) => {
           <Text style={styles.suggestTitle}>
             {suggestions.length} Bahan Menipis di Gudang
           </Text>
-          <Text style={styles.suggestSub} numberOfLines={1}>
+          <Text style={styles.suggestSub}>
             {suggestions.map((s) => s.name).join(', ')}
           </Text>
         </View>

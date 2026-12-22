@@ -23,7 +23,7 @@ export const PartnerListCard = ({
 
         <View style={styles.partnerInfo}>
           <Text style={styles.partnerName}>{partner.name}</Text>
-          <Text style={styles.partnerPic} numberOfLines={1}>
+          <Text style={styles.partnerPic}>
             Pengurus: {partner.pic}
           </Text>
         </View>
@@ -54,7 +54,7 @@ export const PartnerListCard = ({
 
       <View style={styles.metaBox}>
         <View style={styles.metaRow}>
-          <Text style={styles.metaLine} numberOfLines={1}>
+          <Text style={styles.metaLine}>
             Lokasi: {partner.address || 'Area Kantin Mitra'}
           </Text>
           <Text
@@ -76,7 +76,7 @@ export const PartnerListCard = ({
               : 'Belum ada setoran'}
           </Text>
         </View>
-        <Text style={styles.metaLine} numberOfLines={1}>
+        <Text style={styles.metaLine}>
           Antar {partner.dropSchedule || '06:30 Pagi'} (Pot.{' '}
           {formatRupiah(partner.fee ?? 300)}/pcs)
         </Text>

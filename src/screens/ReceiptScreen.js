@@ -4,19 +4,19 @@ import {
   Text,
   ScrollView,
   Linking,
-  Alert,
   StyleSheet,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as Clipboard from 'expo-clipboard';
+import { showToast } from '../components/AppFeedback';
 import { AppHeader } from '../components/AppHeader';
 import { AppIcon } from '../components/AppIcon';
 import { PrimaryButton, StatusBadge } from '../components/UiPrimitives';
 import { getCachedShopSnapshot, getProfile } from '../db/storage';
 import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
 import { resolveReceiptFooter } from '../utils/calculations';
-import { formatDateIndo, formatRupiah } from '../utils/formatters';
+import { formatDateIndo, formatRupiah, formatTime24 } from '../utils/formatters';
 
 const formatWaNumber = (raw = '') => {
   const digits = String(raw).replace(/[^0-9]/g, '');
@@ -58,9 +58,7 @@ export const ReceiptScreen = ({ navigation, route }) => {
 
   const createdDate = params.createdAt ? new Date(params.createdAt) : new Date();
   const dateLabel = formatDateIndo(createdDate);
-  const timeLabel = createdDate
-    .toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })
-    .replace(':', '.');
+  const timeLabel = formatTime24(createdDate);
   const noteCode = params.noteCode || '#KB-000101';
   const items = Array.isArray(params.items) ? params.items : [];
   const totalAmount = Number(params.totalAmount) || 0;
@@ -136,10 +134,11 @@ export const ReceiptScreen = ({ navigation, route }) => {
       : `https://wa.me/?text=${encoded}`;
 
     Linking.openURL(url).catch(() => {
-      Alert.alert(
-        'WhatsApp tidak ditemukan',
-        'Teks nota sudah bisa Anda salin lewat tombol Salin Teks Nota.'
-      );
+      showToast({
+        title: 'WhatsApp tidak ditemukan',
+        message: 'Teks nota sudah bisa Anda salin lewat tombol Salin Teks Nota.',
+        tone: 'warning',
+      });
     });
   };
 

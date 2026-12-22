@@ -20,7 +20,7 @@ export const DebtItemCard = ({ debt, onRemindWa, onSettle }) => {
 
         <View style={styles.infoWrap}>
           <Text style={styles.name}>{debt.canteenName}</Text>
-          <Text style={styles.pic} numberOfLines={1}>
+          <Text style={styles.pic}>
             Pengurus: {debt.pic}
           </Text>
         </View>
@@ -29,7 +29,7 @@ export const DebtItemCard = ({ debt, onRemindWa, onSettle }) => {
           <Text style={styles.amount}>
             {formatRupiah(debt.amount)}
           </Text>
-          <Text style={styles.dueText} numberOfLines={1}>
+          <Text style={styles.dueText}>
             {cleanDueDate}
           </Text>
         </View>

@@ -16,6 +16,7 @@ import {
   PlusJakartaSans_800ExtraBold,
 } from '@expo-google-fonts/plus-jakarta-sans';
 
+import { AppFeedbackHost } from './src/components/AppFeedback';
 import { BottomDockNav, TAB_ROUTE_TO_KEY } from './src/components/BottomDockNav';
 import { BrandMark } from './src/components/BrandMark';
 import { getBootSession, initStorage } from './src/db/storage';
@@ -322,6 +323,8 @@ export default function App() {
             onFinished={() => setSplashDone(true)}
           />
         ) : null}
+
+        <AppFeedbackHost />
       </View>
     </SafeAreaProvider>
   );

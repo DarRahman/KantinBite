@@ -58,7 +58,7 @@ export const FinanceKpiGrid = ({
               >
                 +{formatRupiahCompact(totalIncome)}
               </Text>
-              <Text style={styles.hint} numberOfLines={1}>
+              <Text style={styles.hint}>
                 Kasir & setoran kantin
               </Text>
             </View>
@@ -95,7 +95,7 @@ export const FinanceKpiGrid = ({
                   ? `-${formatRupiahCompact(totalExpense)}`
                   : 'Rp 0'}
               </Text>
-              <Text style={styles.hint} numberOfLines={1}>
+              <Text style={styles.hint}>
                 Belanja subuh & dapur
               </Text>
             </View>
@@ -128,7 +128,7 @@ export const FinanceKpiGrid = ({
               >
                 {formattedNetCompact}
               </Text>
-              <Text style={styles.hint} numberOfLines={1}>
+              <Text style={styles.hint}>
                 Selisih masuk & keluar
               </Text>
             </View>
@@ -146,7 +146,7 @@ export const FinanceKpiGrid = ({
             >
               {txCount} catatan
             </Text>
-            <Text style={styles.hint} numberOfLines={1}>
+            <Text style={styles.hint}>
               Catatan periode ini
             </Text>
           </View>

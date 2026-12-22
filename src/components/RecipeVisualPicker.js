@@ -100,7 +100,6 @@ export const RecipeVisualPicker = ({
                     styles.presetLabel,
                     active && styles.presetLabelActive,
                   ]}
-                  numberOfLines={1}
                 >
                   {preset.label}
                 </Text>

@@ -27,7 +27,7 @@ export const SettingsProfileCard = ({ profile, onEditProfile }) => {
 
         <View style={styles.identity}>
           <View style={styles.nameRow}>
-            <Text style={styles.bizName} numberOfLines={1}>
+            <Text style={styles.bizName}>
               {biz}
             </Text>
             {profile?.isDemoMode ? (
@@ -36,7 +36,7 @@ export const SettingsProfileCard = ({ profile, onEditProfile }) => {
               </View>
             ) : null}
           </View>
-          <Text style={styles.ownerName} numberOfLines={1}>
+          <Text style={styles.ownerName}>
             {owner}
           </Text>
         </View>
@@ -60,13 +60,13 @@ export const SettingsProfileCard = ({ profile, onEditProfile }) => {
       <View style={styles.metaGrid}>
         <View style={styles.metaItem}>
           <AppIcon name="whatsapp" size={15} color={COLORS.whatsappIcon} />
-          <Text style={styles.metaText} numberOfLines={1}>
+          <Text style={styles.metaText}>
             {phone}
           </Text>
         </View>
         <View style={styles.metaItem}>
           <AppIcon name="store" size={14} color={COLORS.inkSecondary} />
-          <Text style={styles.metaText} numberOfLines={1}>
+          <Text style={styles.metaText}>
             {address}
           </Text>
         </View>
@@ -105,10 +105,7 @@ export const SettingsMenuRow = ({
           />
         </View>
         <View style={styles.rowBody}>
-          <Text
-            style={[styles.rowTitle, danger && styles.rowTitleDanger]}
-            numberOfLines={1}
-          >
+          <Text style={[styles.rowTitle, danger && styles.rowTitleDanger]}>
             {title}
           </Text>
           {subtitle ? (
@@ -146,7 +143,7 @@ export const SettingsSwitchRow = ({
         <AppIcon name={icon} size={18} color={COLORS.inkPrimary} />
       </View>
       <View style={styles.rowBody}>
-        <Text style={styles.rowTitle} numberOfLines={1}>
+        <Text style={styles.rowTitle}>
           {title}
         </Text>
         {subtitle ? (

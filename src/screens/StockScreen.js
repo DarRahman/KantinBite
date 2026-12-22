@@ -3,12 +3,12 @@ import {
   View,
   Text,
   ScrollView,
-  Alert,
   StyleSheet,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EDITORIAL_ASSETS } from '../assets';
+import { showConfirm, showToast } from '../components/AppFeedback';
 import { AppHeader } from '../components/AppHeader';
 import { AppIcon } from '../components/AppIcon';
 import { StockAddModal } from '../components/StockAddModal';
@@ -97,24 +97,26 @@ export const StockScreen = ({ navigation }) => {
   }, []);
 
   const handleDeleteItem = useCallback((target) => {
-    Alert.alert(
-      'Hapus Bahan Baku?',
-      `Yakin menghapus "${target.name}" dari daftar Gudang Stok?`,
-      [
-        { text: 'Batal', style: 'cancel' },
-        {
-          text: 'Hapus',
-          style: 'destructive',
-          onPress: () => {
-            setItems((prev) => {
-              const next = prev.filter((it) => it.id !== target.id);
-              saveStockItems(next);
-              return next;
-            });
-          },
-        },
-      ]
-    );
+    showConfirm({
+      title: 'Hapus Bahan Baku?',
+      message: `Yakin menghapus "${target.name}" dari daftar Gudang Stok?`,
+      confirmLabel: 'Hapus',
+      cancelLabel: 'Batal',
+      destructive: true,
+      icon: 'trash',
+      onConfirm: () => {
+        setItems((prev) => {
+          const next = prev.filter((it) => it.id !== target.id);
+          saveStockItems(next);
+          return next;
+        });
+        showToast({
+          title: 'Bahan dihapus',
+          message: `"${target.name}" dihapus dari Gudang Stok.`,
+          tone: 'info',
+        });
+      },
+    });
   }, []);
 
   const addAction = (
@@ -184,7 +186,7 @@ export const StockScreen = ({ navigation }) => {
             </View>
             <View style={styles.bannerTextWrap}>
               <Text style={styles.bannerTitle}>Belanja Pasar Subuh</Text>
-              <Text style={styles.bannerSub} numberOfLines={1}>
+              <Text style={styles.bannerSub}>
                 {criticalCount > 0
                   ? `${criticalCount} bahan menipis siap dimasukkan daftar`
                   : 'Catat belanja bahan & potong uang kas'}

@@ -40,11 +40,11 @@ export const AppHeader = ({
         )}
 
         <View style={styles.center}>
-          <Text style={styles.title} numberOfLines={1}>
+          <Text style={styles.title}>
             {title}
           </Text>
           {subtitle ? (
-            <Text style={styles.subtitle} numberOfLines={1}>
+            <Text style={styles.subtitle}>
               {subtitle}
             </Text>
           ) : null}

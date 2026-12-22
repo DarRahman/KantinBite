@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { COLORS, FONT, RADIUS } from '../theme/tokens';
-import { formatRupiah, groupActivitiesByDate } from '../utils/formatters';
+import { formatRupiah, groupActivitiesByDate, normalizeTime24 } from '../utils/formatters';
 import { AppIcon } from './AppIcon';
 import { SnackThumbnail } from './SnackThumbnail';
 import { ScalePressable, SectionHeader } from './UiPrimitives';
@@ -189,8 +189,10 @@ export const RecentCashflowSection = ({
                               <Text style={styles.qrisBadgeText}>QRIS</Text>
                             </View>
                           ) : null}
-                          {act.time ? (
-                            <Text style={styles.activityTime}>{act.time}</Text>
+                          {normalizeTime24(act.time, act.dateISO) ? (
+                            <Text style={styles.activityTime}>
+                              {normalizeTime24(act.time, act.dateISO)}
+                            </Text>
                           ) : null}
                         </View>
                       </View>

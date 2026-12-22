@@ -45,10 +45,10 @@ export const HppRecipeCard = ({ item, onPress }) => {
 
         <View style={styles.metricsRow}>
           <View style={styles.metricCell}>
-            <Text style={styles.metricLabel} numberOfLines={1}>
+            <Text style={styles.metricLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
               Modal
             </Text>
-            <Text style={styles.metricVal} numberOfLines={1}>
+            <Text style={styles.metricVal} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.76}>
               {formatRupiah(unitHpp)}
             </Text>
           </View>
@@ -56,10 +56,10 @@ export const HppRecipeCard = ({ item, onPress }) => {
           <View style={styles.metricDivider} />
 
           <View style={styles.metricCell}>
-            <Text style={styles.metricLabel} numberOfLines={1}>
+            <Text style={styles.metricLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
               Potongan
             </Text>
-            <Text style={styles.metricVal} numberOfLines={1}>
+            <Text style={styles.metricVal} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.76}>
               {formatRupiah(canteenCut)}
             </Text>
           </View>
@@ -67,10 +67,10 @@ export const HppRecipeCard = ({ item, onPress }) => {
           <View style={styles.metricDivider} />
 
           <View style={styles.metricCell}>
-            <Text style={styles.metricLabel} numberOfLines={1}>
+            <Text style={styles.metricLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
               Jual
             </Text>
-            <Text style={styles.metricVal} numberOfLines={1}>
+            <Text style={styles.metricVal} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.76}>
               {formatRupiah(sellPrice)}
             </Text>
           </View>
@@ -78,7 +78,7 @@ export const HppRecipeCard = ({ item, onPress }) => {
           <View style={styles.metricDivider} />
 
           <View style={styles.metricCell}>
-            <Text style={styles.metricLabel} numberOfLines={1}>
+            <Text style={styles.metricLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
               Untung
             </Text>
             <Text
@@ -91,6 +91,8 @@ export const HppRecipeCard = ({ item, onPress }) => {
                 },
               ]}
               numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.76}
             >
               {isProfitable ? '+' : '-'}
               {formatRupiah(Math.abs(netProfit))}

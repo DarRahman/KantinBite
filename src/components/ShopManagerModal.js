@@ -6,13 +6,13 @@ import {
   TouchableOpacity,
   ScrollView,
   Animated,
-  Alert,
   Platform,
   StyleSheet,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import { triggerLightHaptic } from '../utils/haptics';
+import { showConfirm, showToast } from './AppFeedback';
 import { AppIcon } from './AppIcon';
 import { DefaultAvatar } from './DefaultAvatar';
 import { ScalePressable } from './UiPrimitives';
@@ -58,22 +58,22 @@ export const ShopManagerModal = ({
 
   const confirmDelete = (shop) => {
     triggerLightHaptic();
-    if (Platform.OS === 'web') {
-      onDeleteShop(shop);
-      return;
-    }
-    Alert.alert(
-      'Hapus Toko Ini?',
-      `Seluruh catatan kas, resep, dan mitra milik "${shop.businessName}" akan dihapus permanen dari HP ini.`,
-      [
-        { text: 'Batal', style: 'cancel' },
-        {
-          text: 'Hapus Toko',
-          style: 'destructive',
-          onPress: () => onDeleteShop(shop),
-        },
-      ]
-    );
+    showConfirm({
+      title: 'Hapus Toko Ini?',
+      message: `Seluruh catatan kas, resep, dan mitra milik "${shop.businessName}" akan dihapus permanen dari HP ini.`,
+      confirmLabel: 'Hapus Toko',
+      cancelLabel: 'Batal',
+      destructive: true,
+      icon: 'trash',
+      onConfirm: async () => {
+        await onDeleteShop(shop);
+        showToast({
+          title: 'Toko dihapus',
+          message: `"${shop.businessName}" berhasil dihapus dari perangkat.`,
+          tone: 'info',
+        });
+      },
+    });
   };
 
   return (
@@ -141,7 +141,7 @@ export const ShopManagerModal = ({
                       />
                       <View style={styles.shopMeta}>
                         <View style={styles.nameRow}>
-                          <Text style={styles.shopName} numberOfLines={1}>
+                          <Text style={styles.shopName}>
                             {shop.businessName}
                           </Text>
                           {isActive ? (
@@ -155,7 +155,7 @@ export const ShopManagerModal = ({
                             </View>
                           ) : null}
                         </View>
-                        <Text style={styles.shopOwner} numberOfLines={1}>
+                        <Text style={styles.shopOwner}>
                           {shop.ownerName}
                           {shop.pinEnabled ? ', PIN Aktif' : ''}
                         </Text>
