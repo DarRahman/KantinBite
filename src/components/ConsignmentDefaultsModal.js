@@ -291,7 +291,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   chipActive: {
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
   },
   chipText: {
     fontFamily: FONT.semiBold,
@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
     marginTop: 20,
     minHeight: 52,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

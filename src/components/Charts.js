@@ -6,8 +6,9 @@ import { formatRupiah } from '../utils/formatters';
 import { AppIcon } from './AppIcon';
 
 /**
- * PeriodBarChart — Grafik batang membulat interaktif bernuansa Deep Pandan + Sage/Mint
- * tanpa kotak berlapis (flat tonal surface + callout bersih).
+ * PeriodBarChart — Grafik batang membulat interaktif terinspirasi langsung dari Sales Management:
+ * Batang Soft Coral (#F29C96), batang aktif Periwinkle (#B9B6F8) bertitik hitam di puncak,
+ * kartu callout putih bersih, serta garis skala tipis pada sumbu hari.
  */
 export const PeriodBarChart = ({
   data = [],
@@ -77,14 +78,14 @@ export const PeriodBarChart = ({
             accessibilityRole="button"
             accessibilityLabel="Buka laporan laba lengkap"
           >
-            <AppIcon name="arrow-up-right" size={18} color={COLORS.accentPandan} />
+            <AppIcon name="arrow-up-right" size={18} color={COLORS.inkPrimary} />
           </TouchableOpacity>
         ) : null}
       </View>
 
-      {/* Callout Ringkas Tanpa Kotak Berlapis */}
+      {/* Callout Ringkas ala Sales Management */}
       <View style={styles.calloutRow}>
-        <View style={styles.calloutFlat}>
+        <View style={styles.calloutCard}>
           <View style={styles.calloutTop}>
             <Text style={styles.calloutDay}>Pemasukan {activeItem.day}</Text>
             <View
@@ -97,7 +98,12 @@ export const PeriodBarChart = ({
                 },
               ]}
             >
-              <Text style={styles.deltaText}>
+              <Text
+                style={[
+                  styles.deltaText,
+                  { color: COLORS.inkPrimary },
+                ]}
+              >
                 {isPositive ? `+${deltaPct}%` : `${deltaPct}%`}
               </Text>
             </View>
@@ -114,7 +120,7 @@ export const PeriodBarChart = ({
 
         <View style={styles.legendCol}>
           <View style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: COLORS.chartBar }]} />
+            <View style={[styles.legendDot, { backgroundColor: COLORS.chartCoral }]} />
             <Text style={styles.legendText}>Harian</Text>
           </View>
           <View style={styles.legendItem}>
@@ -149,7 +155,7 @@ export const PeriodBarChart = ({
                       height: barHeight,
                       backgroundColor: isSelected
                         ? COLORS.chartActive
-                        : COLORS.chartBar,
+                        : COLORS.chartCoral,
                     },
                   ]}
                 >
@@ -257,15 +263,17 @@ export const IncomeDonutCard = ({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: COLORS.bgCanvas,
+    backgroundColor: COLORS.bgPure,
     borderRadius: RADIUS.xl,
     padding: SPACING.lg,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
   },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 12,
+    marginBottom: 14,
   },
   headerTextWrap: {
     flex: 1,
@@ -288,7 +296,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgPure,
+    backgroundColor: COLORS.bgSurfaceSubtle,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -297,19 +305,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
-    paddingBottom: 14,
-    marginBottom: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.borderSubtle,
+    marginBottom: 18,
   },
-  calloutFlat: {
+  calloutCard: {
     flex: 1,
+    backgroundColor: COLORS.bgCanvas,
+    borderRadius: RADIUS.lg,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
   },
   calloutTop: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     gap: 8,
-    flexWrap: 'wrap',
   },
   calloutDay: {
     fontFamily: FONT.medium,
@@ -326,13 +335,12 @@ const styles = StyleSheet.create({
     fontFamily: FONT.bold,
     fontSize: 12,
     lineHeight: 15,
-    color: COLORS.inkPrimary,
     fontVariant: ['tabular-nums'],
   },
   calloutAmount: {
     fontFamily: FONT.extraBold,
-    fontSize: 22,
-    lineHeight: 28,
+    fontSize: 20,
+    lineHeight: 26,
     color: COLORS.inkPrimary,
     fontVariant: ['tabular-nums'],
     marginTop: 4,
@@ -385,7 +393,7 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: COLORS.accentPandanDark,
+    backgroundColor: COLORS.charcoal,
     borderWidth: 2,
     borderColor: COLORS.bgPure,
     marginTop: -5,
@@ -405,7 +413,7 @@ const styles = StyleSheet.create({
   tickLineActive: {
     height: 10,
     width: 2,
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
   },
   dayLabel: {
     fontFamily: FONT.medium,
@@ -416,7 +424,7 @@ const styles = StyleSheet.create({
   },
   dayLabelActive: {
     fontFamily: FONT.bold,
-    color: COLORS.accentPandan,
+    color: COLORS.inkPrimary,
   },
   donutRow: {
     flexDirection: 'row',

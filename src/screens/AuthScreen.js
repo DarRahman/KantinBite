@@ -4,7 +4,6 @@ import {
   Text,
   Image,
   TouchableOpacity,
-  Platform,
   StyleSheet,
   Animated,
 } from 'react-native';
@@ -73,13 +72,12 @@ export const AuthScreen = ({ navigation }) => {
   );
 
   const triggerShake = () => {
-    const useNative = Platform.OS !== 'web';
     Animated.sequence([
-      Animated.timing(shakeAnim, { toValue: 10, duration: 55, useNativeDriver: useNative }),
-      Animated.timing(shakeAnim, { toValue: -10, duration: 55, useNativeDriver: useNative }),
-      Animated.timing(shakeAnim, { toValue: 7, duration: 55, useNativeDriver: useNative }),
-      Animated.timing(shakeAnim, { toValue: -7, duration: 55, useNativeDriver: useNative }),
-      Animated.timing(shakeAnim, { toValue: 0, duration: 55, useNativeDriver: useNative }),
+      Animated.timing(shakeAnim, { toValue: 10, duration: 55, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: -10, duration: 55, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: 7, duration: 55, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: -7, duration: 55, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: 0, duration: 55, useNativeDriver: true }),
     ]).start();
   };
 
@@ -203,10 +201,12 @@ export const AuthScreen = ({ navigation }) => {
           </View>
         )}
 
-        <Text style={styles.businessName} numberOfLines={2}>
+        <Text style={styles.businessName} numberOfLines={1}>
           {bizName}
         </Text>
-        <Text style={styles.helperText}>Masukkan 6 angka PIN buku kas</Text>
+        <Text style={styles.helperText}>
+          Masukkan 6 angka PIN untuk membuka laci kas
+        </Text>
 
         <Animated.View
           style={[
@@ -421,7 +421,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.bgSurfaceMuted,
   },
   pinDotFilled: {
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
     transform: [{ scale: 1.1 }],
   },
   pinDotError: {

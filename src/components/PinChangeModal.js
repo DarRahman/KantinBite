@@ -15,8 +15,6 @@ import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import { AppIcon } from './AppIcon';
 import { ScalePressable } from './UiPrimitives';
 
-const USE_NATIVE_DRIVER = Platform.OS !== 'web';
-
 /**
  * PinChangeModal — Mendukung 3 mode keamanan PIN 6 angka:
  * - 'setup': buat PIN baru saat mengaktifkan kunci PIN pertama kali
@@ -49,16 +47,12 @@ export const PinChangeModal = ({
       slideY.setValue(300);
       fade.setValue(0);
       Animated.parallel([
-        Animated.timing(fade, {
-          toValue: 1,
-          duration: 190,
-          useNativeDriver: USE_NATIVE_DRIVER,
-        }),
+        Animated.timing(fade, { toValue: 1, duration: 190, useNativeDriver: true }),
         Animated.spring(slideY, {
           toValue: 0,
           tension: 92,
           friction: 13,
-          useNativeDriver: USE_NATIVE_DRIVER,
+          useNativeDriver: true,
         }),
       ]).start();
     }
@@ -246,7 +240,6 @@ const styles = StyleSheet.create({
     borderTopRightRadius: RADIUS.xxl,
     paddingHorizontal: SPACING.lg,
     paddingTop: 10,
-    maxHeight: '85%',
   },
   handle: {
     width: 40,
@@ -318,7 +311,7 @@ const styles = StyleSheet.create({
     marginTop: 18,
     minHeight: 52,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -331,7 +324,9 @@ const styles = StyleSheet.create({
     color: COLORS.inkInverse,
   },
   disableBtn: {
-    backgroundColor: COLORS.tileRose,
+    backgroundColor: '#F3F3F5',
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
   },
   disableBtnText: {
     color: COLORS.accentDanger,

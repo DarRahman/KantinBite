@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: RADIUS.xxl,
     paddingHorizontal: SPACING.lg,
     paddingTop: 10,
-    maxHeight: '85%',
+    maxHeight: '84%',
   },
   handle: {
     width: 40,
@@ -254,7 +254,7 @@ const styles = StyleSheet.create({
   closeCta: {
     minHeight: 50,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
     alignItems: 'center',
     justifyContent: 'center',
   },

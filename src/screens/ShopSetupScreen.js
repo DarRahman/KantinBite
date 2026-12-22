@@ -8,11 +8,11 @@ import {
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
+  Alert,
   StyleSheet,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import { showAppToast } from '../components/AppFeedbackProvider';
 import { AppIcon } from '../components/AppIcon';
 import { PrimaryButton } from '../components/UiPrimitives';
 import { createFreshShop } from '../db/storage';
@@ -41,28 +41,16 @@ export const ShopSetupScreen = ({ navigation }) => {
     const biz = businessName.trim();
     const owner = ownerName.trim();
     if (!biz) {
-      showAppToast({
-        title: 'Nama usaha belum diisi',
-        message: 'Tulis nama dapur atau toko kue Anda.',
-        type: 'warning',
-      });
+      Alert.alert('Nama usaha belum diisi', 'Tulis nama dapur atau toko kue Anda terlebih dahulu.');
       return;
     }
     if (!owner) {
-      showAppToast({
-        title: 'Nama pemilik belum diisi',
-        message: 'Tulis nama panggilan pemilik toko.',
-        type: 'warning',
-      });
+      Alert.alert('Nama pemilik belum diisi', 'Tulis nama panggilan pemilik atau pengelola toko.');
       return;
     }
     const cleanPin = cleanDigits(pinValue);
     if (pinEnabled && cleanPin.length !== 6) {
-      showAppToast({
-        title: 'PIN harus 6 angka',
-        message: 'Masukkan tepat 6 angka atau matikan kunci PIN.',
-        type: 'warning',
-      });
+      Alert.alert('PIN harus 6 angka', 'Masukkan tepat 6 angka untuk mengunci buku kas, atau matikan saklar kunci PIN.');
       return;
     }
 
@@ -118,7 +106,7 @@ export const ShopSetupScreen = ({ navigation }) => {
       >
         <Text style={styles.title}>Buka Buku Kas{'\n'}Usaha Anda</Text>
         <Text style={styles.subtitle}>
-          Mulai buku kas bersih dari Rp 0. Tiap toko tersimpan terpisah di HP.
+          Mulai catatan baru yang bersih dari awal. Data tiap toko tersimpan terpisah di HP Anda.
         </Text>
 
         {/* Nama Usaha */}
@@ -162,7 +150,7 @@ export const ShopSetupScreen = ({ navigation }) => {
             />
           </View>
           <Text style={styles.helperText}>
-            Biarkan Rp 0 jika mulai dari nol.
+            Biarkan Rp 0 jika ingin mulai mencatat dari nol.
           </Text>
         </View>
 
@@ -170,14 +158,14 @@ export const ShopSetupScreen = ({ navigation }) => {
         <View style={styles.pinCard}>
           <View style={styles.pinHeaderRow}>
             <View style={styles.pinIconWrap}>
-              <AppIcon name="lock" size={18} color={COLORS.accentPandan} />
+              <AppIcon name="lock" size={18} color={COLORS.inkPrimary} />
             </View>
             <View style={styles.pinTextCol}>
-              <Text style={styles.pinTitle}>Kunci PIN 6 Angka</Text>
+              <Text style={styles.pinTitle}>Kunci dengan PIN 6 Angka</Text>
               <Text style={styles.pinSub}>
                 {pinEnabled
-                  ? 'PIN diminta saat buku kas dibuka.'
-                  : 'Masuk langsung tanpa PIN. Bisa diatur nanti.'}
+                  ? 'PIN diminta setiap kali aplikasi dibuka kembali.'
+                  : 'Kasir langsung terbuka tanpa PIN. Bisa dinyalakan kapan saja di Pengaturan.'}
               </Text>
             </View>
             <Switch

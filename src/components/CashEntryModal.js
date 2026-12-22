@@ -9,13 +9,13 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
+  Alert,
   StyleSheet,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import { formatNumber } from '../utils/formatters';
 import { triggerLightHaptic, triggerSuccessHaptic } from '../utils/haptics';
-import { showAppToast } from './AppFeedbackProvider';
 import { AppIcon } from './AppIcon';
 import { DateSelectorField } from './DateSelectorField';
 import { PrimaryButton, ScalePressable } from './UiPrimitives';
@@ -46,7 +46,6 @@ export const CashEntryModal = ({ visible, onClose, onSubmit }) => {
   const [entryType, setEntryType] = useState('expense');
   const [category, setCategory] = useState(EXPENSE_CATEGORIES[0]);
   const [amountText, setAmountText] = useState('');
-  const [amountError, setAmountError] = useState('');
   const [note, setNote] = useState('');
   const [dateISO, setDateISO] = useState(() => new Date().toISOString());
 
@@ -59,7 +58,6 @@ export const CashEntryModal = ({ visible, onClose, onSubmit }) => {
       setEntryType('expense');
       setCategory(EXPENSE_CATEGORIES[0]);
       setAmountText('');
-      setAmountError('');
       setNote('');
       setDateISO(new Date().toISOString());
       slideY.setValue(320);
@@ -94,12 +92,7 @@ export const CashEntryModal = ({ visible, onClose, onSubmit }) => {
 
   const handleSave = async () => {
     if (numericAmount <= 0) {
-      setAmountError('Masukkan nominal uang lebih dari Rp 0.');
-      showAppToast({
-        title: 'Nominal belum diisi',
-        message: 'Masukkan nominal uang lebih dari Rp 0.',
-        type: 'warning',
-      });
+      Alert.alert('Nominal belum diisi', 'Masukkan nominal uang lebih dari Rp 0.');
       return;
     }
     triggerSuccessHaptic();
@@ -234,10 +227,7 @@ export const CashEntryModal = ({ visible, onClose, onSubmit }) => {
               </Text>
               <TextInput
                 value={displayAmount}
-                onChangeText={(txt) => {
-                  setAmountText(cleanDigits(txt));
-                  if (amountError) setAmountError('');
-                }}
+                onChangeText={(txt) => setAmountText(cleanDigits(txt))}
                 keyboardType="number-pad"
                 placeholder="0"
                 placeholderTextColor={COLORS.inkMuted}
@@ -249,9 +239,6 @@ export const CashEntryModal = ({ visible, onClose, onSubmit }) => {
                 ]}
               />
             </View>
-            {amountError ? (
-              <Text style={styles.amountErrorText}>{amountError}</Text>
-            ) : null}
 
             {/* Chip Kategori Cepat */}
             <Text style={styles.fieldLabel}>Pilih Kategori</Text>
@@ -438,14 +425,6 @@ const styles = StyleSheet.create({
     lineHeight: 30,
     fontVariant: ['tabular-nums'],
   },
-  amountErrorText: {
-    fontFamily: FONT.semiBold,
-    fontSize: 12,
-    lineHeight: 17,
-    color: COLORS.accentDanger,
-    marginTop: -10,
-    marginBottom: 14,
-  },
   chipsWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -461,7 +440,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   chipActive: {
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
   },
   chipText: {
     fontFamily: FONT.semiBold,

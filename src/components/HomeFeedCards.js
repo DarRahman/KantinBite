@@ -19,6 +19,7 @@ export const SnackShowcaseSection = ({
   <View style={styles.sectionBlock}>
     <SectionHeader
       title="Etalase Jajanan Pagi"
+      subtitle="Harga jual & untung bersih per kue"
       actionLabel={products.length > 0 ? 'Semua' : undefined}
       onAction={products.length > 0 ? onPressAll : undefined}
     />
@@ -100,6 +101,7 @@ export const RecentCashflowSection = ({
     <View style={styles.sectionBlock}>
       <SectionHeader
         title="Catatan Kas Terbaru"
+        subtitle={activities.length > 0 ? 'Ketuk baris untuk rincian atau hapus' : undefined}
         actionLabel={activities.length > 0 ? 'Riwayat' : undefined}
         onAction={activities.length > 0 ? onPressAll : undefined}
       />
@@ -258,7 +260,7 @@ const styles = StyleSheet.create({
     minHeight: 40,
     paddingHorizontal: 16,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

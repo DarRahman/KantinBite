@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Text, Animated, Platform, StyleSheet } from 'react-native';
+import { View, Text, Animated, Easing, Platform, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { COLORS, FONT, RADIUS } from '../theme/tokens';
@@ -28,16 +28,11 @@ const SLOT_HEIGHT = 52;
 const SLOT_GAP = 1;
 const SLOT_STRIDE = SLOT_WIDTH + SLOT_GAP;
 const USE_NATIVE_DRIVER = Platform.OS !== 'web';
-const DOCK_SPRING_CONFIG = {
-  stiffness: 340,
-  damping: 28,
-  mass: 0.72,
-  useNativeDriver: USE_NATIVE_DRIVER,
-};
+const DOCK_GLIDE_DURATION = 170;
 
 /**
  * BottomDockNav — Floating Pill Dock frosted glass dengan label 1 kata yang jelas
- * serta warna aktif Deep Pandan (#115E48) dan animasi pegas responsif.
+ * serta warna aktif Deep Pandan (#115E48) dan animasi geser durasi tetap 170ms.
  */
 export const BottomDockNav = ({ activeTab = 'Home', onSelectTab, navigation }) => {
   const insets = useSafeAreaInsets();
@@ -51,18 +46,22 @@ export const BottomDockNav = ({ activeTab = 'Home', onSelectTab, navigation }) =
 
   useEffect(() => {
     const targetX = activeIndex * SLOT_STRIDE;
-    Animated.spring(slideAnim, {
+    Animated.timing(slideAnim, {
       toValue: targetX,
-      ...DOCK_SPRING_CONFIG,
+      duration: DOCK_GLIDE_DURATION,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: USE_NATIVE_DRIVER,
     }).start();
   }, [activeIndex, slideAnim]);
 
   const handlePress = (tab, targetIndex) => {
     if (targetIndex === activeIndex) return;
     triggerLightHaptic();
-    Animated.spring(slideAnim, {
+    Animated.timing(slideAnim, {
       toValue: targetIndex * SLOT_STRIDE,
-      ...DOCK_SPRING_CONFIG,
+      duration: DOCK_GLIDE_DURATION,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: USE_NATIVE_DRIVER,
     }).start();
     const tabDirection = targetIndex > activeIndex ? 'right' : 'left';
     if (onSelectTab) {

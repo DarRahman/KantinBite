@@ -5,13 +5,13 @@ import {
   Text,
   TouchableOpacity,
   Animated,
+  Alert,
   Platform,
   StyleSheet,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import { formatDateIndo, formatRupiah } from '../utils/formatters';
-import { showAppConfirm } from './AppFeedbackProvider';
 import { AppIcon } from './AppIcon';
 import { ScalePressable } from './UiPrimitives';
 import { useSwipeDismiss } from './useSwipeDismiss';
@@ -65,25 +65,29 @@ export const TransactionDetailModal = ({
   const isQris = isIncome && activity.paymentMethod === 'qris';
 
   const confirmDelete = () => {
-    showAppConfirm({
-      title: 'Hapus Transaksi Ini?',
-      message: isQris
+    Alert.alert(
+      'Hapus Transaksi Ini?',
+      isQris
         ? `Catatan QRIS "${activity.title}" sebesar ${formatRupiah(
             activity.amount
           )} akan dihapus dari laporan pemasukan.`
         : `Catatan "${activity.title}" sebesar ${formatRupiah(
             activity.amount
           )} akan dihapus dan saldo Uang Kas di Laci ikut disesuaikan.`,
-      confirmLabel: 'Hapus',
-      cancelLabel: 'Batal',
-      destructive: true,
-      onConfirm: async () => {
-        if (onDelete) {
-          await onDelete(activity.id);
-        }
-        onClose();
-      },
-    });
+      [
+        { text: 'Batal', style: 'cancel' },
+        {
+          text: 'Hapus',
+          style: 'destructive',
+          onPress: async () => {
+            if (onDelete) {
+              await onDelete(activity.id);
+            }
+            onClose();
+          },
+        },
+      ]
+    );
   };
 
   return (
@@ -332,7 +336,7 @@ const styles = StyleSheet.create({
   receiptBtn: {
     minHeight: 52,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -347,7 +351,9 @@ const styles = StyleSheet.create({
   deleteBtn: {
     minHeight: 52,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.tileRose,
+    backgroundColor: '#F3F3F5',
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

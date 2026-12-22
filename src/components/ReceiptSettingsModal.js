@@ -146,7 +146,7 @@ export const ReceiptSettingsModal = ({ visible, profile, onClose, onSave }) => {
                 <Switch
                   value={showAddress}
                   onValueChange={setShowAddress}
-                  trackColor={{ false: '#E2E2E6', true: COLORS.accentPandan }}
+                  trackColor={{ false: '#E2E2E6', true: COLORS.charcoal }}
                   thumbColor={COLORS.bgPure}
                 />
               </View>
@@ -159,7 +159,7 @@ export const ReceiptSettingsModal = ({ visible, profile, onClose, onSave }) => {
                 <Switch
                   value={showPhone}
                   onValueChange={setShowPhone}
-                  trackColor={{ false: '#E2E2E6', true: COLORS.accentPandan }}
+                  trackColor={{ false: '#E2E2E6', true: COLORS.charcoal }}
                   thumbColor={COLORS.bgPure}
                 />
               </View>
@@ -366,7 +366,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
     minHeight: 52,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

@@ -1,15 +1,15 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { View, Text, ScrollView, Linking, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, Linking, Alert, StyleSheet } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { EDITORIAL_ASSETS } from '../assets';
-import { showAppToast } from '../components/AppFeedbackProvider';
 import { AppIcon } from '../components/AppIcon';
 import { ConsignmentAddSnackModal } from '../components/ConsignmentAddSnackModal';
 import { ConsignmentItemCard } from '../components/ConsignmentItemCard';
 import { ConsignmentPartnerBar } from '../components/ConsignmentPartnerBar';
 import { ConsignmentSummaryCard } from '../components/ConsignmentSummaryCard';
+import { DateSelectorField } from '../components/DateSelectorField';
 import {
   EmptyStateView,
   ScalePressable,
@@ -187,9 +187,7 @@ export const ConsignmentScreen = ({ navigation, route }) => {
     const saved = await saveConsignment(updatedMap);
     setSessionMap(saved);
     triggerSuccessHaptic();
-    const msg = `Titipan pagi untuk ${activeCanteen.name} tersimpan.`;
-    setSavedBanner(msg);
-    showAppToast({ title: 'Titipan tersimpan', message: msg, type: 'success' });
+    setSavedBanner(`Titipan pagi untuk ${activeCanteen.name} tersimpan.`);
   };
 
   const handleSettleAfternoon = async () => {
@@ -269,11 +267,10 @@ export const ConsignmentScreen = ({ navigation, route }) => {
       `Halo ${canteen.pic}, konfirmasi titipan kue hari ini untuk ${canteen.name}. Terima kasih.`
     );
     Linking.openURL(`https://wa.me/${phone}?text=${text}`).catch(() => {
-      showAppToast({
-        title: 'WhatsApp tidak terbuka',
-        message: 'Pastikan aplikasi WhatsApp terpasang di HP Anda.',
-        type: 'error',
-      });
+      Alert.alert(
+        'WhatsApp tidak terbuka',
+        'Pastikan aplikasi WhatsApp terpasang di HP Anda.'
+      );
     });
   };
 
@@ -292,44 +289,34 @@ export const ConsignmentScreen = ({ navigation, route }) => {
           },
         ]}
       >
-        {/* Layer 1: Header Ringkas + Pintasan Mitra & Piutang */}
+        {/* Header */}
         <View style={styles.headerRow}>
-          <Text style={styles.title}>Titip Kantin</Text>
-          <View style={styles.headerActions}>
-            <ScalePressable
-              scaleTo={0.94}
-              onPress={() => navigation.navigate('PartnerDirectory')}
-              accessibilityLabel="Kelola daftar mitra kantin"
-            >
-              <View style={styles.headerPill}>
-                <AppIcon name="store" size={14} color={COLORS.accentPandan} />
-                <Text style={styles.headerPillText}>Mitra</Text>
-              </View>
-            </ScalePressable>
-            <ScalePressable
-              scaleTo={0.94}
-              onPress={() => navigation.navigate('DebtLedger')}
-              accessibilityLabel="Buka buku piutang"
-            >
-              <View style={styles.headerPill}>
-                <AppIcon name="file-text" size={14} color={COLORS.inkPrimary} />
-                <Text style={styles.headerPillText}>Piutang</Text>
-              </View>
-            </ScalePressable>
+          <View>
+            <Text style={styles.title}>Titip Kantin</Text>
           </View>
+          <ScalePressable
+            scaleTo={0.94}
+            onPress={() => navigation.navigate('DebtLedger')}
+            accessibilityLabel="Buka buku piutang"
+          >
+            <View style={styles.debtPill}>
+              <AppIcon name="file-text" size={15} color={COLORS.inkPrimary} />
+              <Text style={styles.debtPillText}>Piutang</Text>
+            </View>
+          </ScalePressable>
         </View>
 
         {canteens.length === 0 ? (
           <EmptyStateView
             imageSource={EDITORIAL_ASSETS.partnerHandshake}
             title="Belum Ada Mitra Kantin"
-            description="Tambahkan kantin mitra dulu untuk mulai catat titipan pagi & rekap sore."
+            description="Tambahkan gerai kantin atau warung mitra dulu untuk mulai mencatat titipan pagi & rekap sore."
             actionLabel="Tambah Mitra Pertama"
             onAction={() => navigation.navigate('PartnerDirectory')}
           />
         ) : (
           <>
-            {/* Layer 2: Mode Switch Deep Pandan */}
+            {/* Mode Switch */}
             <SegmentedTabs
               options={MODE_OPTIONS}
               value={mode}
@@ -339,24 +326,35 @@ export const ConsignmentScreen = ({ navigation, route }) => {
               }}
             />
 
-            {/* Layer 3: Chip Mitra + Pil Tanggal + Strip Mitra Aktif */}
+            <View style={styles.datePickerWrap}>
+              <DateSelectorField
+                label="Tanggal Titipan"
+                valueISO={selectedDateISO}
+                onChange={setSelectedDateISO}
+                compact
+              />
+            </View>
+
+            {/* Pilih Mitra Kantin */}
             <ConsignmentPartnerBar
               canteens={canteens}
               selectedId={activeCanteen?.id}
-              selectedDateISO={selectedDateISO}
-              onChangeDate={setSelectedDateISO}
               onSelect={(id) => {
                 setSelectedPartnerId(id);
                 setSavedBanner('');
               }}
+              onOpenDirectory={() => navigation.navigate('PartnerDirectory')}
               onContactWa={handleContactWa}
             />
 
             {/* Daftar Multi-Kue Titipan */}
             <View style={styles.itemsHeader}>
-              <Text style={styles.sectionTitle}>
-                Kue Titipan ({(currentSession?.items || []).length})
-              </Text>
+              <View>
+                <Text style={styles.sectionTitle}>Daftar Kue Titipan</Text>
+                <Text style={styles.sectionSub}>
+                  {(currentSession?.items || []).length} jenis kue untuk kantin ini
+                </Text>
+              </View>
               <ScalePressable
                 scaleTo={0.94}
                 onPress={() =>
@@ -384,25 +382,24 @@ export const ConsignmentScreen = ({ navigation, route }) => {
             ) : (
               <>
                 <View style={styles.itemsList}>
-                  {(currentSession?.items || []).map((item, idx, arr) => (
+                  {(currentSession?.items || []).map((item, idx) => (
                     <ConsignmentItemCard
                       key={`${item.productId}_${idx}`}
                       item={item}
                       mode={mode}
-                      canRemove={arr.length > 1}
-                      showDivider={idx < arr.length - 1}
+                      canRemove={(currentSession?.items || []).length > 1}
                       onChangeInitial={(v) =>
-                        updateCurrentItems((items) =>
-                          items.map((x, i) => (i === idx ? { ...x, initialQty: v } : x))
+                        updateCurrentItems((arr) =>
+                          arr.map((x, i) => (i === idx ? { ...x, initialQty: v } : x))
                         )
                       }
                       onChangeReturn={(v) =>
-                        updateCurrentItems((items) =>
-                          items.map((x, i) => (i === idx ? { ...x, returnQty: v } : x))
+                        updateCurrentItems((arr) =>
+                          arr.map((x, i) => (i === idx ? { ...x, returnQty: v } : x))
                         )
                       }
                       onRemove={() =>
-                        updateCurrentItems((items) => items.filter((_, i) => i !== idx))
+                        updateCurrentItems((arr) => arr.filter((_, i) => i !== idx))
                       }
                     />
                   ))}
@@ -445,31 +442,32 @@ const styles = StyleSheet.create({
   scrollContent: { paddingHorizontal: SPACING.base },
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
   title: { fontFamily: FONT.extraBold, fontSize: 22, lineHeight: 28, letterSpacing: -0.5, color: COLORS.inkPrimary },
-  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  headerPill: {
-    minHeight: 36,
-    paddingHorizontal: 11,
-    borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgCanvas,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-  },
-  headerPillText: { fontFamily: FONT.semiBold, fontSize: 12, lineHeight: 16, color: COLORS.inkPrimary },
-  itemsHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 14, marginBottom: 6 },
-  sectionTitle: { fontFamily: FONT.bold, fontSize: 15, lineHeight: 20, color: COLORS.inkPrimary },
-  addSnackBtn: {
+  subtitle: { fontFamily: FONT.regular, fontSize: 13, lineHeight: 18, color: COLORS.inkSecondary, marginTop: 2 },
+  debtPill: {
     minHeight: 38,
     paddingHorizontal: 13,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.bgCanvas,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  debtPillText: { fontFamily: FONT.semiBold, fontSize: 12, lineHeight: 16, color: COLORS.inkPrimary },
+  datePickerWrap: { marginTop: 8 },
+  itemsHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12, marginBottom: 8 },
+  sectionTitle: { fontFamily: FONT.bold, fontSize: 15, lineHeight: 20, color: COLORS.inkPrimary },
+  sectionSub: { fontFamily: FONT.regular, fontSize: 12, lineHeight: 16, color: COLORS.inkSecondary, marginTop: 2 },
+  addSnackBtn: {
+    minHeight: 40,
+    paddingHorizontal: 13,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.charcoal,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
   },
-  addSnackText: { fontFamily: FONT.bold, fontSize: 12, lineHeight: 16, color: COLORS.inkInverse },
-  itemsList: {
-    borderTopWidth: 1,
-    borderTopColor: COLORS.borderSubtle,
-  },
+  addSnackText: { fontFamily: FONT.semiBold, fontSize: 12, lineHeight: 16, color: COLORS.inkInverse },
+  itemsList: { gap: 10 },
 });

@@ -125,13 +125,6 @@ Peta jalan pengerjaan bertahap **KantinBite 2.0** di atas Expo SDK 58 (*Clean Co
 
 ---
 
-## Fase 5A-8A — Pemolesan Komersial Part 1: Satu Warna Brand Deep Pandan, Notifikasi In-App & 5 Tab Utama *(Selesai)*
-- [x] **Konsistensi 1 Warna Brand Deep Pandan (`#115E48`) ala DANA/BRImo:** Menyatukan seluruh tombol CTA utama (`PrimaryButton`), bar checkout Kasir, tombol simpan di modal, tab/pil filter aktif, sakelar, tanggal terpilih, grafik batang (`#B8DDD0` / `#115E48`), dan indikator aktif `BottomDockNav` ke keluarga Deep Pandan, dengan `HeroBalanceCard` Deep Pandan sebagai jangkar identitas di Beranda.
-- [x] **Sistem Notifikasi & Konfirmasi In-App (`AppFeedbackProvider.js`):** Membangun `AppToast` dan `AppConfirmDialog` bernuansa Deep Pandan di tingkat root `App.js` serta mengganti seluruh `Alert.alert` bawaan OS pada layar pembuka, 5 tab utama, dan seluruh modal Part 1.
-- [x] **Kompresi & Kerapian 360dp di 5 Tab Utama:** Memadatkan bagian atas `Titip Kantin` dari 6 lapis menjadi 3 lapis ringkas dengan daftar kue datar ber-hairline divider, menaikkan kontras tombol `+` & stepper `Kasir Lapak` (`>= 3:1` terbaca di luar ruangan), meratakan baris `Katalog Resep` tanpa kotak berlapis, memangkas subjudul berulang di `Pengaturan`, membebaskan nama kue/kantin/toko ke 2 baris anti-terpotong (`...`), serta menyempurnakan pegas `Animated.spring` pada `BottomDockNav`.
-
----
-
 ## Fase 5B — Migrasi Penyimpanan ke `expo-sqlite` *(Selesai)*
 - [x] Pemasangan `expo-sqlite@~58.0.19` (SDK 58) & pembuatan klien relasional `src/db/sqliteClient.js` (`kantinbite_v2.db` mode WAL, tabel `app_meta`, `shop_records` ber-`shop_id`, dan `transactions_log`).
 - [x] Integrasi penuh ke `src/db/storage.js` dengan migrasi otomatis satu kali dari `AsyncStorage`, *in-memory cache* sinkron anti-flash tetap aktif, fallback aman untuk Expo Web, serta penyeragaman format jam transaksi 24 jam (`HH:mm`).

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Image, Platform, StyleSheet, Text, View } from 'react-native';
+import { Animated, Image, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -30,42 +30,41 @@ export const WelcomeScreen = ({ navigation }) => {
   const footerY = useRef(new Animated.Value(18)).current;
 
   useEffect(() => {
-    const useNative = Platform.OS !== 'web';
     Animated.stagger(90, [
       Animated.parallel([
         Animated.timing(topOpacity, {
           toValue: 1,
           duration: 360,
-          useNativeDriver: useNative,
+          useNativeDriver: true,
         }),
         Animated.timing(topY, {
           toValue: 0,
           duration: 360,
-          useNativeDriver: useNative,
+          useNativeDriver: true,
         }),
       ]),
       Animated.parallel([
         Animated.timing(artOpacity, {
           toValue: 1,
           duration: 420,
-          useNativeDriver: useNative,
+          useNativeDriver: true,
         }),
         Animated.timing(artY, {
           toValue: 0,
           duration: 420,
-          useNativeDriver: useNative,
+          useNativeDriver: true,
         }),
       ]),
       Animated.parallel([
         Animated.timing(footerOpacity, {
           toValue: 1,
           duration: 380,
-          useNativeDriver: useNative,
+          useNativeDriver: true,
         }),
         Animated.timing(footerY, {
           toValue: 0,
           duration: 380,
-          useNativeDriver: useNative,
+          useNativeDriver: true,
         }),
       ]),
     ]).start();
@@ -134,7 +133,7 @@ export const WelcomeScreen = ({ navigation }) => {
         </Text>
 
         <Text style={styles.subtitle}>
-          Belanja subuh, titip kantin, kasir lapak, hingga cek laci sore dalam satu buku kas.
+          Catat belanja subuh, titipan kantin, kasir lapak, dan cek laci sore dalam satu buku usaha.
         </Text>
       </Animated.View>
 
@@ -161,7 +160,7 @@ export const WelcomeScreen = ({ navigation }) => {
         <PrimaryButton
           label="Mulai Usaha Baru"
           icon="arrow-right"
-          variant="pandan"
+          variant="charcoal"
           onPress={() => {
             triggerLightHaptic();
             navigation.navigate('ShopSetup');

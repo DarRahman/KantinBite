@@ -3,7 +3,7 @@ import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import { showAppToast } from '../components/AppFeedbackProvider';
+import { AppIcon } from '../components/AppIcon';
 import { ConsignmentDefaultsModal } from '../components/ConsignmentDefaultsModal';
 import { LocalDataModal } from '../components/LocalDataModal';
 import { PinChangeModal } from '../components/PinChangeModal';
@@ -30,7 +30,7 @@ import {
   setSessionHideBalance,
   switchActiveShop,
 } from '../db/storage';
-import { COLORS, FONT, SPACING } from '../theme/tokens';
+import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import { formatRupiah } from '../utils/formatters';
 import { triggerLightHaptic } from '../utils/haptics';
 
@@ -46,6 +46,7 @@ export const SettingsScreen = ({ navigation }) => {
   const [activeShopId, setActiveShopId] = useState(
     () => initSnap.shopId || initSnap.profile?.id || ''
   );
+  const [bannerMsg, setBannerMsg] = useState('');
 
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [shopManagerOpen, setShopManagerOpen] = useState(false);
@@ -77,7 +78,7 @@ export const SettingsScreen = ({ navigation }) => {
     setProfile(updated);
     const shopList = await getShops();
     setShops(shopList || []);
-    if (toastMessage) showAppToast({ message: toastMessage, type: 'success' });
+    if (toastMessage) setBannerMsg(toastMessage);
   };
 
   const handleTogglePin = (nextValue) => {
@@ -125,10 +126,7 @@ export const SettingsScreen = ({ navigation }) => {
       setShopManagerOpen(false);
       navigation.reset({ index: 0, routes: [{ name: 'Welcome' }] });
     } else {
-      showAppToast({
-        message: `Toko "${shop.businessName}" dihapus dari HP ini.`,
-        type: 'info',
-      });
+      setBannerMsg(`Toko "${shop.businessName}" dihapus dari HP ini.`);
     }
   };
 
@@ -145,21 +143,17 @@ export const SettingsScreen = ({ navigation }) => {
   const handleRestoreData = async (rawText) => {
     await restoreBackupJSON(rawText);
     await loadData();
-    showAppToast({
-      message: 'Data usaha berhasil diambil dari salinan data.',
-      type: 'success',
-    });
+    setBannerMsg('Data usaha berhasil diambil dari salinan data.');
   };
 
   const handleResetShopData = async () => {
     await resetAllData();
     await loadData();
-    showAppToast({
-      message: profile?.isDemoMode
+    setBannerMsg(
+      profile?.isDemoMode
         ? 'Data Toko Contoh berhasil dimuat ulang.'
-        : 'Catatan toko berhasil dikosongkan ke Rp 0.',
-      type: 'success',
-    });
+        : 'Catatan toko berhasil dikosongkan ke Rp 0.'
+    );
   };
 
   const isPinActive = Boolean(profile?.pinEnabled && profile?.pin);
@@ -187,6 +181,13 @@ export const SettingsScreen = ({ navigation }) => {
           <Text style={styles.title}>Pengaturan</Text>
         </View>
 
+        {bannerMsg ? (
+          <View style={styles.banner}>
+            <AppIcon name="check-circle" size={16} color={COLORS.accentEmerald} />
+            <Text style={styles.bannerText}>{bannerMsg}</Text>
+          </View>
+        ) : null}
+
         {/* Kartu Profil Toko */}
         <SettingsProfileCard
           profile={profile}
@@ -199,6 +200,7 @@ export const SettingsScreen = ({ navigation }) => {
           <SettingsMenuRow
             icon="store"
             title="Ganti & Kelola Toko"
+            subtitle="Pindah buku kas, tambah toko baru, atau hapus toko"
             rightBadgeText={shopCountBadge}
             onPress={() => setShopManagerOpen(true)}
             showDivider={Boolean(profile?.isDemoMode)}
@@ -207,7 +209,7 @@ export const SettingsScreen = ({ navigation }) => {
             <SettingsMenuRow
               icon="plus"
               title="Mulai Toko Pribadi Sendiri"
-              subtitle="Buat buku kas bersih Rp 0"
+              subtitle="Buat buku kas bersih Rp 0 untuk usaha Anda"
               onPress={() => navigation.navigate('ShopSetup')}
               showDivider={false}
             />
@@ -220,7 +222,7 @@ export const SettingsScreen = ({ navigation }) => {
           <SettingsMenuRow
             icon="file-text"
             title="Pengaturan Nota & Struk WA"
-            subtitle="Ucapan, alamat & contoh nota"
+            subtitle="Ucapan penutup, alamat, nomor WA & contoh nota"
             onPress={() => setReceiptModalOpen(true)}
           />
           <SettingsMenuRow
@@ -232,7 +234,7 @@ export const SettingsScreen = ({ navigation }) => {
           <SettingsSwitchRow
             icon="eye-off"
             title="Sembunyikan Saldo di Awal"
-            subtitle="Samarkan saldo laci di Beranda"
+            subtitle="Samarkan nominal laci saat Beranda dibuka"
             value={Boolean(profile?.hideBalanceOnLaunch)}
             onValueChange={(val) => {
               triggerLightHaptic();
@@ -254,7 +256,11 @@ export const SettingsScreen = ({ navigation }) => {
           <SettingsSwitchRow
             icon="lock"
             title="Kunci PIN 6 Angka"
-            subtitle={isPinActive ? 'PIN 6 angka aktif' : 'Masuk langsung tanpa PIN'}
+            subtitle={
+              isPinActive
+                ? 'Buku kas terkunci saat membuka toko ini'
+                : 'Masuk langsung tanpa layar PIN'
+            }
             value={isPinActive}
             onValueChange={handleTogglePin}
           />
@@ -262,12 +268,18 @@ export const SettingsScreen = ({ navigation }) => {
             <SettingsMenuRow
               icon="settings"
               title="Ubah PIN Kunci Layar"
+              subtitle="Ganti 6 angka kunci buku kas toko ini"
               onPress={() => setPinModalMode('change')}
             />
           ) : null}
           <SettingsMenuRow
             icon={isPinActive ? 'lock' : 'arrow-left'}
             title={isPinActive ? 'Kunci Layar Sekarang' : 'Keluar ke Layar Awal'}
+            subtitle={
+              isPinActive
+                ? 'Kembali ke layar PIN saat kasir ditinggal'
+                : 'Kembali ke halaman awal untuk pilih atau buat toko'
+            }
             onPress={handleLockOrExit}
             showDivider={false}
           />
@@ -279,12 +291,13 @@ export const SettingsScreen = ({ navigation }) => {
           <SettingsMenuRow
             icon="share"
             title="Simpan & Pindah Data"
-            subtitle="Cadangkan, pulihkan, atau kosongkan"
+            subtitle="Simpan salinan data, ambil dari HP, atau kosongkan"
             onPress={() => setLocalDataOpen(true)}
           />
           <SettingsMenuRow
             icon="calendar"
             title="Panduan Singkat Penggunaan"
+            subtitle="Langkah harian dari belanja subuh hingga cek laci sore"
             onPress={() => setGuideOpen(true)}
             showDivider={false}
           />
@@ -370,6 +383,23 @@ const styles = StyleSheet.create({
     lineHeight: 28,
     letterSpacing: -0.5,
     color: COLORS.inkPrimary,
+  },
+  banner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: COLORS.tileSage,
+    borderRadius: RADIUS.lg,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    marginBottom: 14,
+  },
+  bannerText: {
+    flex: 1,
+    fontFamily: FONT.semiBold,
+    fontSize: 12,
+    lineHeight: 17,
+    color: COLORS.accentEmerald,
   },
   groupTitle: {
     fontFamily: FONT.bold,

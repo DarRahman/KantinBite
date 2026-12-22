@@ -56,16 +56,16 @@ export const COLORS = {
   tileSand: '#F7F1E8',
   tileLilac: '#EFEDF8',
 
-  // Grafik Tren & Peta Ramai 28 Hari (Harmoni Deep Pandan + Sage/Mint)
-  chartBar: '#B8DDD0',
-  chartCoral: '#B8DDD0',
-  chartActive: '#115E48',
+  // Grafik Tren & Peta Ramai 28 Hari (Soft Coral + Skala Periwinkle)
+  chartBar: '#F29C96',
+  chartCoral: '#F29C96',
+  chartActive: '#B9B6F8',
   chartTrack: '#F2F4F5',
-  heat0: '#F4F6F5',
-  heat1: '#D7ECE3',
-  heat2: '#9FD3BE',
-  heat3: '#4EA082',
-  heat4: '#115E48',
+  heat0: '#F4F4F7',
+  heat1: '#E6E5FC',
+  heat2: '#CFCBFA',
+  heat3: '#B9B6F8',
+  heat4: '#9590F4',
 
   // Floating Pill Dock
   pillDockBg: '#EFF1F3',

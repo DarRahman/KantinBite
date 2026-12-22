@@ -192,11 +192,10 @@ export const HppScreen = ({ navigation }) => {
           />
         ) : (
           <View style={styles.listWrap}>
-            {filteredProducts.map((item, idx) => (
+            {filteredProducts.map((item) => (
               <HppRecipeCard
                 key={item.id}
                 item={item}
-                showDivider={idx < filteredProducts.length - 1}
                 onPress={(prod) =>
                   navigation.navigate('RecipeEditor', { product: prod })
                 }
@@ -245,7 +244,7 @@ const styles = StyleSheet.create({
     minHeight: 42,
     paddingHorizontal: 15,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
@@ -282,7 +281,7 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   searchBar: {
-    minHeight: 46,
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: COLORS.bgCanvas,
@@ -290,6 +289,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     gap: 10,
     marginBottom: 12,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
   },
   searchInput: {
     flex: 1,
@@ -301,7 +302,7 @@ const styles = StyleSheet.create({
   },
   catScroll: {
     marginHorizontal: -SPACING.base,
-    marginBottom: 12,
+    marginBottom: 14,
   },
   catRow: {
     paddingLeft: SPACING.base,
@@ -310,14 +311,17 @@ const styles = StyleSheet.create({
   },
   catPill: {
     minHeight: 38,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.bgCanvas,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
     alignItems: 'center',
     justifyContent: 'center',
   },
   catPillActive: {
-    backgroundColor: COLORS.accentPandan,
+    backgroundColor: COLORS.charcoal,
+    borderColor: COLORS.charcoal,
   },
   catPillText: {
     fontFamily: FONT.semiBold,
@@ -330,7 +334,6 @@ const styles = StyleSheet.create({
     color: COLORS.inkInverse,
   },
   listWrap: {
-    borderTopWidth: 1,
-    borderTopColor: COLORS.borderSubtle,
+    gap: 10,
   },
 });
