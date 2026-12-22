@@ -271,7 +271,7 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   shopRowActive: {
-    borderColor: COLORS.charcoal,
+    borderColor: COLORS.accentPandan,
     backgroundColor: COLORS.bgPure,
   },
   shopMainPress: {
@@ -340,7 +340,7 @@ const styles = StyleSheet.create({
   createBtn: {
     minHeight: 52,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

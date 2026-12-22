@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accentPandanSoft,
+    backgroundColor: COLORS.bgCanvas,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,

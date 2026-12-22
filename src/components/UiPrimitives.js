@@ -91,7 +91,7 @@ export const PrimaryButton = ({
   onPress,
   icon,
   iconPosition = 'right',
-  variant = 'charcoal',
+  variant = 'pandan',
   disabled = false,
   style,
 }) => {
@@ -353,7 +353,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
   },
   segBtnActive: {
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
   },
   segText: {
     fontFamily: FONT.semiBold,
@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   stepBtnPlus: {
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
   },
   stepBtnDisabled: {
     opacity: 0.4,

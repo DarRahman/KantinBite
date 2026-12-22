@@ -330,6 +330,18 @@ export const AppIcon = ({
             <Line x1="15.5" y1="3.5" x2="15.5" y2="7" {...common} />
           </>
         );
+      case 'book-open':
+        return (
+          <>
+            <Path
+              d="M3 5.5A2.5 2.5 0 0 1 5.5 4H10a2.5 2.5 0 0 1 2 1 2.5 2.5 0 0 1 2-1h4.5A2.5 2.5 0 0 1 21 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14a2 2 0 0 0-2 1.5A2 2 0 0 0 10 20H4.5A1.5 1.5 0 0 1 3 18.5v-13Z"
+              {...common}
+            />
+            <Line x1="12" y1="5" x2="12" y2="20" {...common} />
+            <Line x1="6" y1="8.5" x2="9.2" y2="8.5" {...common} />
+            <Line x1="14.8" y1="8.5" x2="18" y2="8.5" {...common} />
+          </>
+        );
       default:
         return <Circle cx="12" cy="12" r="8" {...common} />;
     }

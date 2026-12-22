@@ -225,7 +225,7 @@ export const PosCheckoutModal = ({
             {isQris ? (
               <View style={styles.qrisInfoCard}>
                 <View style={styles.qrisIconCircle}>
-                  <AppIcon name="check-circle" size={18} color={COLORS.accentPandan} />
+                  <AppIcon name="check-circle" size={18} color={COLORS.inkInverse} />
                 </View>
                 <View style={styles.qrisBody}>
                   <Text style={styles.qrisTitle}>Pembayaran QRIS</Text>
@@ -545,7 +545,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   methodBtnActive: {
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
   },
   methodText: {
     fontFamily: FONT.semiBold,
@@ -571,7 +571,7 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.accentPandanSoft,
+    backgroundColor: COLORS.accentPandan,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -592,7 +592,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   quickChipActive: {
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
   },
   quickChipText: {
     fontFamily: FONT.semiBold,

@@ -160,7 +160,7 @@ export const WelcomeScreen = ({ navigation }) => {
         <PrimaryButton
           label="Mulai Usaha Baru"
           icon="arrow-right"
-          variant="charcoal"
+          variant="pandan"
           onPress={() => {
             triggerLightHaptic();
             navigation.navigate('ShopSetup');

@@ -4,7 +4,6 @@ import { COLORS, FONT, RADIUS } from '../theme/tokens';
 import {
   formatRupiah,
   formatRupiahCompact,
-  isCompactedRupiah,
 } from '../utils/formatters';
 import { triggerLightHaptic } from '../utils/haptics';
 import { ScalePressable } from './UiPrimitives';
@@ -60,9 +59,7 @@ export const FinanceKpiGrid = ({
                 +{formatRupiahCompact(totalIncome)}
               </Text>
               <Text style={styles.hint} numberOfLines={1}>
-                {isCompactedRupiah(totalIncome)
-                  ? 'Ketuk lihat penuh'
-                  : 'Kasir & setoran kantin'}
+                Kasir & setoran kantin
               </Text>
             </View>
           </ScalePressable>
@@ -99,9 +96,7 @@ export const FinanceKpiGrid = ({
                   : 'Rp 0'}
               </Text>
               <Text style={styles.hint} numberOfLines={1}>
-                {isCompactedRupiah(totalExpense)
-                  ? 'Ketuk lihat penuh'
-                  : 'Belanja subuh & dapur'}
+                Belanja subuh & dapur
               </Text>
             </View>
           </ScalePressable>
@@ -134,9 +129,7 @@ export const FinanceKpiGrid = ({
                 {formattedNetCompact}
               </Text>
               <Text style={styles.hint} numberOfLines={1}>
-                {isCompactedRupiah(netProfit)
-                  ? 'Ketuk lihat penuh'
-                  : 'Selisih masuk & keluar'}
+                Selisih masuk & keluar
               </Text>
             </View>
           </ScalePressable>
@@ -227,9 +220,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
-    backgroundColor: COLORS.accentPandanSoft,
+    backgroundColor: COLORS.bgPure,
     borderWidth: 1,
-    borderColor: COLORS.accentPandanBorder,
+    borderColor: COLORS.borderStrong,
     borderRadius: RADIUS.lg,
     paddingHorizontal: 14,
     paddingVertical: 10,

@@ -421,7 +421,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.bgSurfaceMuted,
   },
   pinDotFilled: {
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     transform: [{ scale: 1.1 }],
   },
   pinDotError: {

@@ -33,7 +33,7 @@ export const ConsignmentPartnerBar = ({
         >
           <View style={styles.dirPill}>
             <Text style={styles.dirPillText}>Daftar Mitra</Text>
-            <AppIcon name="chevron-right" size={14} color={COLORS.inkPrimary} />
+            <AppIcon name="chevron-right" size={14} color={COLORS.accentPandan} />
           </View>
         </ScalePressable>
       </View>
@@ -132,7 +132,7 @@ export const ConsignmentPartnerBar = ({
               <AppIcon
                 name="whatsapp"
                 size={15}
-                color={COLORS.whatsappIcon}
+                color={COLORS.inkInverse}
               />
               <Text style={styles.waBtnText}>WA</Text>
             </View>
@@ -200,8 +200,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   chipActive: {
-    backgroundColor: COLORS.charcoal,
-    borderColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
+    borderColor: COLORS.accentPandan,
   },
   chipText: {
     fontFamily: FONT.semiBold,
@@ -264,11 +264,9 @@ const styles = StyleSheet.create({
   },
   waBtn: {
     minHeight: 38,
-    paddingHorizontal: 12,
+    paddingHorizontal: 13,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.whatsappSoft,
-    borderWidth: 1,
-    borderColor: COLORS.whatsappBorder,
+    backgroundColor: COLORS.whatsappButton,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
@@ -277,6 +275,6 @@ const styles = StyleSheet.create({
     fontFamily: FONT.bold,
     fontSize: 12,
     lineHeight: 16,
-    color: COLORS.whatsappText,
+    color: COLORS.inkInverse,
   },
 });

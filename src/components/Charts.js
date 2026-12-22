@@ -6,9 +6,9 @@ import { formatRupiah } from '../utils/formatters';
 import { AppIcon } from './AppIcon';
 
 /**
- * PeriodBarChart — Grafik batang membulat interaktif terinspirasi langsung dari Sales Management:
- * Batang Soft Coral (#F29C96), batang aktif Periwinkle (#B9B6F8) bertitik hitam di puncak,
- * kartu callout putih bersih, serta garis skala tipis pada sumbu hari.
+ * PeriodBarChart — Grafik batang membulat interaktif serasi keluarga Deep Pandan (#115E48):
+ * Batang harian sage lembut (#B8D4C9), batang aktif Deep Pandan (#115E48),
+ * hari bernilai Rp 0 tampil rata tipis, serta kartu callout putih bersih.
  */
 export const PeriodBarChart = ({
   data = [],
@@ -120,7 +120,7 @@ export const PeriodBarChart = ({
 
         <View style={styles.legendCol}>
           <View style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: COLORS.chartCoral }]} />
+            <View style={[styles.legendDot, { backgroundColor: COLORS.chartBar }]} />
             <Text style={styles.legendText}>Harian</Text>
           </View>
           <View style={styles.legendItem}>
@@ -134,8 +134,10 @@ export const PeriodBarChart = ({
       <View style={styles.chartStage}>
         {safeData.map((item, idx) => {
           const val = Number(item.amount) || 0;
-          const ratio = Math.max(0.18, Math.min(1, val / maxAmount));
-          const barHeight = Math.round(ratio * 116);
+          const isZero = val <= 0;
+          const barHeight = isZero
+            ? 4
+            : Math.max(14, Math.round(Math.min(1, val / maxAmount) * 116));
           const isSelected = idx === activeIdx;
 
           return (
@@ -150,16 +152,20 @@ export const PeriodBarChart = ({
               <View style={styles.barTrackArea}>
                 <View
                   style={[
-                    styles.barPill,
+                    isZero ? styles.barFlatZero : styles.barPill,
                     {
                       height: barHeight,
-                      backgroundColor: isSelected
+                      backgroundColor: isZero
+                        ? isSelected
+                          ? COLORS.accentPandan
+                          : COLORS.borderStrong
+                        : isSelected
                         ? COLORS.chartActive
-                        : COLORS.chartCoral,
+                        : COLORS.chartBar,
                     },
                   ]}
                 >
-                  {isSelected ? <View style={styles.activeTopDot} /> : null}
+                  {isSelected && !isZero ? <View style={styles.activeTopDot} /> : null}
                 </View>
               </View>
 
@@ -389,11 +395,18 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
   },
+  barFlatZero: {
+    width: '86%',
+    minWidth: 26,
+    maxWidth: 40,
+    borderRadius: 2,
+    alignItems: 'center',
+  },
   activeTopDot: {
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     borderWidth: 2,
     borderColor: COLORS.bgPure,
     marginTop: -5,
@@ -413,7 +426,7 @@ const styles = StyleSheet.create({
   tickLineActive: {
     height: 10,
     width: 2,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
   },
   dayLabel: {
     fontFamily: FONT.medium,
@@ -424,7 +437,7 @@ const styles = StyleSheet.create({
   },
   dayLabelActive: {
     fontFamily: FONT.bold,
-    color: COLORS.inkPrimary,
+    color: COLORS.accentPandan,
   },
   donutRow: {
     flexDirection: 'row',

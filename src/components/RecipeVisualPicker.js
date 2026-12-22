@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
     minHeight: 38,
     paddingHorizontal: 13,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
     minWidth: 74,
   },
   presetItemActive: {
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
   },
   presetLabel: {
     fontFamily: FONT.semiBold,

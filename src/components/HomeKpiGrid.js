@@ -219,7 +219,7 @@ export const HomeKpiGrid = ({
             activeOpacity={0.8}
           >
             <Text style={styles.detailOpenText}>Buka</Text>
-            <AppIcon name="chevron-right" size={14} color={COLORS.accentPandan} />
+            <AppIcon name="chevron-right" size={14} color={COLORS.inkInverse} />
           </TouchableOpacity>
         </View>
       ) : null}
@@ -314,7 +314,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: COLORS.accentPandanSoft,
+    backgroundColor: COLORS.bgPure,
+    borderWidth: 1,
+    borderColor: COLORS.borderStrong,
     borderRadius: RADIUS.lg,
     paddingHorizontal: 14,
     paddingVertical: 10,
@@ -327,7 +329,7 @@ const styles = StyleSheet.create({
     fontFamily: FONT.medium,
     fontSize: 12,
     lineHeight: 16,
-    color: COLORS.accentPandan,
+    color: COLORS.inkSecondary,
   },
   detailAmount: {
     fontFamily: FONT.extraBold,
@@ -341,7 +343,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 2,
-    backgroundColor: COLORS.bgPure,
+    backgroundColor: COLORS.accentPandan,
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: RADIUS.pill,
@@ -350,6 +352,6 @@ const styles = StyleSheet.create({
     fontFamily: FONT.bold,
     fontSize: 12,
     lineHeight: 16,
-    color: COLORS.accentPandan,
+    color: COLORS.inkInverse,
   },
 });

@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   segBtnActive: {
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
   },
   segLabel: {
     fontFamily: FONT.semiBold,
@@ -444,7 +444,7 @@ const styles = StyleSheet.create({
     minHeight: 38,
     paddingHorizontal: 14,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

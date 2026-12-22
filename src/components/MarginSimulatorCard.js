@@ -270,7 +270,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
   },
   pillActive: {
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
   },
   pillText: {
     fontFamily: FONT.semiBold,
@@ -294,7 +294,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
   },
   customInputPillActive: {
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
   },
   customInput: {
     minWidth: 34,
@@ -356,7 +356,7 @@ const styles = StyleSheet.create({
     minHeight: 42,
     paddingHorizontal: 14,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,

@@ -357,10 +357,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dayPillToday: {
-    backgroundColor: COLORS.accentPandanSoft,
+    backgroundColor: COLORS.bgPure,
+    borderWidth: 1.5,
+    borderColor: COLORS.accentPandan,
   },
   dayPillSelected: {
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
   },
   dayNum: {
     fontFamily: FONT.medium,

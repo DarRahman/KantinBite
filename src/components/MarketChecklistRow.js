@@ -87,8 +87,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   checkCircleActive: {
-    borderColor: COLORS.charcoal,
-    backgroundColor: COLORS.charcoal,
+    borderColor: COLORS.accentPandan,
+    backgroundColor: COLORS.accentPandan,
   },
   itemInfo: {
     flex: 1,
@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
   suggestBtn: {
     minHeight: 42,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

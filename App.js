@@ -348,7 +348,7 @@ const styles = StyleSheet.create({
     width: 112,
     height: 112,
     borderRadius: 34,
-    backgroundColor: COLORS.accentPandanSoft,
+    backgroundColor: COLORS.badgeMint,
   },
   splashMonogram: {
     width: 82,

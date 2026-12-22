@@ -374,8 +374,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   catPillActive: {
-    backgroundColor: COLORS.charcoal,
-    borderColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
+    borderColor: COLORS.accentPandan,
   },
   catPillText: {
     fontFamily: FONT.semiBold,

@@ -137,7 +137,7 @@ export const HppScreen = ({ navigation }) => {
           ) : null}
         </View>
 
-        {/* Filter Kategori — Pil Aktif Charcoal #121212 */}
+        {/* Filter Kategori — Pil Aktif Deep Pandan #115E48 */}
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -244,7 +244,7 @@ const styles = StyleSheet.create({
     minHeight: 42,
     paddingHorizontal: 15,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
@@ -320,8 +320,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   catPillActive: {
-    backgroundColor: COLORS.charcoal,
-    borderColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
+    borderColor: COLORS.accentPandan,
   },
   catPillText: {
     fontFamily: FONT.semiBold,

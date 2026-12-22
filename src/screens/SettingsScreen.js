@@ -295,7 +295,7 @@ export const SettingsScreen = ({ navigation }) => {
             onPress={() => setLocalDataOpen(true)}
           />
           <SettingsMenuRow
-            icon="calendar"
+            icon="book-open"
             title="Panduan Singkat Penggunaan"
             subtitle="Langkah harian dari belanja subuh hingga cek laci sore"
             onPress={() => setGuideOpen(true)}

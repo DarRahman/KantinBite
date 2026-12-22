@@ -71,84 +71,112 @@ export const BottomDockNav = ({ activeTab = 'Home', onSelectTab, navigation }) =
     }
   };
 
+  const backdropHeight = bottomOffset + 76;
+
   return (
-    <View style={[styles.outerWrap, { bottom: bottomOffset }]} pointerEvents="box-none">
-      <View style={styles.pillFrame}>
-        <View style={styles.pillGlassShell}>
-          <Svg
-            pointerEvents="none"
-            width="100%"
-            height="100%"
-            style={StyleSheet.absoluteFill}
-          >
-            <Defs>
-              <LinearGradient id="dockGlassTop" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.96" />
-                <Stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.88" />
-                <Stop offset="100%" stopColor="#F3F5F4" stopOpacity="0.92" />
-              </LinearGradient>
-            </Defs>
-            <Rect
-              x="0"
-              y="0"
+    <>
+      <View
+        pointerEvents="none"
+        style={[styles.bottomBackdrop, { height: backdropHeight }]}
+      >
+        <Svg width="100%" height="100%" pointerEvents="none">
+          <Defs>
+            <LinearGradient id="dockScreenFade" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
+              <Stop offset="38%" stopColor="#FFFFFF" stopOpacity="0.72" />
+              <Stop offset="74%" stopColor="#FFFFFF" stopOpacity="0.95" />
+              <Stop offset="100%" stopColor="#FFFFFF" stopOpacity="1" />
+            </LinearGradient>
+          </Defs>
+          <Rect x="0" y="0" width="100%" height="100%" fill="url(#dockScreenFade)" />
+        </Svg>
+      </View>
+
+      <View style={[styles.outerWrap, { bottom: bottomOffset }]} pointerEvents="box-none">
+        <View style={styles.pillFrame}>
+          <View style={styles.pillGlassShell}>
+            <Svg
+              pointerEvents="none"
               width="100%"
               height="100%"
-              fill="url(#dockGlassTop)"
-            />
-          </Svg>
+              style={StyleSheet.absoluteFill}
+            >
+              <Defs>
+                <LinearGradient id="dockGlassTop" x1="0" y1="0" x2="0" y2="1">
+                  <Stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.96" />
+                  <Stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.88" />
+                  <Stop offset="100%" stopColor="#F3F5F4" stopOpacity="0.92" />
+                </LinearGradient>
+              </Defs>
+              <Rect
+                x="0"
+                y="0"
+                width="100%"
+                height="100%"
+                fill="url(#dockGlassTop)"
+              />
+            </Svg>
 
-          <View pointerEvents="none" style={styles.innerSpecHighlight} />
+            <View pointerEvents="none" style={styles.innerSpecHighlight} />
 
-          <View style={styles.trackRow}>
-            <Animated.View
-              pointerEvents="none"
-              style={[
-                styles.slidingIndicator,
-                { transform: [{ translateX: slideAnim }] },
-              ]}
-            />
+            <View style={styles.trackRow}>
+              <Animated.View
+                pointerEvents="none"
+                style={[
+                  styles.slidingIndicator,
+                  { transform: [{ translateX: slideAnim }] },
+                ]}
+              />
 
-            {DOCK_TABS.map((tab, idx) => {
-              const isActive = idx === activeIndex;
-              return (
-                <ScalePressable
-                  key={tab.key}
-                  scaleTo={0.93}
-                  onPress={() => handlePress(tab, idx)}
-                  accessibilityRole="tab"
-                  accessibilityLabel={tab.label}
-                >
-                  <View style={styles.tabSlot}>
-                    <AppIcon
-                      name={tab.icon}
-                      size={19}
-                      color={isActive ? COLORS.accentPandan : '#666B74'}
-                      strokeWidth={isActive ? 2.2 : 1.85}
-                      filled={isActive}
-                    />
-                    <Text
-                      style={[
-                        styles.tabLabel,
-                        isActive && styles.tabLabelActive,
-                      ]}
-                      numberOfLines={1}
-                      adjustsFontSizeToFit
-                      minimumFontScale={0.85}
-                    >
-                      {tab.label}
-                    </Text>
-                  </View>
-                </ScalePressable>
-              );
-            })}
+              {DOCK_TABS.map((tab, idx) => {
+                const isActive = idx === activeIndex;
+                return (
+                  <ScalePressable
+                    key={tab.key}
+                    scaleTo={0.93}
+                    onPress={() => handlePress(tab, idx)}
+                    accessibilityRole="tab"
+                    accessibilityLabel={tab.label}
+                  >
+                    <View style={styles.tabSlot}>
+                      <AppIcon
+                        name={tab.icon}
+                        size={19}
+                        color={isActive ? COLORS.inkInverse : '#666B74'}
+                        strokeWidth={isActive ? 2.15 : 1.85}
+                        filled={false}
+                      />
+                      <Text
+                        style={[
+                          styles.tabLabel,
+                          isActive && styles.tabLabelActive,
+                        ]}
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.85}
+                      >
+                        {tab.label}
+                      </Text>
+                    </View>
+                  </ScalePressable>
+                );
+              })}
+            </View>
           </View>
         </View>
       </View>
-    </View>
+    </>
   );
 };
 
 const styles = StyleSheet.create({
+  bottomBackdrop: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 45,
+  },
   outerWrap: {
     position: 'absolute',
     left: 0,
@@ -205,9 +233,7 @@ const styles = StyleSheet.create({
     width: SLOT_WIDTH,
     height: SLOT_HEIGHT,
     borderRadius: 22,
-    backgroundColor: COLORS.accentPandanSoft,
-    borderWidth: 1,
-    borderColor: COLORS.accentPandanBorder,
+    backgroundColor: COLORS.accentPandan,
   },
   tabSlot: {
     width: SLOT_WIDTH,
@@ -228,6 +254,6 @@ const styles = StyleSheet.create({
   },
   tabLabelActive: {
     fontFamily: FONT.bold,
-    color: COLORS.accentPandan,
+    color: COLORS.inkInverse,
   },
 });

@@ -184,7 +184,7 @@ export const PosFloatingCheckoutBar = ({
 
           <View style={styles.payPill}>
             <Text style={styles.payPillText}>Bayar</Text>
-            <AppIcon name="arrow-right" size={16} color={COLORS.inkPrimary} />
+            <AppIcon name="arrow-right" size={16} color={COLORS.accentPandan} />
           </View>
         </View>
       </ScalePressable>
@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
   },
   checkoutBar: {
     minHeight: 62,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     borderRadius: RADIUS.pill,
     paddingLeft: 14,
     paddingRight: 10,
@@ -342,6 +342,6 @@ const styles = StyleSheet.create({
     fontFamily: FONT.bold,
     fontSize: 14,
     lineHeight: 18,
-    color: COLORS.inkPrimary,
+    color: COLORS.accentPandan,
   },
 });

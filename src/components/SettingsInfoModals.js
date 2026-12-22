@@ -254,7 +254,7 @@ const styles = StyleSheet.create({
   closeCta: {
     minHeight: 50,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     alignItems: 'center',
     justifyContent: 'center',
   },
