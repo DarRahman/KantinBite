@@ -8,14 +8,14 @@ import {
   groupActivitiesByDate,
   normalizeTime24,
   toDateKeyLocal,
-} from './formatters';
+} from './formatters.js';
 import {
   computeWalletBalanceDelta,
   DEFAULT_RECEIPT_FOOTER,
   extractDailySnackBreakdown,
   getPaymentMethodLabel,
   resolveReceiptFooter,
-} from './calculations';
+} from './calculations.js';
 
 test('formatRupiahCompact formats small, million, and billion values cleanly without truncation', () => {
   assert.equal(formatRupiahCompact(888000), 'Rp 888.000');
@@ -134,7 +134,7 @@ test('computeWalletBalanceDelta updates drawer cash for Tunai/expense and leaves
 });
 
 test('buildSalesHeatmap28Days builds 28 deterministic cells with Periwinkle intensity levels 0..4', async () => {
-  const { buildSalesHeatmap28Days } = await import('./calculations');
+  const { buildSalesHeatmap28Days } = await import('./calculations.js');
   const refNow = new Date(2026, 11, 18, 12, 0, 0); // 18 Des 2026
   const makeIso = (daysAgo) =>
     new Date(2026, 11, 18 - daysAgo, 10, 0, 0).toISOString();
