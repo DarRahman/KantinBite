@@ -17,6 +17,7 @@ import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import { resolveReceiptFooter } from '../utils/calculations';
 import { AppIcon } from './AppIcon';
 import { ScalePressable } from './UiPrimitives';
+import { useSwipeDismiss } from './useSwipeDismiss';
 
 const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 
@@ -31,9 +32,11 @@ export const ReceiptSettingsModal = ({ visible, profile, onClose, onSave }) => {
 
   const slideY = useRef(new Animated.Value(320)).current;
   const fade = useRef(new Animated.Value(0)).current;
+  const { dragY, panHandlers, resetDrag } = useSwipeDismiss(visible, onClose);
 
   useEffect(() => {
     if (visible) {
+      resetDrag();
       setFooterNote(resolveReceiptFooter(profile?.receiptFooter));
       setShowAddress(profile?.receiptShowAddress !== false);
       setShowPhone(profile?.receiptShowPhone !== false);
@@ -53,7 +56,7 @@ export const ReceiptSettingsModal = ({ visible, profile, onClose, onSave }) => {
         }),
       ]).start();
     }
-  }, [visible, profile, fade, slideY]);
+  }, [visible, profile, fade, slideY, resetDrag]);
 
   const handleSave = () => {
     onSave({
@@ -83,11 +86,13 @@ export const ReceiptSettingsModal = ({ visible, profile, onClose, onSave }) => {
             styles.sheet,
             {
               paddingBottom: Math.max(insets.bottom, 16) + 12,
-              transform: [{ translateY: slideY }],
+              transform: [{ translateY: Animated.add(slideY, dragY) }],
             },
           ]}
         >
-          <View style={styles.handle} />
+          <View {...panHandlers} style={styles.handleTouch}>
+            <View style={styles.handle} />
+          </View>
           <View style={styles.headerRow}>
             <View style={styles.headerLeft}>
               <Text style={styles.title}>Pengaturan Nota & Struk WA</Text>
@@ -148,6 +153,8 @@ export const ReceiptSettingsModal = ({ visible, profile, onClose, onSave }) => {
                   onValueChange={setShowAddress}
                   trackColor={{ false: '#E2E2E6', true: COLORS.accentPandan }}
                   thumbColor={COLORS.bgPure}
+                  activeThumbColor={COLORS.bgPure}
+                  ios_backgroundColor="#E2E2E6"
                 />
               </View>
               <View style={styles.switchDivider} />
@@ -161,6 +168,8 @@ export const ReceiptSettingsModal = ({ visible, profile, onClose, onSave }) => {
                   onValueChange={setShowPhone}
                   trackColor={{ false: '#E2E2E6', true: COLORS.accentPandan }}
                   thumbColor={COLORS.bgPure}
+                  activeThumbColor={COLORS.bgPure}
+                  ios_backgroundColor="#E2E2E6"
                 />
               </View>
             </View>
@@ -202,19 +211,22 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: RADIUS.xxl,
     borderTopRightRadius: RADIUS.xxl,
     paddingHorizontal: SPACING.lg,
-    paddingTop: 10,
+    paddingTop: 4,
     maxHeight: '85%',
   },
   scrollArea: {
     flexShrink: 1,
+  },
+  handleTouch: {
+    paddingVertical: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   handle: {
     width: 40,
     height: 4,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.borderStrong,
-    alignSelf: 'center',
-    marginBottom: 14,
   },
   headerRow: {
     flexDirection: 'row',

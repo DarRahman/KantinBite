@@ -188,6 +188,8 @@ export const ShopSetupScreen = ({ navigation }) => {
               }}
               trackColor={{ false: '#E2E4E8', true: COLORS.accentPandan }}
               thumbColor={COLORS.bgPure}
+              activeThumbColor={COLORS.bgPure}
+              ios_backgroundColor="#E2E4E8"
             />
           </View>
 

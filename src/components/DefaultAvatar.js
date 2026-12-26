@@ -4,15 +4,17 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { COLORS } from '../theme/tokens';
 
 /**
- * DefaultAvatar — Foto profil bawaan ber-kontras tajam gaya WhatsApp / toko modern.
+ * DefaultAvatar — Foto profil bawaan ber-kontras tajam gaya toko modern.
  * Menampilkan foto asli jika `uri` tersedia, atau siluet vektor putih bersih:
- * - `variant="store"`: ikon toko putih (#FFFFFF) di atas lingkaran Charcoal pekat (#121212)
- * - `variant="partner"`: siluet kontak putih (#FFFFFF) di atas abu netral tegas (#C7CDD6)
+ * - `variant="store"` + `tone="pandan"`: ikon toko putih di atas Deep Pandan (#115E48)
+ * - `variant="store"` + `tone="neutral"`: ikon toko putih di atas abu netral (#9CA3AF) untuk toko non-aktif
+ * - `variant="partner"`: siluet kontak putih di atas abu netral tegas (#C7CDD6)
  */
 export const DefaultAvatar = ({
   uri = null,
   size = 42,
   variant = 'store',
+  tone = 'pandan',
   style,
 }) => {
   if (uri) {
@@ -34,7 +36,11 @@ export const DefaultAvatar = ({
   }
 
   const isPartner = variant === 'partner';
-  const bg = isPartner ? '#C7CDD6' : COLORS.accentPandan;
+  const bg = isPartner
+    ? '#C7CDD6'
+    : tone === 'neutral'
+    ? '#9CA3AF'
+    : COLORS.accentPandan;
   const fg = COLORS.inkInverse;
   const svgSize = Math.round(size * (isPartner ? 0.68 : 0.56));
 

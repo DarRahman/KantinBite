@@ -158,6 +158,8 @@ export const SettingsSwitchRow = ({
         onValueChange={onValueChange}
         trackColor={{ false: '#E2E2E6', true: COLORS.accentPandan }}
         thumbColor={COLORS.bgPure}
+        activeThumbColor={COLORS.bgPure}
+        ios_backgroundColor="#E2E2E6"
         accessibilityLabel={title}
       />
     </View>

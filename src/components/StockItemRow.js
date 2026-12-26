@@ -7,6 +7,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { COLORS, FONT, RADIUS } from '../theme/tokens';
+import { sanitizeDecimalInput } from '../utils/formatters';
 import { AppIcon } from './AppIcon';
 import { ScalePressable } from './UiPrimitives';
 
@@ -31,7 +32,10 @@ export const StockItemRow = ({
   const [draft, setDraft] = useState(String(numQty));
 
   useEffect(() => {
-    setDraft(String(numQty));
+    setDraft((prev) => {
+      if (prev.endsWith('.') && parseFloat(prev) === numQty) return prev;
+      return String(numQty);
+    });
   }, [numQty]);
 
   const commitValue = (val) => {
@@ -40,13 +44,20 @@ export const StockItemRow = ({
   };
 
   const handleTextChange = (raw) => {
-    const cleaned = raw.replace(/[^0-9]/g, '').slice(0, 4);
+    const cleaned = sanitizeDecimalInput(raw, 1, 4);
     setDraft(cleaned);
     if (cleaned === '') {
       commitValue(0);
       return;
     }
-    const parsed = parseInt(cleaned, 10);
+    if (cleaned.endsWith('.')) {
+      const base = parseFloat(cleaned);
+      if (!isNaN(base) && base !== numQty) {
+        commitValue(base);
+      }
+      return;
+    }
+    const parsed = parseFloat(cleaned);
     if (!isNaN(parsed)) {
       commitValue(parsed);
     }
@@ -54,7 +65,7 @@ export const StockItemRow = ({
 
   const handleBlur = () => {
     const parsed = parseFloat(draft);
-    const safe = isNaN(parsed) ? 0 : Math.max(0, parsed);
+    const safe = isNaN(parsed) ? 0 : Math.max(0, Math.round(parsed * 10) / 10);
     setDraft(String(safe));
     if (safe !== numQty) {
       commitValue(safe);
@@ -113,9 +124,14 @@ export const StockItemRow = ({
         />
       </View>
 
-      {/* Baris Stepper -1 / Input Manual / +1 */}
+      {/* Baris Stepper -1 / Input Manual Desimal / +1 */}
       <View style={styles.bottomRow}>
-        <Text style={styles.unitHint}>
+        <Text
+          style={styles.unitHint}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.88}
+        >
           Stok saat ini ({item.unit})
         </Text>
 
@@ -135,10 +151,11 @@ export const StockItemRow = ({
             value={draft}
             onChangeText={handleTextChange}
             onBlur={handleBlur}
-            keyboardType="number-pad"
+            keyboardType="decimal-pad"
+            inputMode="decimal"
             returnKeyType="done"
             selectTextOnFocus
-            maxLength={4}
+            maxLength={6}
             accessibilityLabel={`Jumlah stok ${item.name}`}
             style={[
               styles.stepInput,
@@ -232,6 +249,8 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   unitHint: {
+    flex: 1,
+    minWidth: 0,
     fontFamily: FONT.medium,
     fontSize: 12,
     lineHeight: 16,
@@ -240,6 +259,7 @@ const styles = StyleSheet.create({
   stepperWrap: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexShrink: 0,
     gap: 6,
   },
   stepBtn: {
@@ -254,8 +274,8 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.accentPandan,
   },
   stepInput: {
-    minWidth: 48,
-    minHeight: 36,
+    width: 56,
+    height: 36,
     backgroundColor: COLORS.bgCanvas,
     borderRadius: RADIUS.md,
     textAlign: 'center',

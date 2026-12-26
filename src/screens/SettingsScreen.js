@@ -200,7 +200,7 @@ export const SettingsScreen = ({ navigation }) => {
           <SettingsMenuRow
             icon="store"
             title="Ganti & Kelola Toko"
-            subtitle="Pindah atau tambah buku kas"
+            subtitle="Pindah atau buat toko"
             rightBadgeText={shopCountBadge}
             onPress={() => setShopManagerOpen(true)}
             showDivider={Boolean(profile?.isDemoMode)}
@@ -291,7 +291,7 @@ export const SettingsScreen = ({ navigation }) => {
           <SettingsMenuRow
             icon="share"
             title="Simpan & Pindah Data"
-            subtitle="Salin, ambil, atau reset data"
+            subtitle="Salin, ambil, atau kosongkan"
             onPress={() => setLocalDataOpen(true)}
           />
           <SettingsMenuRow

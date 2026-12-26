@@ -16,27 +16,37 @@ import { AppIcon } from './AppIcon';
 const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 
 /**
- * ScalePressable — Umpan balik sentuh scale 60fps ringan (0.97) untuk tombol, kartu, dan item menu.
+ * ScalePressable — Umpan balik sentuh taktil 60fps (skala pegas, redup halus,
+ * dan riak sentuh lembut di Android) untuk tombol, kartu, dan item menu.
  */
 export const ScalePressable = ({
   children,
   onPress,
   disabled = false,
   scaleTo = 0.965,
+  pressedOpacity = 0.86,
   hitSlop,
   style,
   accessibilityRole = 'button',
   accessibilityLabel,
 }) => {
   const scaleAnim = useRef(new Animated.Value(1)).current;
+  const opacityAnim = useRef(new Animated.Value(1)).current;
 
-  const animateTo = (val) => {
-    Animated.spring(scaleAnim, {
-      toValue: val,
-      useNativeDriver: USE_NATIVE_DRIVER,
-      speed: 42,
-      bounciness: 5,
-    }).start();
+  const animatePress = (pressed) => {
+    Animated.parallel([
+      Animated.spring(scaleAnim, {
+        toValue: pressed ? scaleTo : 1,
+        useNativeDriver: USE_NATIVE_DRIVER,
+        speed: 44,
+        bounciness: 5,
+      }),
+      Animated.timing(opacityAnim, {
+        toValue: pressed ? pressedOpacity : 1,
+        duration: pressed ? 75 : 135,
+        useNativeDriver: USE_NATIVE_DRIVER,
+      }),
+    ]).start();
   };
 
   return (
@@ -44,13 +54,20 @@ export const ScalePressable = ({
       onPress={onPress}
       disabled={disabled}
       hitSlop={hitSlop}
-      onPressIn={() => !disabled && animateTo(scaleTo)}
-      onPressOut={() => animateTo(1)}
+      android_ripple={
+        !disabled
+          ? { color: 'rgba(18, 18, 18, 0.06)', borderless: false }
+          : undefined
+      }
+      onPressIn={() => !disabled && animatePress(true)}
+      onPressOut={() => animatePress(false)}
       accessibilityRole={accessibilityRole}
       accessibilityLabel={accessibilityLabel}
       style={style}
     >
-      <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
+      <Animated.View
+        style={{ opacity: opacityAnim, transform: [{ scale: scaleAnim }] }}
+      >
         {children}
       </Animated.View>
     </Pressable>

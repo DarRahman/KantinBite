@@ -1,12 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  formatDigitsWithDots,
   formatRupiahCompact,
   formatTime24,
   isCompactedRupiah,
   getDateGroupLabel,
   groupActivitiesByDate,
   normalizeTime24,
+  sanitizeDecimalInput,
   toDateKeyLocal,
 } from './formatters.js';
 import {
@@ -223,6 +225,28 @@ test('isDemoDataStale detects outdated or empty demo ledger dates so charts stay
     false
   );
 });
+
+test('formatDigitsWithDots formats typed cash inputs cleanly with Indonesian dot thousands separators', () => {
+  assert.equal(formatDigitsWithDots(''), '');
+  assert.equal(formatDigitsWithDots('0'), '0');
+  assert.equal(formatDigitsWithDots('000'), '0');
+  assert.equal(formatDigitsWithDots('002400'), '2.400');
+  assert.equal(formatDigitsWithDots('2400'), '2.400');
+  assert.equal(formatDigitsWithDots('888000'), '888.000');
+  assert.equal(formatDigitsWithDots('12.500.000'), '12.500.000');
+});
+
+test('sanitizeDecimalInput preserves decimal stock inputs with dot or comma while rejecting invalid chars', () => {
+  assert.equal(sanitizeDecimalInput('4.5'), '4.5');
+  assert.equal(sanitizeDecimalInput('0,8'), '0.8');
+  assert.equal(sanitizeDecimalInput('4.'), '4.');
+  assert.equal(sanitizeDecimalInput('.5'), '0.5');
+  assert.equal(sanitizeDecimalInput('4.56'), '4.5');
+  assert.equal(sanitizeDecimalInput('4.5.9'), '4.5');
+  assert.equal(sanitizeDecimalInput('abc12.3kg'), '12.3');
+  assert.equal(sanitizeDecimalInput(''), '');
+});
+
 
 
 

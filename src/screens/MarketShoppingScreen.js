@@ -285,7 +285,7 @@ export const MarketShoppingScreen = ({ navigation }) => {
         ) : (
           <View style={styles.listCard}>
             <View style={styles.listHeader}>
-              <Text style={styles.listTitle}>Checklist Pasar</Text>
+              <Text style={styles.listTitle}>Daftar Belanja Pasar</Text>
               <Text style={styles.listHint}>
                 {checkedCount}/{items.length} dicentang
               </Text>

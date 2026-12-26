@@ -101,8 +101,8 @@ export const BottomDockNav = ({ activeTab = 'Home', onSelectTab, navigation }) =
       </View>
 
       <View style={[styles.outerWrap, { bottom: bottomOffset }]} pointerEvents="box-none">
-        <View style={styles.pillFrame}>
-          <View style={styles.pillGlassShell}>
+        <View style={styles.pillSolidSurface}>
+          <View style={styles.pillInnerClip}>
             <Svg
               pointerEvents="none"
               width="100%"
@@ -111,9 +111,9 @@ export const BottomDockNav = ({ activeTab = 'Home', onSelectTab, navigation }) =
             >
               <Defs>
                 <LinearGradient id="dockGlassTop" x1="0" y1="0" x2="0" y2="1">
-                  <Stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.98" />
-                  <Stop offset="55%" stopColor="#FFFFFF" stopOpacity="0.94" />
-                  <Stop offset="100%" stopColor="#F5F7F6" stopOpacity="0.96" />
+                  <Stop offset="0%" stopColor="#FFFFFF" stopOpacity="1" />
+                  <Stop offset="62%" stopColor="#FFFFFF" stopOpacity="1" />
+                  <Stop offset="100%" stopColor="#F7F8F8" stopOpacity="1" />
                 </LinearGradient>
               </Defs>
               <Rect
@@ -200,10 +200,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     zIndex: 50,
   },
-  pillFrame: {
+  pillSolidSurface: {
     borderRadius: 30,
-    padding: 1,
-    backgroundColor: 'rgba(18, 18, 18, 0.06)',
+    backgroundColor: COLORS.bgPure,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
     ...Platform.select({
       ios: {
         shadowColor: '#121212',
@@ -219,11 +220,9 @@ const styles = StyleSheet.create({
       },
     }),
   },
-  pillGlassShell: {
-    backgroundColor: 'rgba(255, 255, 255, 0.96)',
+  pillInnerClip: {
+    backgroundColor: COLORS.bgPure,
     borderRadius: 29,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.99)',
     paddingHorizontal: 5,
     paddingVertical: 5,
     overflow: 'hidden',

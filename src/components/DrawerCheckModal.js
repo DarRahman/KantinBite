@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
-import { formatRupiah } from '../utils/formatters';
+import { formatDigitsWithDots, formatRupiah } from '../utils/formatters';
 import { triggerSuccessHaptic } from '../utils/haptics';
 import { AppIcon } from './AppIcon';
 import { PrimaryButton } from './UiPrimitives';
@@ -136,10 +136,10 @@ export const DrawerCheckModal = ({
 
           <Text style={styles.inputLabel}>Uang Fisik di Laci (Rp)</Text>
           <TextInput
-            value={physicalInput}
+            value={formatDigitsWithDots(physicalInput)}
             onChangeText={(t) => setPhysicalInput(t.replace(/[^0-9]/g, ''))}
             keyboardType="numeric"
-            placeholder="Contoh: 888000"
+            placeholder="Contoh: 888.000"
             placeholderTextColor={COLORS.inkMuted}
             style={styles.input}
           />

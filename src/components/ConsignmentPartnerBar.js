@@ -110,16 +110,17 @@ export const ConsignmentPartnerBar = ({
           <DefaultAvatar size={36} variant="partner" tone="neutral" />
 
           <View style={styles.infoBody}>
-            <Text style={styles.infoTitle}>
-              {activeCanteen.pic} • {activeCanteen.dropSchedule}
+            <Text style={styles.infoTitle}>{activeCanteen.pic}</Text>
+            <Text style={styles.infoMeta}>
+              Antar {activeCanteen.dropSchedule}
             </Text>
             {activeDebt > 0 ? (
               <Text style={styles.debtNote}>
-                Piutang berjalan {formatRupiah(activeDebt)}
+                Piutang {formatRupiah(activeDebt)}
               </Text>
-            ) : (
+            ) : activeCanteen.phone ? (
               <Text style={styles.infoMeta}>{activeCanteen.phone}</Text>
-            )}
+            ) : null}
           </View>
 
           <ScalePressable
@@ -160,11 +161,11 @@ const styles = StyleSheet.create({
     color: COLORS.inkPrimary,
   },
   dirPill: {
-    minHeight: 32,
+    minHeight: 38,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 2,
-    paddingHorizontal: 10,
+    gap: 3,
+    paddingHorizontal: 13,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.bgPure,
     ...SHADOWS.subtle,
@@ -253,7 +254,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.bgPure,
     borderWidth: 1,
-    borderColor: COLORS.whatsappBorder,
+    borderColor: COLORS.borderStrong,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,

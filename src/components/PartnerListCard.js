@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.bgPure,
     borderWidth: 1,
-    borderColor: COLORS.whatsappBorder,
+    borderColor: COLORS.borderStrong,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

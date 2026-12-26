@@ -15,6 +15,7 @@ import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import { formatNumber } from '../utils/formatters';
 import { AppIcon } from './AppIcon';
 import { ScalePressable } from './UiPrimitives';
+import { useSwipeDismiss } from './useSwipeDismiss';
 
 const QUICK_FEES = [200, 300, 400, 500];
 const QUICK_TIMES = ['06:00 Pagi', '06:30 Pagi', '07:00 Pagi'];
@@ -30,9 +31,11 @@ export const ConsignmentDefaultsModal = ({ visible, profile, onClose, onSave }) 
 
   const slideY = useRef(new Animated.Value(300)).current;
   const fade = useRef(new Animated.Value(0)).current;
+  const { dragY, panHandlers, resetDrag } = useSwipeDismiss(visible, onClose);
 
   useEffect(() => {
     if (visible) {
+      resetDrag();
       setFeeDigits(String(Math.round(Number(profile?.defaultCanteenCut) || 300)));
       setDropSchedule(profile?.defaultDropSchedule || '06:30 Pagi');
       slideY.setValue(300);
@@ -51,7 +54,7 @@ export const ConsignmentDefaultsModal = ({ visible, profile, onClose, onSave }) 
         }),
       ]).start();
     }
-  }, [visible, profile, fade, slideY]);
+  }, [visible, profile, fade, slideY, resetDrag]);
 
   const numericFee = Math.max(0, Math.round(Number(feeDigits) || 0));
 
@@ -78,11 +81,13 @@ export const ConsignmentDefaultsModal = ({ visible, profile, onClose, onSave }) 
             styles.sheet,
             {
               paddingBottom: Math.max(insets.bottom, 16) + 12,
-              transform: [{ translateY: slideY }],
+              transform: [{ translateY: Animated.add(slideY, dragY) }],
             },
           ]}
         >
-          <View style={styles.handle} />
+          <View {...panHandlers} style={styles.handleTouch}>
+            <View style={styles.handle} />
+          </View>
           <View style={styles.headerRow}>
             <View style={styles.headerLeft}>
               <Text style={styles.title}>Potongan & Jam Antar</Text>
@@ -186,16 +191,19 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: RADIUS.xxl,
     borderTopRightRadius: RADIUS.xxl,
     paddingHorizontal: SPACING.lg,
-    paddingTop: 10,
+    paddingTop: 4,
     maxHeight: '85%',
+  },
+  handleTouch: {
+    paddingVertical: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   handle: {
     width: 40,
     height: 4,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.borderStrong,
-    alignSelf: 'center',
-    marginBottom: 14,
   },
   headerRow: {
     flexDirection: 'row',

@@ -471,15 +471,9 @@ const seedDemoShopIfNeeded = async (forceReset = false) => {
     }
   }
 
-  const refreshParts = new Set([
-    SHOP_PARTS.CASHFLOW,
-    SHOP_PARTS.CONSIGNMENT,
-    SHOP_PARTS.DRAWER_CHECK,
-  ]);
-
   for (const [part, payload] of entries) {
     const k = getShopKey(DEMO_SHOP_ID, part);
-    if (forceReset || (staleDemoDates && refreshParts.has(part))) {
+    if (forceReset || staleDemoDates) {
       await dbStore.setItem(k, JSON.stringify(payload));
     } else {
       const existing = await dbStore.getItem(k);

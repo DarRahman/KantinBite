@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
-import { formatRupiah } from '../utils/formatters';
+import { formatDigitsWithDots, formatRupiah } from '../utils/formatters';
 import { AppIcon } from './AppIcon';
 import { PrimaryButton, ScalePressable } from './UiPrimitives';
 import { useSwipeDismiss } from './useSwipeDismiss';
@@ -239,10 +239,10 @@ export const PosCheckoutModal = ({
                 {/* Input Uang Diterima */}
                 <Text style={styles.inputLabel}>Uang Diterima (Rp)</Text>
                 <TextInput
-                  value={cashInput}
+                  value={formatDigitsWithDots(cashInput)}
                   onChangeText={(t) => setCashInput(t.replace(/[^0-9]/g, ''))}
                   keyboardType="numeric"
-                  placeholder="Masukkan nominal tunai"
+                  placeholder="Contoh: 20.000"
                   placeholderTextColor={COLORS.inkMuted}
                   style={styles.cashInput}
                 />

@@ -28,6 +28,36 @@ export const formatNumber = (number) => {
 };
 
 /**
+ * Format deretan digit ketikan input nominal Rupiah dengan pemisah titik ribuan otomatis.
+ * Contoh: "888000" -> "888.000", "2400" -> "2.400", "" -> "".
+ */
+export const formatDigitsWithDots = (rawValue) => {
+  const digits = String(rawValue ?? '').replace(/[^0-9]/g, '');
+  if (!digits) return '';
+  const normalized = digits.replace(/^0+(?=\d)/, '');
+  return normalized.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+};
+
+/**
+ * Bersihkan ketikan angka stok desimal (mendukung tanda koma/titik, contoh: "4.5", "0,8" -> "0.8").
+ */
+export const sanitizeDecimalInput = (rawValue, maxDecimals = 1, maxIntDigits = 4) => {
+  const normalized = String(rawValue ?? '').replace(/,/g, '.').replace(/[^0-9.]/g, '');
+  if (!normalized) return '';
+  const dotIdx = normalized.indexOf('.');
+  if (dotIdx === -1) {
+    return normalized.slice(0, maxIntDigits);
+  }
+  const rawInt = normalized.slice(0, dotIdx).slice(0, maxIntDigits);
+  const intPart = rawInt === '' ? '0' : rawInt;
+  const decPart = normalized
+    .slice(dotIdx + 1)
+    .replace(/\./g, '')
+    .slice(0, maxDecimals);
+  return `${intPart}.${decPart}`;
+};
+
+/**
  * Format angka bulat ke mata uang Rupiah Indonesia tanpa desimal (contoh: Rp 150.000).
  */
 export const formatRupiah = (number) => {

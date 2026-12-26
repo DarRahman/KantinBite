@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, View, Text, StyleSheet } from 'react-native';
 import { EDITORIAL_ASSETS } from '../assets';
 import { AppIcon } from './AppIcon';
@@ -90,8 +90,8 @@ export const PosCatalogList = ({
                   <AppIcon
                     name="plus"
                     size={18}
-                    strokeWidth={2.3}
-                    color={outOfStock ? COLORS.inkMuted : COLORS.accentPandan}
+                    strokeWidth={2.35}
+                    color={outOfStock ? COLORS.inkMuted : COLORS.inkPrimary}
                   />
                 </View>
               </ScalePressable>
@@ -134,7 +134,8 @@ export const PosCatalogList = ({
 };
 
 /**
- * Floating Deep Pandan Checkout Bar dengan spring bounce pada badge jumlah keranjang.
+ * Floating Deep Pandan Checkout Bar dengan gerak masuk-keluar lembut
+ * serta spring bounce pada badge jumlah keranjang.
  */
 export const PosFloatingCheckoutBar = ({
   totalQty,
@@ -142,30 +143,77 @@ export const PosFloatingCheckoutBar = ({
   bottomOffset,
   onPressPay,
 }) => {
+  const isVisible = Boolean(totalQty && totalQty > 0);
+  const [rendered, setRendered] = useState(isVisible);
+  const [displayState, setDisplayState] = useState({
+    qty: totalQty || 0,
+    amount: totalAmount || 0,
+  });
+
+  const barAnim = useRef(new Animated.Value(isVisible ? 1 : 0)).current;
   const badgeScale = useRef(new Animated.Value(1)).current;
+  const useNativeDriver = Platform.OS !== 'web';
 
   useEffect(() => {
-    if (!totalQty || totalQty <= 0) return;
+    if (isVisible) {
+      setDisplayState({ qty: totalQty, amount: totalAmount });
+      setRendered(true);
+      Animated.spring(barAnim, {
+        toValue: 1,
+        tension: 110,
+        friction: 13,
+        useNativeDriver,
+      }).start();
+    } else if (rendered) {
+      Animated.timing(barAnim, {
+        toValue: 0,
+        duration: 165,
+        useNativeDriver,
+      }).start(({ finished }) => {
+        if (finished) setRendered(false);
+      });
+    }
+  }, [isVisible, totalQty, totalAmount, rendered, barAnim, useNativeDriver]);
+
+  useEffect(() => {
+    if (!isVisible) return;
     badgeScale.setValue(0.8);
     Animated.spring(badgeScale, {
       toValue: 1,
       friction: 4,
       tension: 180,
-      useNativeDriver: Platform.OS !== 'web',
+      useNativeDriver,
     }).start();
-  }, [totalQty, badgeScale]);
+  }, [totalQty, isVisible, badgeScale, useNativeDriver]);
 
-  if (!totalQty || totalQty <= 0) return null;
+  if (!rendered) return null;
+
+  const translateY = barAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [28, 0],
+  });
+  const scale = barAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0.96, 1],
+  });
 
   return (
-    <View
-      style={[styles.checkoutBarWrap, { bottom: bottomOffset }]}
-      pointerEvents="box-none"
+    <Animated.View
+      style={[
+        styles.checkoutBarWrap,
+        {
+          bottom: bottomOffset,
+          opacity: barAnim,
+          transform: [{ translateY }, { scale }],
+        },
+      ]}
+      pointerEvents={isVisible ? 'box-none' : 'none'}
     >
       <ScalePressable
         scaleTo={0.98}
+        disabled={!isVisible}
         onPress={onPressPay}
-        accessibilityLabel={`Bayar ${totalQty} kue sebesar ${formatRupiah(totalAmount)}`}
+        accessibilityLabel={`Bayar ${displayState.qty} kue sebesar ${formatRupiah(displayState.amount)}`}
       >
         <View style={styles.checkoutBar}>
           <View style={styles.checkoutLeft}>
@@ -175,12 +223,12 @@ export const PosFloatingCheckoutBar = ({
                 { transform: [{ scale: badgeScale }] },
               ]}
             >
-              <Text style={styles.countBadgeText}>{totalQty}</Text>
+              <Text style={styles.countBadgeText}>{displayState.qty}</Text>
             </Animated.View>
             <View>
               <Text style={styles.checkoutLabel}>Total Keranjang</Text>
               <Text style={styles.checkoutTotal}>
-                {formatRupiah(totalAmount)}
+                {formatRupiah(displayState.amount)}
               </Text>
             </View>
           </View>
@@ -191,7 +239,7 @@ export const PosFloatingCheckoutBar = ({
           </View>
         </View>
       </ScalePressable>
-    </View>
+    </Animated.View>
   );
 };
 
@@ -244,15 +292,16 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgTonalPandan,
+    backgroundColor: COLORS.bgSurfaceSubtle,
     borderWidth: 1,
-    borderColor: COLORS.accentPandanBorder,
+    borderColor: '#E2E4E9',
     alignItems: 'center',
     justifyContent: 'center',
   },
   quickAddDisabled: {
-    backgroundColor: COLORS.bgSurfaceSubtle,
+    backgroundColor: COLORS.bgCanvas,
     borderColor: COLORS.borderSubtle,
+    opacity: 0.65,
   },
   stepperWrap: {
     flexDirection: 'row',
