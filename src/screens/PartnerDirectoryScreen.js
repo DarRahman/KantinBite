@@ -25,7 +25,7 @@ import {
   getProfile,
   updateCanteen,
 } from '../db/storage';
-import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
+import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
 
 const formatWaNumber = (rawPhone) => {
   const digits = String(rawPhone || '').replace(/[^0-9]/g, '');
@@ -165,7 +165,6 @@ export const PartnerDirectoryScreen = ({ navigation }) => {
     <View style={styles.root}>
       <AppHeader
         title="Mitra Kantin"
-        subtitle="Daftar gerai, pengurus & serapan kue"
         onBack={() => navigation.goBack()}
         rightAction={addAction}
       />
@@ -177,17 +176,21 @@ export const PartnerDirectoryScreen = ({ navigation }) => {
           { paddingBottom: Math.max(insets.bottom, 20) + 28 },
         ]}
       >
-        <View style={styles.heroCard}>
+        <View style={styles.summaryStrip}>
           <Image
             source={EDITORIAL_ASSETS.partnerHandshake}
-            style={styles.heroImage}
+            style={styles.stripImage}
             resizeMode="contain"
             accessibilityLabel="Ilustrasi kerja sama mitra kantin"
           />
-          <Text style={styles.heroTitle}>Jaringan Mitra Kantin</Text>
-          <Text style={styles.heroSub}>
-            {canteens.length} gerai aktif siap menerima titipan pagi setiap hari
-          </Text>
+          <View style={styles.stripBody}>
+            <Text style={styles.stripTitle}>
+              {canteens.length} Gerai Mitra Aktif
+            </Text>
+            <Text style={styles.stripSub}>
+              Siap menerima titipan pagi setiap hari
+            </Text>
+          </View>
         </View>
 
         <PartnerPodiumCard
@@ -246,7 +249,7 @@ export const PartnerDirectoryScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: COLORS.bgPure,
+    backgroundColor: COLORS.bgCanvas,
   },
   content: {
     paddingHorizontal: SPACING.base,
@@ -265,38 +268,39 @@ const styles = StyleSheet.create({
   },
   headerActionText: {
     fontFamily: FONT.bold,
-    fontSize: 13,
-    lineHeight: 17,
+    fontSize: 12,
+    lineHeight: 16,
     color: COLORS.inkInverse,
   },
-  heroCard: {
+  summaryStrip: {
     backgroundColor: COLORS.bgPure,
     borderRadius: RADIUS.xl,
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 18,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
+    gap: 12,
+    ...SHADOWS.card,
   },
-  heroImage: {
-    width: 210,
-    height: 132,
+  stripImage: {
+    width: 68,
+    height: 52,
   },
-  heroTitle: {
+  stripBody: {
+    flex: 1,
+  },
+  stripTitle: {
     fontFamily: FONT.bold,
-    fontSize: 17,
-    lineHeight: 22,
+    fontSize: 15,
+    lineHeight: 20,
     color: COLORS.inkPrimary,
-    marginTop: 6,
   },
-  heroSub: {
+  stripSub: {
     fontFamily: FONT.regular,
-    fontSize: 13,
-    lineHeight: 19,
+    fontSize: 12,
+    lineHeight: 17,
     color: COLORS.inkSecondary,
-    textAlign: 'center',
-    marginTop: 4,
+    marginTop: 2,
   },
   sectionHeader: {
     flexDirection: 'row',

@@ -34,7 +34,7 @@ export const DefaultAvatar = ({
   }
 
   const isPartner = variant === 'partner';
-  const bg = isPartner ? '#C7CDD6' : COLORS.charcoal;
+  const bg = isPartner ? '#C7CDD6' : COLORS.accentPandan;
   const fg = COLORS.inkInverse;
   const svgSize = Math.round(size * (isPartner ? 0.68 : 0.56));
 

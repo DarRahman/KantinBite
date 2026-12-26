@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
-import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
+import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
 import { formatRupiah } from '../utils/formatters';
 import { triggerLightHaptic } from '../utils/haptics';
 import { AppIcon } from './AppIcon';
@@ -8,8 +8,8 @@ import { DefaultAvatar } from './DefaultAvatar';
 import { ScalePressable } from './UiPrimitives';
 
 /**
- * ConsignmentPartnerBar — Deretan chip/pil kantin horizontal yang ringkas & utuh
- * diikuti 1 kartu detail mitra aktif bersih di bawahnya tanpa duplikasi maupun teks terpotong.
+ * ConsignmentPartnerBar — Deretan chip kantin ringkas dengan strip info mitra aktif
+ * yang padat agar daftar kue titipan langsung terlihat lega di layar 360dp.
  */
 export const ConsignmentPartnerBar = ({
   canteens = [],
@@ -28,6 +28,7 @@ export const ConsignmentPartnerBar = ({
         <Text style={styles.sectionTitle}>Mitra Kantin</Text>
         <ScalePressable
           scaleTo={0.94}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           onPress={onOpenDirectory}
           accessibilityLabel="Kelola daftar mitra kantin"
         >
@@ -38,7 +39,6 @@ export const ConsignmentPartnerBar = ({
         </ScalePressable>
       </View>
 
-      {/* Chip Pilihan Kantin Utuh Tanpa Terpotong di Tepi Kanan */}
       {canteens.length <= 6 ? (
         <View style={styles.chipsWrap}>
           {canteens.map((c) => {
@@ -47,6 +47,7 @@ export const ConsignmentPartnerBar = ({
               <ScalePressable
                 key={c.id}
                 scaleTo={0.95}
+                hitSlop={{ top: 5, bottom: 5, left: 3, right: 3 }}
                 onPress={() => {
                   triggerLightHaptic();
                   onSelect && onSelect(c.id);
@@ -80,6 +81,7 @@ export const ConsignmentPartnerBar = ({
               <ScalePressable
                 key={c.id}
                 scaleTo={0.95}
+                hitSlop={{ top: 5, bottom: 5, left: 3, right: 3 }}
                 onPress={() => {
                   triggerLightHaptic();
                   onSelect && onSelect(c.id);
@@ -102,29 +104,27 @@ export const ConsignmentPartnerBar = ({
         </ScrollView>
       )}
 
-      {/* 1 Kartu Detail Mitra Aktif — Utuh Tanpa Terpotong */}
+      {/* Strip Mitra Aktif Ringkas 1 Baris */}
       {activeCanteen ? (
         <View style={styles.activeInfoCard}>
-          <DefaultAvatar size={42} variant="partner" tone="neutral" />
+          <DefaultAvatar size={36} variant="partner" tone="neutral" />
 
           <View style={styles.infoBody}>
-            <Text style={styles.infoTitle}>{activeCanteen.name}</Text>
-            <Text style={styles.infoSub}>Pengurus: {activeCanteen.pic}</Text>
-            <View style={styles.metaRow}>
-              <Text style={styles.infoMeta}>
-                Antar {activeCanteen.dropSchedule}
-              </Text>
-              <Text style={styles.infoMeta}>{activeCanteen.phone}</Text>
-            </View>
+            <Text style={styles.infoTitle}>
+              {activeCanteen.pic} • {activeCanteen.dropSchedule}
+            </Text>
             {activeDebt > 0 ? (
               <Text style={styles.debtNote}>
                 Piutang berjalan {formatRupiah(activeDebt)}
               </Text>
-            ) : null}
+            ) : (
+              <Text style={styles.infoMeta}>{activeCanteen.phone}</Text>
+            )}
           </View>
 
           <ScalePressable
             scaleTo={0.92}
+            hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
             onPress={() => onContactWa && onContactWa(activeCanteen)}
             accessibilityLabel={`Hubungi WhatsApp ${activeCanteen.pic}`}
           >
@@ -132,7 +132,7 @@ export const ConsignmentPartnerBar = ({
               <AppIcon
                 name="whatsapp"
                 size={15}
-                color={COLORS.inkInverse}
+                color={COLORS.whatsappButton}
               />
               <Text style={styles.waBtnText}>WA</Text>
             </View>
@@ -145,7 +145,7 @@ export const ConsignmentPartnerBar = ({
 
 const styles = StyleSheet.create({
   wrap: {
-    marginTop: 8,
+    marginTop: 6,
   },
   topRow: {
     flexDirection: 'row',
@@ -166,7 +166,8 @@ const styles = StyleSheet.create({
     gap: 2,
     paddingHorizontal: 10,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgCanvas,
+    backgroundColor: COLORS.bgPure,
+    ...SHADOWS.subtle,
   },
   dirPillText: {
     fontFamily: FONT.semiBold,
@@ -181,27 +182,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 6,
-    paddingBottom: 2,
   },
   chipsRow: {
     paddingLeft: SPACING.base,
-    paddingRight: SPACING.xl,
+    paddingRight: 32,
     gap: 6,
     paddingBottom: 4,
   },
   chip: {
-    minHeight: 34,
-    paddingHorizontal: 11,
+    minHeight: 38,
+    paddingHorizontal: 12,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgCanvas,
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
+    backgroundColor: COLORS.bgPure,
     alignItems: 'center',
     justifyContent: 'center',
+    ...SHADOWS.subtle,
   },
   chipActive: {
     backgroundColor: COLORS.accentPandan,
-    borderColor: COLORS.accentPandan,
   },
   chipText: {
     fontFamily: FONT.semiBold,
@@ -215,43 +213,30 @@ const styles = StyleSheet.create({
   },
   activeInfoCard: {
     marginTop: 8,
-    backgroundColor: COLORS.bgCanvas,
-    borderRadius: RADIUS.xl,
-    padding: 11,
+    backgroundColor: COLORS.bgPure,
+    borderRadius: RADIUS.lg,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
+    ...SHADOWS.subtle,
   },
   infoBody: {
     flex: 1,
   },
   infoTitle: {
-    fontFamily: FONT.bold,
-    fontSize: 14,
-    lineHeight: 19,
+    fontFamily: FONT.semiBold,
+    fontSize: 13,
+    lineHeight: 18,
     color: COLORS.inkPrimary,
-  },
-  infoSub: {
-    fontFamily: FONT.medium,
-    fontSize: 12,
-    lineHeight: 16,
-    color: COLORS.inkSecondary,
-    marginTop: 1,
-  },
-  metaRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    columnGap: 10,
-    rowGap: 2,
-    marginTop: 2,
   },
   infoMeta: {
     fontFamily: FONT.regular,
     fontSize: 12,
     lineHeight: 16,
     color: COLORS.inkMuted,
+    marginTop: 1,
     fontVariant: ['tabular-nums'],
   },
   debtNote: {
@@ -259,14 +244,16 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 16,
     color: COLORS.accentDanger,
-    marginTop: 3,
+    marginTop: 1,
     fontVariant: ['tabular-nums'],
   },
   waBtn: {
     minHeight: 38,
     paddingHorizontal: 13,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.whatsappButton,
+    backgroundColor: COLORS.bgPure,
+    borderWidth: 1,
+    borderColor: COLORS.whatsappBorder,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
@@ -275,6 +262,6 @@ const styles = StyleSheet.create({
     fontFamily: FONT.bold,
     fontSize: 12,
     lineHeight: 16,
-    color: COLORS.inkInverse,
+    color: COLORS.whatsappText,
   },
 });

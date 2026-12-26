@@ -286,7 +286,9 @@ export const MarketShoppingScreen = ({ navigation }) => {
           <View style={styles.listCard}>
             <View style={styles.listHeader}>
               <Text style={styles.listTitle}>Checklist Pasar</Text>
-              <Text style={styles.listHint}>Ketuk baris untuk centang</Text>
+              <Text style={styles.listHint}>
+                {checkedCount}/{items.length} dicentang
+              </Text>
             </View>
 
             {items.map((item, idx) => (
@@ -341,7 +343,7 @@ export const MarketShoppingScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: COLORS.bgPure,
+    backgroundColor: COLORS.bgCanvas,
   },
   content: {
     paddingHorizontal: SPACING.base,
@@ -413,10 +415,12 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   listCard: {
-    borderTopWidth: 1,
-    borderTopColor: COLORS.borderSubtle,
+    backgroundColor: COLORS.bgPure,
+    borderRadius: RADIUS.xl,
+    paddingHorizontal: 14,
     paddingTop: 14,
     paddingBottom: 6,
+    ...SHADOWS.card,
   },
   listHeader: {
     flexDirection: 'row',
@@ -431,10 +435,11 @@ const styles = StyleSheet.create({
     color: COLORS.inkPrimary,
   },
   listHint: {
-    fontFamily: FONT.regular,
+    fontFamily: FONT.semiBold,
     fontSize: 12,
     lineHeight: 16,
-    color: COLORS.inkMuted,
+    color: COLORS.inkSecondary,
+    fontVariant: ['tabular-nums'],
   },
   checkoutBar: {
     position: 'absolute',

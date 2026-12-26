@@ -152,7 +152,6 @@ export const DebtLedgerScreen = ({ navigation }) => {
     <View style={styles.root}>
       <AppHeader
         title="Buku Piutang"
-        subtitle="Tagihan setoran kantin tertunda"
         onBack={() => navigation.goBack()}
         rightAction={addAction}
       />
@@ -246,7 +245,7 @@ export const DebtLedgerScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: COLORS.bgPure,
+    backgroundColor: COLORS.bgCanvas,
   },
   content: {
     paddingHorizontal: SPACING.base,

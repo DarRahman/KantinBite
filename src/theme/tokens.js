@@ -9,7 +9,7 @@ export const FONT = {
 export const COLORS = {
   // Permukaan & Kanvas (90% Bersih & Tenang ala Finora + Onigakari)
   bgPure: '#FFFFFF',
-  bgCanvas: '#F7F8F9',
+  bgCanvas: '#F7F7F9',
   bgSurface: '#FFFFFF',
   bgSurfaceSubtle: '#F1F2F5',
   bgSurfaceMuted: '#E9ECEF',

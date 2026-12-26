@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, Switch, StyleSheet } from 'react-native';
-import { COLORS, FONT, RADIUS } from '../theme/tokens';
+import { COLORS, FONT, RADIUS, SHADOWS } from '../theme/tokens';
 import { triggerLightHaptic } from '../utils/haptics';
 import { AppIcon } from './AppIcon';
 import { DefaultAvatar } from './DefaultAvatar';
@@ -43,6 +43,7 @@ export const SettingsProfileCard = ({ profile, onEditProfile }) => {
 
         <ScalePressable
           scaleTo={0.95}
+          hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
           onPress={() => {
             triggerLightHaptic();
             onEditProfile && onEditProfile();
@@ -166,11 +167,10 @@ export const SettingsSwitchRow = ({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: COLORS.bgCanvas,
+    backgroundColor: COLORS.bgPure,
     borderRadius: RADIUS.xl,
     padding: 16,
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
+    ...SHADOWS.card,
   },
   topRow: {
     flexDirection: 'row',
@@ -216,9 +216,7 @@ const styles = StyleSheet.create({
     minHeight: 36,
     paddingHorizontal: 14,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgPure,
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
+    backgroundColor: COLORS.bgCanvas,
     alignItems: 'center',
     justifyContent: 'center',
   },

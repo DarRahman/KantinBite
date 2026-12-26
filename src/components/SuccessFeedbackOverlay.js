@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Modal, StyleSheet, Text, View } from 'react-native';
+import { Animated, Modal, Platform, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { COLORS, FONT, RADIUS, SHADOWS } from '../theme/tokens';
 
@@ -26,17 +26,18 @@ export const SuccessFeedbackOverlay = ({
     scale.setValue(0.72);
     checkPop.setValue(0.35);
 
+    const useNativeDriver = Platform.OS !== 'web';
     Animated.parallel([
       Animated.timing(fade, {
         toValue: 1,
         duration: 160,
-        useNativeDriver: true,
+        useNativeDriver,
       }),
       Animated.spring(scale, {
         toValue: 1,
         tension: 115,
         friction: 10,
-        useNativeDriver: true,
+        useNativeDriver,
       }),
       Animated.sequence([
         Animated.delay(70),
@@ -44,7 +45,7 @@ export const SuccessFeedbackOverlay = ({
           toValue: 1,
           tension: 140,
           friction: 7,
-          useNativeDriver: true,
+          useNativeDriver,
         }),
       ]),
     ]).start();
@@ -53,7 +54,7 @@ export const SuccessFeedbackOverlay = ({
       Animated.timing(fade, {
         toValue: 0,
         duration: 170,
-        useNativeDriver: true,
+        useNativeDriver,
       }).start(() => {
         onDoneRef.current?.();
       });

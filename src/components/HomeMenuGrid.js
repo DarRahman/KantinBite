@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { COLORS, FONT, SPACING } from '../theme/tokens';
+import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
 import { triggerLightHaptic } from '../utils/haptics';
 import { MenuDuotoneIcon } from './MenuDuotoneIcon';
 import { ScalePressable } from './UiPrimitives';
@@ -17,8 +17,8 @@ const MENU_ITEMS = [
 ];
 
 /**
- * HomeMenuGrid — Grid 4x2 bersih tanpa tumpukan kotak berat,
- * memakai ikon garis monokrom Charcoal (#121212) di atas lingkaran netral (#F3F3F5).
+ * HomeMenuGrid — Grid 4x2 bersih di atas kartu putih tipis agar kontras lega
+ * di atas kanvas #F7F7F9, tetap memakai ikon garis monokrom Charcoal (#121212).
  */
 export const HomeMenuGrid = ({ onSelectRoute, onOpenAllMenu }) => {
   return (
@@ -56,7 +56,11 @@ export const HomeMenuGrid = ({ onSelectRoute, onOpenAllMenu }) => {
 
 const styles = StyleSheet.create({
   container: {
-    paddingVertical: SPACING.xs,
+    backgroundColor: COLORS.bgPure,
+    borderRadius: RADIUS.xl,
+    paddingVertical: 14,
+    paddingHorizontal: SPACING.xs,
+    ...SHADOWS.card,
   },
   grid: {
     flexDirection: 'row',

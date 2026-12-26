@@ -14,6 +14,7 @@ import {
   DEFAULT_RECEIPT_FOOTER,
   extractDailySnackBreakdown,
   getPaymentMethodLabel,
+  isDemoDataStale,
   resolveReceiptFooter,
 } from './calculations.js';
 
@@ -188,5 +189,40 @@ test('formatTime24 and normalizeTime24 consistently enforce 24-hour HH:mm format
     '18:09'
   );
 });
+
+test('isDemoDataStale detects outdated or empty demo ledger dates so charts stay live across days', () => {
+  const refNow = new Date(2026, 11, 25, 9, 30, 0); // 25 Des 2026
+  const todayISO = new Date(2026, 11, 25, 7, 15, 0).toISOString();
+  const yesterdayISO = new Date(2026, 11, 24, 16, 40, 0).toISOString();
+  const olderISO = new Date(2026, 11, 12, 10, 0, 0).toISOString();
+
+  assert.equal(isDemoDataStale([], refNow), true);
+  assert.equal(isDemoDataStale(null, refNow), true);
+  assert.equal(
+    isDemoDataStale(
+      [{ id: 'open', source: 'opening_balance', dateISO: todayISO }],
+      refNow
+    ),
+    true
+  );
+  assert.equal(
+    isDemoDataStale(
+      [{ id: 'a1', source: 'pos', dateISO: yesterdayISO }],
+      refNow
+    ),
+    true
+  );
+  assert.equal(
+    isDemoDataStale(
+      [
+        { id: 'old', source: 'pos', dateISO: olderISO },
+        { id: 'now', source: 'consignment', dateISO: todayISO },
+      ],
+      refNow
+    ),
+    false
+  );
+});
+
 
 

@@ -78,6 +78,7 @@ export const RecipeVisualPicker = ({
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
+        style={styles.presetsScroll}
         contentContainerStyle={styles.presetsRow}
       >
         {STUDIO_PRESETS.map((preset) => {
@@ -92,7 +93,7 @@ export const RecipeVisualPicker = ({
               <View style={[styles.presetItem, active && styles.presetItemActive]}>
                 <SnackThumbnail
                   icon={preset.key}
-                  size={48}
+                  size={46}
                   borderRadius={12}
                 />
                 <Text
@@ -184,15 +185,21 @@ const styles = StyleSheet.create({
     marginTop: 14,
     marginBottom: 10,
   },
+  presetsScroll: {
+    marginHorizontal: -16,
+  },
   presetsRow: {
+    paddingLeft: 16,
+    paddingRight: 24,
     gap: 8,
   },
   presetItem: {
     alignItems: 'center',
-    padding: 7,
+    paddingVertical: 8,
+    paddingHorizontal: 6,
     borderRadius: RADIUS.lg,
     backgroundColor: COLORS.bgCanvas,
-    minWidth: 74,
+    minWidth: 68,
   },
   presetItemActive: {
     backgroundColor: COLORS.accentPandan,

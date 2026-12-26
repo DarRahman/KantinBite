@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { COLORS, FONT, RADIUS } from '../theme/tokens';
+import { COLORS, FONT, RADIUS, SHADOWS } from '../theme/tokens';
 import { formatRupiahCompact } from '../utils/formatters';
 import { triggerLightHaptic } from '../utils/haptics';
 import { AppIcon } from './AppIcon';
@@ -223,46 +223,48 @@ export const FinanceCalendarCard = ({
           </Text>
         </View>
 
-        <View style={styles.metricStrip}>
-          <View style={[styles.metricBox, { backgroundColor: COLORS.tileSage }]}>
-            <Text style={styles.metricLabel}>Masuk</Text>
-            <Text
-              style={[styles.metricVal, { color: COLORS.accentEmerald }]}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.72}
-            >
-              +{formatRupiahCompact(daySummary.income)}
-            </Text>
+        <View style={styles.metricGrid}>
+          <View style={styles.metricRowTop}>
+            <View style={[styles.metricBox, { backgroundColor: COLORS.tileSage }]}>
+              <Text style={styles.metricLabel}>Masuk</Text>
+              <Text
+                style={[styles.metricVal, { color: COLORS.accentEmerald }]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.78}
+              >
+                +{formatRupiahCompact(daySummary.income)}
+              </Text>
+            </View>
+
+            <View style={[styles.metricBox, { backgroundColor: COLORS.tileRose }]}>
+              <Text style={styles.metricLabel}>Keluar</Text>
+              <Text
+                style={[
+                  styles.metricVal,
+                  {
+                    color:
+                      daySummary.expense > 0
+                        ? COLORS.accentDanger
+                        : COLORS.inkPrimary,
+                  },
+                ]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.78}
+              >
+                {daySummary.expense > 0
+                  ? `-${formatRupiahCompact(daySummary.expense)}`
+                  : 'Rp 0'}
+              </Text>
+            </View>
           </View>
 
-          <View style={[styles.metricBox, { backgroundColor: COLORS.tileRose }]}>
-            <Text style={styles.metricLabel}>Keluar</Text>
+          <View style={[styles.metricBoxNet, { backgroundColor: COLORS.tileSand }]}>
+            <Text style={styles.metricNetLabel}>Selisih Bersih</Text>
             <Text
               style={[
-                styles.metricVal,
-                {
-                  color:
-                    daySummary.expense > 0
-                      ? COLORS.accentDanger
-                      : COLORS.inkPrimary,
-                },
-              ]}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.72}
-            >
-              {daySummary.expense > 0
-                ? `-${formatRupiahCompact(daySummary.expense)}`
-                : 'Rp 0'}
-            </Text>
-          </View>
-
-          <View style={[styles.metricBox, { backgroundColor: COLORS.tileSand }]}>
-            <Text style={styles.metricLabel}>Bersih</Text>
-            <Text
-              style={[
-                styles.metricVal,
+                styles.metricNetVal,
                 {
                   color: isPositiveNet
                     ? COLORS.accentEmerald
@@ -271,7 +273,7 @@ export const FinanceCalendarCard = ({
               ]}
               numberOfLines={1}
               adjustsFontSizeToFit
-              minimumFontScale={0.72}
+              minimumFontScale={0.78}
             >
               {isPositiveNet
                 ? `+${formatRupiahCompact(daySummary.net)}`
@@ -289,8 +291,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.bgPure,
     borderRadius: RADIUS.xl,
     padding: 16,
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
+    ...SHADOWS.card,
   },
   monthHeader: {
     flexDirection: 'row',
@@ -417,27 +418,51 @@ const styles = StyleSheet.create({
     color: COLORS.inkSecondary,
     fontVariant: ['tabular-nums'],
   },
-  metricStrip: {
+  metricGrid: {
+    gap: 8,
+  },
+  metricRowTop: {
     flexDirection: 'row',
     gap: 8,
   },
   metricBox: {
     flex: 1,
     borderRadius: RADIUS.lg,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 10,
+  },
+  metricBoxNet: {
+    borderRadius: RADIUS.lg,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
   },
   metricLabel: {
     fontFamily: FONT.medium,
     fontSize: 12,
-    lineHeight: 15,
+    lineHeight: 16,
     color: COLORS.inkSecondary,
   },
   metricVal: {
     fontFamily: FONT.extraBold,
-    fontSize: 13,
-    lineHeight: 18,
+    fontSize: 14,
+    lineHeight: 19,
     marginTop: 3,
+    fontVariant: ['tabular-nums'],
+  },
+  metricNetLabel: {
+    fontFamily: FONT.semiBold,
+    fontSize: 12,
+    lineHeight: 16,
+    color: COLORS.inkSecondary,
+  },
+  metricNetVal: {
+    fontFamily: FONT.extraBold,
+    fontSize: 15,
+    lineHeight: 20,
     fontVariant: ['tabular-nums'],
   },
 });

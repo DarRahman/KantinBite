@@ -92,7 +92,7 @@ export const PartnerPodiumCard = ({ rankedPartners = [], onSelectPartner }) => {
                 <Text
                   style={[
                     styles.avgText,
-                    isFirst && { color: '#D1D5DB' },
+                    isFirst && { color: 'rgba(255, 255, 255, 0.8)' },
                   ]}
                   numberOfLines={1}
                 >
@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   slotFirst: {
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
     minHeight: 138,
   },
   slotSide: {
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   rankBadgeFirst: {
-    backgroundColor: COLORS.charcoalSoft,
+    backgroundColor: 'rgba(255, 255, 255, 0.18)',
   },
   rankBadgeSide: {
     backgroundColor: COLORS.bgPure,

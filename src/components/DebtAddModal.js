@@ -46,13 +46,14 @@ export const DebtAddModal = ({ visible, canteens = [], onClose, onSaveDebt }) =>
       setError('');
       slideY.setValue(320);
       fade.setValue(0);
+      const useNativeDriver = Platform.OS !== 'web';
       Animated.parallel([
-        Animated.timing(fade, { toValue: 1, duration: 190, useNativeDriver: true }),
+        Animated.timing(fade, { toValue: 1, duration: 190, useNativeDriver }),
         Animated.spring(slideY, {
           toValue: 0,
           tension: 92,
           friction: 13,
-          useNativeDriver: true,
+          useNativeDriver,
         }),
       ]).start();
     }

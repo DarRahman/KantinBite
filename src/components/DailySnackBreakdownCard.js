@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { COLORS, FONT, RADIUS } from '../theme/tokens';
+import { COLORS, FONT, RADIUS, SHADOWS } from '../theme/tokens';
 
 /**
  * DailySnackBreakdownCard — Rincian kue terjual pada tanggal terpilih di Kalender Laporan.
@@ -58,8 +58,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.xl,
     paddingHorizontal: 16,
     paddingVertical: 14,
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
+    ...SHADOWS.card,
   },
   headRow: {
     flexDirection: 'row',

@@ -224,6 +224,7 @@ export const CashEntryModal = ({ visible, onClose, onSubmit }) => {
             <Text style={styles.fieldLabel}>Nominal Rupiah</Text>
             <View style={styles.amountBox}>
               <Text
+                numberOfLines={1}
                 style={[
                   styles.amountPrefix,
                   {
@@ -231,7 +232,7 @@ export const CashEntryModal = ({ visible, onClose, onSubmit }) => {
                   },
                 ]}
               >
-                {isIncome ? '+Rp' : '-Rp'}
+                {isIncome ? '+Rp' : '\u2212Rp'}
               </Text>
               <TextInput
                 value={displayAmount}
@@ -435,9 +436,11 @@ const styles = StyleSheet.create({
     fontSize: 20,
     lineHeight: 26,
     fontVariant: ['tabular-nums'],
+    flexShrink: 0,
   },
   amountInput: {
     flex: 1,
+    minWidth: 0,
     minHeight: 52,
     fontFamily: FONT.extraBold,
     fontSize: 24,

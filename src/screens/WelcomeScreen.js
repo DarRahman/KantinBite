@@ -1,20 +1,23 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Image, StyleSheet, Text, View } from 'react-native';
+import { Animated, Image, Platform, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { EDITORIAL_ASSETS } from '../assets';
 import { AppIcon } from '../components/AppIcon';
+import { BrandMark } from '../components/BrandMark';
 import { SavedShopsModal } from '../components/SavedShopsModal';
 import { PrimaryButton, ScalePressable } from '../components/UiPrimitives';
 import { enterDemoShop, getShops, switchActiveShop } from '../db/storage';
 import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
 import { triggerLightHaptic } from '../utils/haptics';
 
+const USE_NATIVE_DRIVER = Platform.OS !== 'web';
+
 /**
  * WelcomeScreen — Layar sambutan putih murni (#FFFFFF) lega bergaya Onigakari POS.
- * Memadukan ilustrasi 2D datar tinta hitam, 1 CTA utama Deep Pandan, tautan teks bersih,
- * serta animasi masuk bertahap (staggered fade-up) yang halus.
+ * Memadukan identitas BrandMark KantinBite, ilustrasi 2D datar tinta hitam,
+ * 1 CTA utama Deep Pandan, dan animasi masuk bertahap (staggered fade-up) yang halus.
  */
 export const WelcomeScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
@@ -35,36 +38,36 @@ export const WelcomeScreen = ({ navigation }) => {
         Animated.timing(topOpacity, {
           toValue: 1,
           duration: 360,
-          useNativeDriver: true,
+          useNativeDriver: USE_NATIVE_DRIVER,
         }),
         Animated.timing(topY, {
           toValue: 0,
           duration: 360,
-          useNativeDriver: true,
+          useNativeDriver: USE_NATIVE_DRIVER,
         }),
       ]),
       Animated.parallel([
         Animated.timing(artOpacity, {
           toValue: 1,
           duration: 420,
-          useNativeDriver: true,
+          useNativeDriver: USE_NATIVE_DRIVER,
         }),
         Animated.timing(artY, {
           toValue: 0,
           duration: 420,
-          useNativeDriver: true,
+          useNativeDriver: USE_NATIVE_DRIVER,
         }),
       ]),
       Animated.parallel([
         Animated.timing(footerOpacity, {
           toValue: 1,
           duration: 380,
-          useNativeDriver: true,
+          useNativeDriver: USE_NATIVE_DRIVER,
         }),
         Animated.timing(footerY, {
           toValue: 0,
           duration: 380,
-          useNativeDriver: true,
+          useNativeDriver: USE_NATIVE_DRIVER,
         }),
       ]),
     ]).start();
@@ -115,7 +118,7 @@ export const WelcomeScreen = ({ navigation }) => {
       style={[
         styles.root,
         {
-          paddingTop: Math.max(insets.top, 20) + 14,
+          paddingTop: Math.max(insets.top, 20) + 12,
           paddingBottom: Math.max(insets.bottom, 20) + 18,
         },
       ]}
@@ -128,6 +131,17 @@ export const WelcomeScreen = ({ navigation }) => {
           { opacity: topOpacity, transform: [{ translateY: topY }] },
         ]}
       >
+        <View style={styles.brandRow}>
+          <View style={styles.brandMarkWrap}>
+            <BrandMark
+              size={22}
+              color={COLORS.inkInverse}
+              cutoutColor={COLORS.accentPandan}
+            />
+          </View>
+          <Text style={styles.brandName}>KantinBite</Text>
+        </View>
+
         <Text style={styles.headline}>
           Kelola Kue &{'\n'}Setoran Kantin{'\n'}Lebih Mudah
         </Text>
@@ -223,12 +237,33 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   topBlock: {
-    marginTop: 12,
+    marginTop: 6,
+  },
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 14,
+  },
+  brandMarkWrap: {
+    width: 34,
+    height: 34,
+    borderRadius: 11,
+    backgroundColor: COLORS.accentPandan,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  brandName: {
+    fontFamily: FONT.extraBold,
+    fontSize: 16,
+    lineHeight: 20,
+    letterSpacing: -0.35,
+    color: COLORS.inkPrimary,
   },
   headline: {
     fontFamily: FONT.extraBold,
-    fontSize: 33,
-    lineHeight: 41,
+    fontSize: 32,
+    lineHeight: 39,
     letterSpacing: -1,
     color: COLORS.inkPrimary,
   },

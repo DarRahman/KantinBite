@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
+import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
 import { buildSalesHeatmap28Days } from '../utils/calculations';
 import { formatRupiah, formatRupiahCompact } from '../utils/formatters';
 import { triggerLightHaptic } from '../utils/haptics';
@@ -165,8 +165,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.bgPure,
     borderRadius: RADIUS.xl,
     padding: SPACING.lg,
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
+    ...SHADOWS.card,
   },
   headRow: {
     flexDirection: 'row',

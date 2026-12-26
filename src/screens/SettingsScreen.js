@@ -30,7 +30,7 @@ import {
   setSessionHideBalance,
   switchActiveShop,
 } from '../db/storage';
-import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
+import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
 import { formatRupiah } from '../utils/formatters';
 import { triggerLightHaptic } from '../utils/haptics';
 
@@ -164,7 +164,7 @@ export const SettingsScreen = ({ navigation }) => {
 
   return (
     <View style={styles.root}>
-      <StatusBar style="dark" backgroundColor={COLORS.bgPure} />
+      <StatusBar style="dark" backgroundColor={COLORS.bgCanvas} />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -200,7 +200,7 @@ export const SettingsScreen = ({ navigation }) => {
           <SettingsMenuRow
             icon="store"
             title="Ganti & Kelola Toko"
-            subtitle="Pindah buku kas, tambah toko baru, atau hapus toko"
+            subtitle="Pindah atau tambah buku kas"
             rightBadgeText={shopCountBadge}
             onPress={() => setShopManagerOpen(true)}
             showDivider={Boolean(profile?.isDemoMode)}
@@ -209,7 +209,7 @@ export const SettingsScreen = ({ navigation }) => {
             <SettingsMenuRow
               icon="plus"
               title="Mulai Toko Pribadi Sendiri"
-              subtitle="Buat buku kas bersih Rp 0 untuk usaha Anda"
+              subtitle="Buat buku kas baru Rp 0"
               onPress={() => navigation.navigate('ShopSetup')}
               showDivider={false}
             />
@@ -222,7 +222,7 @@ export const SettingsScreen = ({ navigation }) => {
           <SettingsMenuRow
             icon="file-text"
             title="Pengaturan Nota & Struk WA"
-            subtitle="Ucapan penutup, alamat, nomor WA & contoh nota"
+            subtitle="Ucapan, alamat & contoh nota"
             onPress={() => setReceiptModalOpen(true)}
           />
           <SettingsMenuRow
@@ -234,7 +234,7 @@ export const SettingsScreen = ({ navigation }) => {
           <SettingsSwitchRow
             icon="eye-off"
             title="Sembunyikan Saldo di Awal"
-            subtitle="Samarkan nominal laci saat Beranda dibuka"
+            subtitle="Samarkan nominal saat dibuka"
             value={Boolean(profile?.hideBalanceOnLaunch)}
             onValueChange={(val) => {
               triggerLightHaptic();
@@ -258,8 +258,8 @@ export const SettingsScreen = ({ navigation }) => {
             title="Kunci PIN 6 Angka"
             subtitle={
               isPinActive
-                ? 'Buku kas terkunci saat membuka toko ini'
-                : 'Masuk langsung tanpa layar PIN'
+                ? 'Aktif saat membuka toko ini'
+                : 'Masuk langsung tanpa PIN'
             }
             value={isPinActive}
             onValueChange={handleTogglePin}
@@ -268,7 +268,7 @@ export const SettingsScreen = ({ navigation }) => {
             <SettingsMenuRow
               icon="settings"
               title="Ubah PIN Kunci Layar"
-              subtitle="Ganti 6 angka kunci buku kas toko ini"
+              subtitle="Ganti 6 angka kunci buku kas"
               onPress={() => setPinModalMode('change')}
             />
           ) : null}
@@ -277,8 +277,8 @@ export const SettingsScreen = ({ navigation }) => {
             title={isPinActive ? 'Kunci Layar Sekarang' : 'Keluar ke Layar Awal'}
             subtitle={
               isPinActive
-                ? 'Kembali ke layar PIN saat kasir ditinggal'
-                : 'Kembali ke halaman awal untuk pilih atau buat toko'
+                ? 'Kembali ke layar PIN toko'
+                : 'Pilih atau buat toko baru'
             }
             onPress={handleLockOrExit}
             showDivider={false}
@@ -291,13 +291,13 @@ export const SettingsScreen = ({ navigation }) => {
           <SettingsMenuRow
             icon="share"
             title="Simpan & Pindah Data"
-            subtitle="Simpan salinan data, ambil dari HP, atau kosongkan"
+            subtitle="Salin, ambil, atau reset data"
             onPress={() => setLocalDataOpen(true)}
           />
           <SettingsMenuRow
             icon="book-open"
             title="Panduan Singkat Penggunaan"
-            subtitle="Langkah harian dari belanja subuh hingga cek laci sore"
+            subtitle="Alur harian pagi hingga sore"
             onPress={() => setGuideOpen(true)}
             showDivider={false}
           />
@@ -369,7 +369,7 @@ export const SettingsScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: COLORS.bgPure,
+    backgroundColor: COLORS.bgCanvas,
   },
   scrollContent: {
     paddingHorizontal: SPACING.base,
@@ -406,12 +406,14 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 18,
     color: COLORS.inkSecondary,
-    marginTop: 22,
-    marginBottom: 4,
+    marginTop: 20,
+    marginBottom: 8,
+    paddingLeft: 4,
   },
   groupBlock: {
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: COLORS.borderSubtle,
+    backgroundColor: COLORS.bgPure,
+    borderRadius: RADIUS.xl,
+    paddingHorizontal: 14,
+    ...SHADOWS.card,
   },
 });

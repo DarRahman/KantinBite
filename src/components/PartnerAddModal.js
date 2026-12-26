@@ -63,15 +63,16 @@ export const PartnerAddModal = ({
       setValidationError('');
       backdropOpacity.setValue(0);
       sheetTranslateY.setValue(480);
+      const useNativeDriver = Platform.OS !== 'web';
       Animated.parallel([
         Animated.timing(backdropOpacity, {
           toValue: 1,
           duration: 200,
-          useNativeDriver: true,
+          useNativeDriver,
         }),
         Animated.spring(sheetTranslateY, {
           toValue: 0,
-          useNativeDriver: true,
+          useNativeDriver,
           damping: 22,
           stiffness: 230,
           mass: 0.9,
@@ -81,16 +82,17 @@ export const PartnerAddModal = ({
   }, [visible, editingPartner, defaultFee, defaultDropSchedule, backdropOpacity, sheetTranslateY]);
 
   const handleClose = (afterClose) => {
+    const useNativeDriver = Platform.OS !== 'web';
     Animated.parallel([
       Animated.timing(backdropOpacity, {
         toValue: 0,
         duration: 150,
-        useNativeDriver: true,
+        useNativeDriver,
       }),
       Animated.timing(sheetTranslateY, {
         toValue: 480,
         duration: 170,
-        useNativeDriver: true,
+        useNativeDriver,
       }),
     ]).start(() => {
       onClose && onClose();

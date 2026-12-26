@@ -89,7 +89,7 @@ export const StockItemRow = ({
         {onDelete ? (
           <TouchableOpacity
             onPress={() => onDelete(item)}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             style={styles.delBtn}
             accessibilityLabel={`Hapus ${item.name}`}
           >
@@ -122,11 +122,12 @@ export const StockItemRow = ({
         <View style={styles.stepperWrap}>
           <ScalePressable
             scaleTo={0.9}
+            hitSlop={{ top: 6, bottom: 6, left: 6, right: 4 }}
             onPress={() => commitValue(Math.max(0, numQty - 1))}
             accessibilityLabel={`Kurangi stok ${item.name}`}
           >
             <View style={styles.stepBtn}>
-              <AppIcon name="minus" size={15} color={COLORS.inkPrimary} />
+              <AppIcon name="minus" size={15} strokeWidth={2.2} color={COLORS.inkPrimary} />
             </View>
           </ScalePressable>
 
@@ -147,11 +148,12 @@ export const StockItemRow = ({
 
           <ScalePressable
             scaleTo={0.9}
+            hitSlop={{ top: 6, bottom: 6, left: 4, right: 6 }}
             onPress={() => commitValue(numQty + 1)}
             accessibilityLabel={`Tambah stok ${item.name}`}
           >
             <View style={[styles.stepBtn, styles.stepBtnDark]}>
-              <AppIcon name="plus" size={15} color={COLORS.inkInverse} />
+              <AppIcon name="plus" size={15} strokeWidth={2.2} color={COLORS.inkInverse} />
             </View>
           </ScalePressable>
         </View>
@@ -241,15 +243,15 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   stepBtn: {
-    width: 36,
-    height: 36,
+    width: 38,
+    height: 38,
     borderRadius: RADIUS.pill,
-    backgroundColor: '#F3F3F5',
+    backgroundColor: COLORS.bgSurfaceSubtle,
     alignItems: 'center',
     justifyContent: 'center',
   },
   stepBtnDark: {
-    backgroundColor: COLORS.charcoal,
+    backgroundColor: COLORS.accentPandan,
   },
   stepInput: {
     minWidth: 48,

@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { COLORS, FONT, RADIUS } from '../theme/tokens';
+import { COLORS, FONT, RADIUS, SHADOWS } from '../theme/tokens';
 import { formatRupiah, groupActivitiesByDate, normalizeTime24 } from '../utils/formatters';
 import { AppIcon } from './AppIcon';
 import { SnackThumbnail } from './SnackThumbnail';
@@ -19,7 +19,6 @@ export const SnackShowcaseSection = ({
   <View style={styles.sectionBlock}>
     <SectionHeader
       title="Etalase Jajanan Pagi"
-      subtitle="Harga jual & untung bersih per kue"
       actionLabel={products.length > 0 ? 'Semua' : undefined}
       onAction={products.length > 0 ? onPressAll : undefined}
     />
@@ -101,7 +100,6 @@ export const RecentCashflowSection = ({
     <View style={styles.sectionBlock}>
       <SectionHeader
         title="Catatan Kas Terbaru"
-        subtitle={activities.length > 0 ? 'Ketuk baris untuk rincian atau hapus' : undefined}
         actionLabel={activities.length > 0 ? 'Riwayat' : undefined}
         onAction={activities.length > 0 ? onPressAll : undefined}
       />
@@ -213,8 +211,11 @@ const styles = StyleSheet.create({
     marginTop: 22,
   },
   flatListWrap: {
-    borderTopWidth: 1,
-    borderTopColor: COLORS.borderSubtle,
+    backgroundColor: COLORS.bgPure,
+    borderRadius: RADIUS.xl,
+    paddingHorizontal: 14,
+    paddingVertical: 4,
+    ...SHADOWS.card,
   },
   groupSpacer: {
     marginTop: 12,

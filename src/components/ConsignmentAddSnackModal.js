@@ -6,6 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
   Animated,
+  Platform,
   Pressable,
   StyleSheet,
 } from 'react-native';
@@ -32,17 +33,18 @@ export const ConsignmentAddSnackModal = ({
 
   useEffect(() => {
     if (visible) {
+      const useNativeDriver = Platform.OS !== 'web';
       backdropOpacity.setValue(0);
       sheetTranslateY.setValue(420);
       Animated.parallel([
         Animated.timing(backdropOpacity, {
           toValue: 1,
           duration: 200,
-          useNativeDriver: true,
+          useNativeDriver,
         }),
         Animated.spring(sheetTranslateY, {
           toValue: 0,
-          useNativeDriver: true,
+          useNativeDriver,
           damping: 22,
           stiffness: 230,
           mass: 0.9,
@@ -52,16 +54,17 @@ export const ConsignmentAddSnackModal = ({
   }, [visible, backdropOpacity, sheetTranslateY]);
 
   const handleClose = (afterClose) => {
+    const useNativeDriver = Platform.OS !== 'web';
     Animated.parallel([
       Animated.timing(backdropOpacity, {
         toValue: 0,
         duration: 150,
-        useNativeDriver: true,
+        useNativeDriver,
       }),
       Animated.timing(sheetTranslateY, {
         toValue: 440,
         duration: 170,
-        useNativeDriver: true,
+        useNativeDriver,
       }),
     ]).start(() => {
       onClose && onClose();

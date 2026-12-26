@@ -29,7 +29,7 @@ import {
   daysAgoISO,
   DEMO_SHOP_ID,
 } from './demoSeed';
-import { computeWalletBalanceDelta } from '../utils/calculations';
+import { computeWalletBalanceDelta, isDemoDataStale } from '../utils/calculations';
 import { formatTime24, normalizeTime24 } from '../utils/formatters';
 
 export { getStorageEngineInfo };
@@ -456,9 +456,30 @@ const seedDemoShopIfNeeded = async (forceReset = false) => {
     [SHOP_PARTS.DRAWER_CHECK, createDemoDrawerCheck()],
   ];
 
+  let staleDemoDates = false;
+  if (!forceReset) {
+    const existingCashRaw = await dbStore.getItem(
+      getShopKey(DEMO_SHOP_ID, SHOP_PARTS.CASHFLOW)
+    );
+    if (existingCashRaw) {
+      try {
+        const parsedCash = JSON.parse(existingCashRaw);
+        staleDemoDates = isDemoDataStale(parsedCash?.activities);
+      } catch {
+        staleDemoDates = true;
+      }
+    }
+  }
+
+  const refreshParts = new Set([
+    SHOP_PARTS.CASHFLOW,
+    SHOP_PARTS.CONSIGNMENT,
+    SHOP_PARTS.DRAWER_CHECK,
+  ]);
+
   for (const [part, payload] of entries) {
     const k = getShopKey(DEMO_SHOP_ID, part);
-    if (forceReset) {
+    if (forceReset || (staleDemoDates && refreshParts.has(part))) {
       await dbStore.setItem(k, JSON.stringify(payload));
     } else {
       const existing = await dbStore.getItem(k);
@@ -528,6 +549,9 @@ export const getBootSession = async () => {
         shops,
         initialRoute: 'Welcome',
       };
+    }
+    if (activeId === DEMO_SHOP_ID) {
+      await seedDemoShopIfNeeded(false);
     }
     await preloadActiveShopCache(activeId);
     const profile = memoryCache.byShop[activeId]?.profile || (await getProfile());

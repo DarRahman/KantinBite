@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, View, Text, StyleSheet } from 'react-native';
+import { Animated, Platform, View, Text, StyleSheet } from 'react-native';
 import { EDITORIAL_ASSETS } from '../assets';
 import { AppIcon } from './AppIcon';
 import { SnackThumbnail } from './SnackThumbnail';
@@ -77,6 +77,7 @@ export const PosCatalogList = ({
               <ScalePressable
                 disabled={outOfStock}
                 scaleTo={0.9}
+                hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
                 onPress={() => onUpdateQty(item, 1)}
                 accessibilityLabel={`Tambah ${item.name}`}
               >
@@ -88,8 +89,9 @@ export const PosCatalogList = ({
                 >
                   <AppIcon
                     name="plus"
-                    size={17}
-                    color={outOfStock ? COLORS.inkMuted : COLORS.inkPrimary}
+                    size={18}
+                    strokeWidth={2.3}
+                    color={outOfStock ? COLORS.inkMuted : COLORS.accentPandan}
                   />
                 </View>
               </ScalePressable>
@@ -97,28 +99,29 @@ export const PosCatalogList = ({
               <View style={styles.stepperWrap}>
                 <ScalePressable
                   scaleTo={0.9}
+                  hitSlop={{ top: 6, bottom: 6, left: 6, right: 4 }}
                   onPress={() => onUpdateQty(item, -1)}
                   accessibilityLabel={`Kurangi ${item.name}`}
                 >
-                  <View style={styles.stepBtn}>
-                    <AppIcon name="minus" size={15} color={COLORS.inkPrimary} />
+                  <View style={styles.stepBtnMinus}>
+                    <AppIcon name="minus" size={15} strokeWidth={2.2} color={COLORS.inkPrimary} />
                   </View>
                 </ScalePressable>
                 <Text style={styles.stepQty}>{qty}</Text>
                 <ScalePressable
                   disabled={qty >= stockLeft}
                   scaleTo={0.9}
+                  hitSlop={{ top: 6, bottom: 6, left: 4, right: 6 }}
                   onPress={() => onUpdateQty(item, 1)}
                   accessibilityLabel={`Tambah ${item.name}`}
                 >
                   <View
                     style={[
-                      styles.stepBtn,
                       styles.stepBtnPlus,
                       qty >= stockLeft && { opacity: 0.4 },
                     ]}
                   >
-                    <AppIcon name="plus" size={15} color={COLORS.inkPrimary} />
+                    <AppIcon name="plus" size={15} strokeWidth={2.2} color={COLORS.inkInverse} />
                   </View>
                 </ScalePressable>
               </View>
@@ -148,7 +151,7 @@ export const PosFloatingCheckoutBar = ({
       toValue: 1,
       friction: 4,
       tension: 180,
-      useNativeDriver: true,
+      useNativeDriver: Platform.OS !== 'web',
     }).start();
   }, [totalQty, badgeScale]);
 
@@ -194,8 +197,10 @@ export const PosFloatingCheckoutBar = ({
 
 const styles = StyleSheet.create({
   listSurface: {
-    borderTopWidth: 1,
-    borderTopColor: COLORS.borderSubtle,
+    backgroundColor: COLORS.bgPure,
+    borderRadius: RADIUS.xl,
+    paddingHorizontal: 14,
+    ...SHADOWS.card,
   },
   itemRow: {
     flexDirection: 'row',
@@ -236,12 +241,12 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   quickAddBtn: {
-    width: 42,
-    height: 42,
+    width: 44,
+    height: 44,
     borderRadius: RADIUS.pill,
-    backgroundColor: '#F5EFEF',
+    backgroundColor: COLORS.bgTonalPandan,
     borderWidth: 1,
-    borderColor: '#EAE2E2',
+    borderColor: COLORS.accentPandanBorder,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -252,21 +257,23 @@ const styles = StyleSheet.create({
   stepperWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
   },
-  stepBtn: {
-    width: 34,
-    height: 34,
+  stepBtnMinus: {
+    width: 38,
+    height: 38,
     borderRadius: RADIUS.pill,
-    backgroundColor: '#F5EFEF',
-    borderWidth: 1,
-    borderColor: '#EAE2E2',
+    backgroundColor: COLORS.bgSurfaceSubtle,
     alignItems: 'center',
     justifyContent: 'center',
   },
   stepBtnPlus: {
-    backgroundColor: '#F5EFEF',
-    borderColor: '#EAE2E2',
+    width: 38,
+    height: 38,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.accentPandan,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   stepQty: {
     minWidth: 22,

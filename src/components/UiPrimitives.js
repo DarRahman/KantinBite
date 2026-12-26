@@ -6,11 +6,14 @@ import {
   Pressable,
   Animated,
   Image,
+  Platform,
   StyleSheet,
 } from 'react-native';
 import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
 import { triggerLightHaptic } from '../utils/haptics';
 import { AppIcon } from './AppIcon';
+
+const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 
 /**
  * ScalePressable — Umpan balik sentuh scale 60fps ringan (0.97) untuk tombol, kartu, dan item menu.
@@ -20,6 +23,7 @@ export const ScalePressable = ({
   onPress,
   disabled = false,
   scaleTo = 0.965,
+  hitSlop,
   style,
   accessibilityRole = 'button',
   accessibilityLabel,
@@ -29,9 +33,9 @@ export const ScalePressable = ({
   const animateTo = (val) => {
     Animated.spring(scaleAnim, {
       toValue: val,
-      useNativeDriver: true,
-      speed: 38,
-      bounciness: 4,
+      useNativeDriver: USE_NATIVE_DRIVER,
+      speed: 42,
+      bounciness: 5,
     }).start();
   };
 
@@ -39,6 +43,7 @@ export const ScalePressable = ({
     <Pressable
       onPress={onPress}
       disabled={disabled}
+      hitSlop={hitSlop}
       onPressIn={() => !disabled && animateTo(scaleTo)}
       onPressOut={() => animateTo(1)}
       accessibilityRole={accessibilityRole}

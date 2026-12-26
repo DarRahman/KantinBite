@@ -15,7 +15,7 @@ import { AppIcon } from '../components/AppIcon';
 import { HppRecipeCard } from '../components/HppRecipeCard';
 import { EmptyStateView, ScalePressable } from '../components/UiPrimitives';
 import { getCachedShopSnapshot, getProducts } from '../db/storage';
-import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
+import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
 import { formatRupiah } from '../utils/formatters';
 import { triggerLightHaptic } from '../utils/haptics';
 
@@ -71,7 +71,7 @@ export const HppScreen = ({ navigation }) => {
 
   return (
     <View style={styles.root}>
-      <StatusBar style="dark" backgroundColor={COLORS.bgPure} />
+      <StatusBar style="dark" backgroundColor={COLORS.bgCanvas} />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -211,7 +211,7 @@ export const HppScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: COLORS.bgPure,
+    backgroundColor: COLORS.bgCanvas,
   },
   scrollContent: {
     paddingHorizontal: SPACING.base,
@@ -284,13 +284,12 @@ const styles = StyleSheet.create({
     minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.bgCanvas,
+    backgroundColor: COLORS.bgPure,
     borderRadius: RADIUS.pill,
     paddingHorizontal: 15,
     gap: 10,
     marginBottom: 12,
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
+    ...SHADOWS.subtle,
   },
   searchInput: {
     flex: 1,
@@ -306,22 +305,20 @@ const styles = StyleSheet.create({
   },
   catRow: {
     paddingLeft: SPACING.base,
-    paddingRight: SPACING.xl,
+    paddingRight: 32,
     gap: 6,
   },
   catPill: {
-    minHeight: 38,
-    paddingHorizontal: 12,
+    minHeight: 40,
+    paddingHorizontal: 11,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgCanvas,
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
+    backgroundColor: COLORS.bgPure,
     alignItems: 'center',
     justifyContent: 'center',
+    ...SHADOWS.subtle,
   },
   catPillActive: {
     backgroundColor: COLORS.accentPandan,
-    borderColor: COLORS.accentPandan,
   },
   catPillText: {
     fontFamily: FONT.semiBold,

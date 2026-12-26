@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { EDITORIAL_ASSETS } from '../assets';
-import { COLORS, FONT, RADIUS } from '../theme/tokens';
+import { COLORS, FONT, RADIUS, SHADOWS } from '../theme/tokens';
 import {
   formatRupiah,
   groupActivitiesByDate,
@@ -48,6 +48,7 @@ export const FinanceTransactionList = ({
         <Text style={styles.countText}>{activities.length} catatan</Text>
       </View>
 
+      <View style={styles.listCard}>
       {sections.map((section, sIdx) => {
         const secKey = section.dateKey || `sec_${sIdx}`;
         return (
@@ -132,6 +133,7 @@ export const FinanceTransactionList = ({
         </View>
         );
       })}
+      </View>
     </View>
   );
 };
@@ -159,8 +161,15 @@ const styles = StyleSheet.create({
     color: COLORS.inkSecondary,
     fontVariant: ['tabular-nums'],
   },
+  listCard: {
+    backgroundColor: COLORS.bgPure,
+    borderRadius: RADIUS.xl,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    ...SHADOWS.card,
+  },
   sectionBlock: {
-    marginBottom: 8,
+    marginBottom: 4,
   },
   dateGroupHeader: {
     fontFamily: FONT.bold,

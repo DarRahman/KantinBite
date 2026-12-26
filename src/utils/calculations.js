@@ -286,3 +286,28 @@ export const resolveReceiptFooter = (rawFooter) => {
   return String(rawFooter).trim();
 };
 
+/**
+ * Periksa apakah data transaksi contoh (demo) sudah tertinggal dari hari kalender hari ini.
+ * Jika tanggal transaksi non-opening terbaru lebih lama dari hari ini, kembalikan `true`
+ * agar data demo bisa disegarkan otomatis saat masuk kembali ke "Lihat Contoh Toko".
+ */
+export const isDemoDataStale = (activities = [], referenceDate = new Date()) => {
+  if (!Array.isArray(activities) || activities.length === 0) {
+    return true;
+  }
+  const todayKey = formatLocalKey(referenceDate);
+  let latestKey = '';
+  for (const act of activities) {
+    if (!act || act.source === 'opening_balance') continue;
+    const parsed = act.dateISO ? new Date(act.dateISO) : null;
+    if (!parsed || isNaN(parsed.getTime())) continue;
+    const key = formatLocalKey(parsed);
+    if (!latestKey || key > latestKey) {
+      latestKey = key;
+    }
+  }
+  if (!latestKey) return true;
+  return latestKey < todayKey;
+};
+
+

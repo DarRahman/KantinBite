@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
+import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
 import { formatRupiah, normalizeTime24 } from '../utils/formatters';
 import { triggerLightHaptic } from '../utils/haptics';
 import { AppIcon } from './AppIcon';
@@ -47,6 +47,7 @@ export const HeroBalanceCard = ({
             onToggleHide && onToggleHide();
           }}
           scaleTo={0.92}
+          hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
           accessibilityLabel={
             hideBalance ? 'Tampilkan saldo kas' : 'Sembunyikan saldo kas'
           }
@@ -125,8 +126,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.bgPure,
     borderRadius: RADIUS.xl,
     padding: SPACING.lg,
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
+    ...SHADOWS.card,
   },
   topRow: {
     flexDirection: 'row',

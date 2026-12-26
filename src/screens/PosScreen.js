@@ -19,7 +19,7 @@ import { PosCheckoutModal } from '../components/PosCheckoutModal';
 import { SuccessFeedbackOverlay } from '../components/SuccessFeedbackOverlay';
 import { ScalePressable } from '../components/UiPrimitives';
 import { addPosTransaction, getCachedShopSnapshot, getProducts } from '../db/storage';
-import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
+import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
 import { triggerLightHaptic, triggerSuccessHaptic } from '../utils/haptics';
 
 const CATEGORIES = ['Semua', 'Gorengan Gurih', 'Kue Basah', 'Manis'];
@@ -138,7 +138,7 @@ export const PosScreen = ({ navigation }) => {
 
   return (
     <View style={styles.root}>
-      <StatusBar style="dark" backgroundColor={COLORS.bgPure} />
+      <StatusBar style="dark" backgroundColor={COLORS.bgCanvas} />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -173,8 +173,9 @@ export const PosScreen = ({ navigation }) => {
               onPress={() => navigation.navigate('RecipeEditor')}
               accessibilityLabel="Tambah menu kue baru"
             >
-              <View style={styles.addCircleBtn}>
-                <AppIcon name="plus" size={19} color={COLORS.inkPrimary} />
+              <View style={styles.addMenuPill}>
+                <AppIcon name="plus" size={16} color={COLORS.inkInverse} />
+                <Text style={styles.addMenuPillText}>Menu</Text>
               </View>
             </ScalePressable>
           )}
@@ -285,7 +286,7 @@ export const PosScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: COLORS.bgPure,
+    backgroundColor: COLORS.bgCanvas,
   },
   scrollContent: {
     paddingHorizontal: SPACING.base,
@@ -310,19 +311,27 @@ const styles = StyleSheet.create({
     color: COLORS.inkSecondary,
     marginTop: 2,
   },
-  addCircleBtn: {
-    width: 44,
-    height: 44,
+  addMenuPill: {
+    minHeight: 42,
+    paddingHorizontal: 15,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgCanvas,
+    backgroundColor: COLORS.accentPandan,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 6,
+  },
+  addMenuPillText: {
+    fontFamily: FONT.bold,
+    fontSize: 13,
+    lineHeight: 17,
+    color: COLORS.inkInverse,
   },
   resetPill: {
-    minHeight: 40,
-    paddingHorizontal: 13,
+    minHeight: 42,
+    paddingHorizontal: 14,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgCanvas,
+    backgroundColor: COLORS.bgPure,
     borderWidth: 1,
     borderColor: COLORS.borderSubtle,
     flexDirection: 'row',
@@ -337,14 +346,15 @@ const styles = StyleSheet.create({
     color: COLORS.accentDanger,
   },
   searchBar: {
-    minHeight: 46,
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.bgCanvas,
+    backgroundColor: COLORS.bgPure,
     borderRadius: RADIUS.pill,
     paddingHorizontal: 15,
     gap: 10,
     marginBottom: 12,
+    ...SHADOWS.subtle,
   },
   searchInput: {
     flex: 1,
@@ -360,22 +370,20 @@ const styles = StyleSheet.create({
   },
   catRow: {
     paddingLeft: SPACING.base,
-    paddingRight: SPACING.xl,
+    paddingRight: 32,
     gap: 6,
   },
   catPill: {
-    minHeight: 38,
-    paddingHorizontal: 12,
+    minHeight: 40,
+    paddingHorizontal: 11,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgCanvas,
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
+    backgroundColor: COLORS.bgPure,
     alignItems: 'center',
     justifyContent: 'center',
+    ...SHADOWS.subtle,
   },
   catPillActive: {
     backgroundColor: COLORS.accentPandan,
-    borderColor: COLORS.accentPandan,
   },
   catPillText: {
     fontFamily: FONT.semiBold,

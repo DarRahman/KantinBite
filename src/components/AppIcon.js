@@ -30,15 +30,25 @@ export const AppIcon = ({
               d="M3.5 10.5L12 3.5l8.5 7V19.5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5v-9Z"
               {...common}
               fill={filled ? color : 'none'}
-              fillOpacity={filled ? 0.14 : 0}
+              fillOpacity={filled ? 0.24 : 0}
             />
-            <Path d="M9.5 21v-6h5v6" {...common} />
+            <Path
+              d="M9.5 21v-6h5v6"
+              {...common}
+              fill={filled ? '#FFFFFF' : 'none'}
+              fillOpacity={filled ? 0.92 : 0}
+            />
           </>
         );
       case 'store':
         return (
           <>
-            <Path d="M3.5 9.5L5 4.5h14l1.5 5" {...common} />
+            <Path
+              d="M3.5 9.5L5 4.5h14l1.5 5"
+              {...common}
+              fill={filled ? color : 'none'}
+              fillOpacity={filled ? 0.24 : 0}
+            />
             <Path
               d="M3.5 9.5a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 2-0.5"
               {...common}
@@ -47,7 +57,7 @@ export const AppIcon = ({
               d="M5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12"
               {...common}
               fill={filled ? color : 'none'}
-              fillOpacity={filled ? 0.12 : 0}
+              fillOpacity={filled ? 0.2 : 0}
             />
             <Path d="M9.5 21v-5h5v5" {...common} />
           </>
@@ -63,7 +73,7 @@ export const AppIcon = ({
               rx="2.5"
               {...common}
               fill={filled ? color : 'none'}
-              fillOpacity={filled ? 0.14 : 0}
+              fillOpacity={filled ? 0.24 : 0}
             />
             <Line x1="3.5" y1="11.2" x2="20.5" y2="11.2" {...common} />
             <Line x1="7.5" y1="15.3" x2="10.8" y2="15.3" {...common} />
@@ -77,7 +87,7 @@ export const AppIcon = ({
               d="M6 3.5h9.5L19.5 7.5V19.5a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19.5V5A1.5 1.5 0 0 1 6 3.5Z"
               {...common}
               fill={filled ? color : 'none'}
-              fillOpacity={filled ? 0.12 : 0}
+              fillOpacity={filled ? 0.22 : 0}
             />
             <Polyline points="15 3.5 15 8 19.5 8" {...common} />
             <Line x1="8" y1="12" x2="15.5" y2="12" {...common} />
@@ -93,9 +103,14 @@ export const AppIcon = ({
               r="3.8"
               {...common}
               fill={filled ? color : 'none'}
-              fillOpacity={filled ? 0.14 : 0}
+              fillOpacity={filled ? 0.26 : 0}
             />
-            <Path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" {...common} />
+            <Path
+              d="M4.5 20.5a7.5 7.5 0 0 1 15 0"
+              {...common}
+              fill={filled ? color : 'none'}
+              fillOpacity={filled ? 0.2 : 0}
+            />
           </>
         );
       case 'settings':

@@ -174,7 +174,7 @@ export const DashboardScreen = ({ navigation }) => {
 
   return (
     <View style={styles.root}>
-      <StatusBar style="dark" backgroundColor={COLORS.bgPure} />
+      <StatusBar style="dark" backgroundColor={COLORS.bgCanvas} />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -216,6 +216,7 @@ export const DashboardScreen = ({ navigation }) => {
             <ScalePressable
               onPress={handleLockOrSwitch}
               scaleTo={0.92}
+              hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
               accessibilityLabel={
                 profile?.pinEnabled ? 'Kunci layar kas' : 'Ganti toko'
               }
@@ -226,15 +227,6 @@ export const DashboardScreen = ({ navigation }) => {
                   size={18}
                   color={COLORS.inkPrimary}
                 />
-              </View>
-            </ScalePressable>
-            <ScalePressable
-              onPress={() => setCashModalVisible(true)}
-              scaleTo={0.92}
-              accessibilityLabel="Catat kas cepat"
-            >
-              <View style={styles.circleBtn}>
-                <AppIcon name="plus" size={19} color={COLORS.inkPrimary} />
               </View>
             </ScalePressable>
           </View>
@@ -373,7 +365,7 @@ export const DashboardScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: COLORS.bgPure,
+    backgroundColor: COLORS.bgCanvas,
   },
   scrollContent: {
     paddingHorizontal: SPACING.base,
@@ -387,16 +379,17 @@ const styles = StyleSheet.create({
   },
   profilePillWrap: {
     flex: 1,
-    maxWidth: '72%',
+    maxWidth: '80%',
   },
   profilePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.bgCanvas,
+    backgroundColor: COLORS.bgPure,
     borderRadius: RADIUS.pill,
     padding: 5,
     paddingRight: 14,
     gap: 10,
+    ...SHADOWS.subtle,
   },
   profileMeta: {
     flex: 1,
@@ -419,12 +412,13 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   circleBtn: {
-    width: 42,
-    height: 42,
+    width: 44,
+    height: 44,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgCanvas,
+    backgroundColor: COLORS.bgPure,
     alignItems: 'center',
     justifyContent: 'center',
+    ...SHADOWS.subtle,
   },
   compactGreeting: {
     fontFamily: FONT.bold,
@@ -432,17 +426,18 @@ const styles = StyleSheet.create({
     lineHeight: 25,
     letterSpacing: -0.35,
     color: COLORS.inkPrimary,
-    marginBottom: 14,
+    marginBottom: 12,
   },
   searchBar: {
-    minHeight: 46,
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.bgCanvas,
+    backgroundColor: COLORS.bgPure,
     borderRadius: RADIUS.pill,
     paddingHorizontal: 15,
     gap: 10,
     marginBottom: 14,
+    ...SHADOWS.subtle,
   },
   searchInput: {
     flex: 1,

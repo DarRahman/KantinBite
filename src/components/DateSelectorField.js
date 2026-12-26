@@ -119,6 +119,7 @@ export const DateSelectorField = ({
       <View style={styles.chipRow}>
         <TouchableOpacity
           activeOpacity={0.8}
+          hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
           onPress={() => selectDateObj(today)}
           style={[styles.chip, compact && styles.chipCompact, isToday && styles.chipActive]}
           accessibilityLabel="Pilih tanggal hari ini"
@@ -130,6 +131,7 @@ export const DateSelectorField = ({
 
         <TouchableOpacity
           activeOpacity={0.8}
+          hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
           onPress={() => selectDateObj(yesterday)}
           style={[styles.chip, compact && styles.chipCompact, isYesterday && styles.chipActive]}
           accessibilityLabel="Pilih tanggal kemarin"
@@ -141,6 +143,7 @@ export const DateSelectorField = ({
 
         <TouchableOpacity
           activeOpacity={0.8}
+          hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
           onPress={() => {
             triggerLightHaptic();
             setViewCursor(new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1));
@@ -296,14 +299,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
     paddingVertical: 8,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgSurfaceSubtle,
+    backgroundColor: COLORS.bgPure,
+    borderWidth: 1,
+    borderColor: COLORS.borderSubtle,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
   },
   chipCompact: {
-    minHeight: 34,
+    minHeight: 36,
     paddingHorizontal: 11,
     paddingVertical: 6,
   },
@@ -312,6 +317,7 @@ const styles = StyleSheet.create({
   },
   chipActive: {
     backgroundColor: COLORS.accentPandan,
+    borderColor: COLORS.accentPandan,
   },
   chipText: {
     fontFamily: FONT.semiBold,

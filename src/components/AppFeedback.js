@@ -82,7 +82,7 @@ const TONE_MAP = {
   },
   danger: {
     icon: 'alert-circle',
-    iconBg: COLORS.accentDangerBg,
+    iconBg: COLORS.accentDangerSoft,
     iconColor: COLORS.accentDanger,
     accentBar: COLORS.accentDanger,
   },
@@ -296,7 +296,7 @@ export const AppConfirmDialog = ({ config, onClose }) => {
               styles.dialogIconCircle,
               {
                 backgroundColor: isDestructive
-                  ? '#FDECEC'
+                  ? COLORS.accentDangerSoft
                   : 'rgba(17, 94, 72, 0.12)',
               },
             ]}

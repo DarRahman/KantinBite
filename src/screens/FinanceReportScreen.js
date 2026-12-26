@@ -29,7 +29,7 @@ import {
   getCachedShopSnapshot,
   getCashflow,
 } from '../db/storage';
-import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
+import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
 import { extractDailySnackBreakdown } from '../utils/calculations';
 import { triggerLightHaptic } from '../utils/haptics';
 
@@ -403,7 +403,7 @@ export const FinanceReportScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: COLORS.bgPure,
+    backgroundColor: COLORS.bgCanvas,
   },
   content: {
     paddingHorizontal: SPACING.base,
@@ -412,12 +412,11 @@ const styles = StyleSheet.create({
   },
   segTrack: {
     flexDirection: 'row',
-    backgroundColor: COLORS.bgCanvas,
+    backgroundColor: COLORS.bgPure,
     borderRadius: RADIUS.pill,
     padding: 4,
     gap: 3,
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
+    ...SHADOWS.subtle,
   },
   segBtn: {
     flex: 1,

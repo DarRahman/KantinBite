@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   Animated,
+  Platform,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -72,12 +73,13 @@ export const AuthScreen = ({ navigation }) => {
   );
 
   const triggerShake = () => {
+    const useNativeDriver = Platform.OS !== 'web';
     Animated.sequence([
-      Animated.timing(shakeAnim, { toValue: 10, duration: 55, useNativeDriver: true }),
-      Animated.timing(shakeAnim, { toValue: -10, duration: 55, useNativeDriver: true }),
-      Animated.timing(shakeAnim, { toValue: 7, duration: 55, useNativeDriver: true }),
-      Animated.timing(shakeAnim, { toValue: -7, duration: 55, useNativeDriver: true }),
-      Animated.timing(shakeAnim, { toValue: 0, duration: 55, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: 10, duration: 55, useNativeDriver }),
+      Animated.timing(shakeAnim, { toValue: -10, duration: 55, useNativeDriver }),
+      Animated.timing(shakeAnim, { toValue: 7, duration: 55, useNativeDriver }),
+      Animated.timing(shakeAnim, { toValue: -7, duration: 55, useNativeDriver }),
+      Animated.timing(shakeAnim, { toValue: 0, duration: 55, useNativeDriver }),
     ]).start();
   };
 

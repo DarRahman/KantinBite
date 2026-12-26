@@ -25,7 +25,7 @@ import {
   getProducts,
   saveConsignment,
 } from '../db/storage';
-import { COLORS, FONT, RADIUS, SPACING } from '../theme/tokens';
+import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
 import {
   calculateConsignmentBatchTotals,
   normalizeConsignmentItems,
@@ -278,7 +278,7 @@ export const ConsignmentScreen = ({ navigation, route }) => {
 
   return (
     <View style={styles.root}>
-      <StatusBar style="dark" backgroundColor={COLORS.bgPure} />
+      <StatusBar style="dark" backgroundColor={COLORS.bgCanvas} />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -328,9 +328,9 @@ export const ConsignmentScreen = ({ navigation, route }) => {
               }}
             />
 
-            <View style={styles.datePickerWrap}>
+            <View style={styles.dateRowInline}>
               <DateSelectorField
-                label="Tanggal Titipan"
+                label=""
                 valueISO={selectedDateISO}
                 onChange={setSelectedDateISO}
                 compact
@@ -351,14 +351,12 @@ export const ConsignmentScreen = ({ navigation, route }) => {
 
             {/* Daftar Multi-Kue Titipan */}
             <View style={styles.itemsHeader}>
-              <View>
-                <Text style={styles.sectionTitle}>Daftar Kue Titipan</Text>
-                <Text style={styles.sectionSub}>
-                  {(currentSession?.items || []).length} jenis kue untuk kantin ini
-                </Text>
-              </View>
+              <Text style={styles.sectionTitle}>
+                Daftar Kue ({(currentSession?.items || []).length})
+              </Text>
               <ScalePressable
                 scaleTo={0.94}
+                hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
                 onPress={() =>
                   products.length === 0
                     ? navigation.navigate('RecipeEditor')
@@ -440,39 +438,30 @@ export const ConsignmentScreen = ({ navigation, route }) => {
 };
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: COLORS.bgPure },
+  root: { flex: 1, backgroundColor: COLORS.bgCanvas },
   scrollContent: { paddingHorizontal: SPACING.base },
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
   title: { fontFamily: FONT.extraBold, fontSize: 22, lineHeight: 28, letterSpacing: -0.5, color: COLORS.inkPrimary },
   subtitle: { fontFamily: FONT.regular, fontSize: 13, lineHeight: 18, color: COLORS.inkSecondary, marginTop: 2 },
   debtPill: {
-    minHeight: 38,
-    paddingHorizontal: 13,
+    minHeight: 40,
+    paddingHorizontal: 14,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgCanvas,
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
+    backgroundColor: COLORS.bgPure,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    ...SHADOWS.subtle,
   },
   debtPillText: { fontFamily: FONT.semiBold, fontSize: 12, lineHeight: 16, color: COLORS.inkPrimary },
-  datePickerWrap: {
-    marginTop: 12,
-    marginBottom: 6,
-    backgroundColor: COLORS.bgCanvas,
-    borderRadius: RADIUS.xl,
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
-    paddingHorizontal: 13,
-    paddingTop: 10,
-    paddingBottom: 10,
+  dateRowInline: {
+    marginTop: 10,
+    marginBottom: 4,
   },
   itemsHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12, marginBottom: 8 },
   sectionTitle: { fontFamily: FONT.bold, fontSize: 15, lineHeight: 20, color: COLORS.inkPrimary },
-  sectionSub: { fontFamily: FONT.regular, fontSize: 12, lineHeight: 16, color: COLORS.inkSecondary, marginTop: 2 },
   addSnackBtn: {
-    minHeight: 40,
+    minHeight: 38,
     paddingHorizontal: 13,
     borderRadius: RADIUS.pill,
     backgroundColor: COLORS.accentPandan,

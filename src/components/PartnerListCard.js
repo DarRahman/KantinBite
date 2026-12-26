@@ -90,7 +90,7 @@ export const PartnerListCard = ({
           accessibilityLabel={`Hubungi WhatsApp ${partner.pic}`}
         >
           <View style={styles.waBtn}>
-            <AppIcon name="whatsapp" size={16} color={COLORS.inkInverse} />
+            <AppIcon name="whatsapp" size={16} color={COLORS.whatsappButton} />
             <Text style={styles.waBtnText}>Hubungi WA</Text>
           </View>
         </ScalePressable>
@@ -191,7 +191,9 @@ const styles = StyleSheet.create({
   waBtn: {
     minHeight: 44,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.whatsappButton,
+    backgroundColor: COLORS.bgPure,
+    borderWidth: 1,
+    borderColor: COLORS.whatsappBorder,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -202,7 +204,7 @@ const styles = StyleSheet.create({
     fontFamily: FONT.bold,
     fontSize: 13,
     lineHeight: 17,
-    color: COLORS.inkInverse,
+    color: COLORS.whatsappText,
   },
   dropBtn: {
     minHeight: 44,

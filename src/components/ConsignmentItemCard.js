@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   StyleSheet,
 } from 'react-native';
-import { COLORS, FONT, RADIUS } from '../theme/tokens';
+import { COLORS, FONT, RADIUS, SHADOWS } from '../theme/tokens';
 import { formatRupiah } from '../utils/formatters';
 import { triggerLightHaptic } from '../utils/haptics';
 import { AppIcon } from './AppIcon';
@@ -14,7 +14,7 @@ import { SnackThumbnail } from './SnackThumbnail';
 import { ScalePressable } from './UiPrimitives';
 
 /**
- * Stepper angka dengan tombol -1 / +1 dan input manual langsung lewat number-pad.
+ * Stepper angka dengan tombol -1 / +1 Deep Pandan dan input manual langsung lewat number-pad.
  */
 const QtyStepperInput = ({
   value,
@@ -54,14 +54,15 @@ const QtyStepperInput = ({
     <View style={styles.stepperRow}>
       <ScalePressable
         scaleTo={0.9}
+        hitSlop={{ top: 6, bottom: 6, left: 6, right: 4 }}
         onPress={() => {
           triggerLightHaptic();
           onChangeValue(Math.max(0, value - 1));
         }}
         accessibilityLabel={minusLabel}
       >
-        <View style={styles.stepBtn}>
-          <AppIcon name="minus" size={15} color={COLORS.inkPrimary} />
+        <View style={styles.stepBtnMinus}>
+          <AppIcon name="minus" size={15} strokeWidth={2.2} color={COLORS.inkPrimary} />
         </View>
       </ScalePressable>
 
@@ -79,14 +80,15 @@ const QtyStepperInput = ({
 
       <ScalePressable
         scaleTo={0.9}
+        hitSlop={{ top: 6, bottom: 6, left: 4, right: 6 }}
         onPress={() => {
           triggerLightHaptic();
           onChangeValue(Math.min(max, value + 1));
         }}
         accessibilityLabel={plusLabel}
       >
-        <View style={[styles.stepBtn, styles.stepBtnDark]}>
-          <AppIcon name="plus" size={15} color={COLORS.inkInverse} />
+        <View style={styles.stepBtnPlus}>
+          <AppIcon name="plus" size={15} strokeWidth={2.2} color={COLORS.inkInverse} />
         </View>
       </ScalePressable>
     </View>
@@ -95,7 +97,7 @@ const QtyStepperInput = ({
 
 /**
  * ConsignmentItemCard — Baris 1 jenis kue dalam sesi titipan multi-kue kantin.
- * Stepper -1/+1 + ketik manual langsung (number-pad) untuk Titip Pagi maupun Sisa Retur.
+ * Stepper pipih langsung di permukaan kartu putih tanpa kotak-dalam-kotak.
  */
 export const ConsignmentItemCard = ({
   item,
@@ -118,13 +120,13 @@ export const ConsignmentItemCard = ({
         <SnackThumbnail
           icon={item.icon || 'risoles_rogout'}
           customImageUri={item.customImageUri}
-          size={48}
-          borderRadius={14}
+          size={44}
+          borderRadius={13}
         />
         <View style={styles.titleWrap}>
           <Text style={styles.name}>{item.name}</Text>
           <Text style={styles.netPrice}>
-            Setor bersih {formatRupiah(unitNet)}/pcs
+            Setor {formatRupiah(unitNet)}/pcs
           </Text>
         </View>
         {canRemove ? (
@@ -134,13 +136,13 @@ export const ConsignmentItemCard = ({
             style={styles.removeBtn}
             accessibilityLabel={`Hapus ${item.name}`}
           >
-            <AppIcon name="x" size={16} color={COLORS.inkSecondary} />
+            <AppIcon name="x" size={15} color={COLORS.inkSecondary} />
           </TouchableOpacity>
         ) : null}
       </View>
 
       <View style={styles.controlsRow}>
-        <View style={styles.controlBox}>
+        <View style={styles.controlCol}>
           <Text style={styles.controlLabel}>Titip Pagi</Text>
           <QtyStepperInput
             value={initQty}
@@ -153,8 +155,10 @@ export const ConsignmentItemCard = ({
           />
         </View>
 
+        <View style={styles.colDivider} />
+
         {mode === 'afternoon' ? (
-          <View style={styles.controlBox}>
+          <View style={styles.controlCol}>
             <Text style={styles.controlLabel}>Sisa Retur</Text>
             <QtyStepperInput
               value={retQty}
@@ -167,7 +171,7 @@ export const ConsignmentItemCard = ({
             />
           </View>
         ) : (
-          <View style={styles.estBox}>
+          <View style={styles.estCol}>
             <Text style={styles.controlLabel}>Nilai Titipan</Text>
             <Text style={styles.estVal}>{formatRupiah(estMorning)}</Text>
           </View>
@@ -188,15 +192,15 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: COLORS.bgPure,
     borderRadius: RADIUS.xl,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    ...SHADOWS.card,
   },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 11,
-    marginBottom: 12,
+    gap: 10,
+    marginBottom: 10,
   },
   titleWrap: {
     flex: 1,
@@ -210,46 +214,44 @@ const styles = StyleSheet.create({
   netPrice: {
     fontFamily: FONT.regular,
     fontSize: 12,
-    lineHeight: 17,
+    lineHeight: 16,
     color: COLORS.inkSecondary,
-    marginTop: 2,
+    marginTop: 1,
     fontVariant: ['tabular-nums'],
   },
   removeBtn: {
     width: 34,
     height: 34,
     borderRadius: RADIUS.pill,
-    backgroundColor: '#F3F3F5',
+    backgroundColor: COLORS.bgSurfaceSubtle,
     alignItems: 'center',
     justifyContent: 'center',
   },
   controlsRow: {
     flexDirection: 'row',
+    alignItems: 'center',
     gap: 10,
   },
-  controlBox: {
+  controlCol: {
     flex: 1,
-    backgroundColor: COLORS.bgCanvas,
-    borderRadius: RADIUS.lg,
-    paddingHorizontal: 10,
-    paddingVertical: 10,
     alignItems: 'center',
   },
-  estBox: {
+  colDivider: {
+    width: 1,
+    height: 44,
+    backgroundColor: COLORS.borderSubtle,
+  },
+  estCol: {
     flex: 1,
-    backgroundColor: COLORS.tileSage,
-    borderRadius: RADIUS.lg,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    justifyContent: 'center',
     alignItems: 'center',
+    justifyContent: 'center',
   },
   controlLabel: {
     fontFamily: FONT.medium,
     fontSize: 12,
     lineHeight: 16,
     color: COLORS.inkSecondary,
-    marginBottom: 8,
+    marginBottom: 6,
   },
   stepperRow: {
     flexDirection: 'row',
@@ -258,22 +260,27 @@ const styles = StyleSheet.create({
     width: '100%',
     gap: 4,
   },
-  stepBtn: {
-    width: 36,
-    height: 36,
+  stepBtnMinus: {
+    width: 38,
+    height: 38,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgPure,
+    backgroundColor: COLORS.bgSurfaceSubtle,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  stepBtnDark: {
-    backgroundColor: COLORS.charcoal,
+  stepBtnPlus: {
+    width: 38,
+    height: 38,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.accentPandan,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   stepInput: {
     flex: 1,
-    minWidth: 38,
-    minHeight: 36,
-    backgroundColor: COLORS.bgPure,
+    minWidth: 36,
+    minHeight: 38,
+    backgroundColor: COLORS.bgCanvas,
     borderRadius: RADIUS.md,
     textAlign: 'center',
     fontFamily: FONT.extraBold,
@@ -296,8 +303,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     borderTopWidth: 1,
     borderTopColor: COLORS.borderSubtle,
-    paddingTop: 10,
-    marginTop: 12,
+    paddingTop: 9,
+    marginTop: 10,
   },
   soldText: {
     fontFamily: FONT.semiBold,

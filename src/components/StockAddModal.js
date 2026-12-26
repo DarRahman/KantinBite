@@ -45,15 +45,16 @@ export const StockAddModal = ({ visible, onClose, onAddItem }) => {
       setValidationError('');
       backdropOpacity.setValue(0);
       sheetTranslateY.setValue(440);
+      const useNativeDriver = Platform.OS !== 'web';
       Animated.parallel([
         Animated.timing(backdropOpacity, {
           toValue: 1,
           duration: 200,
-          useNativeDriver: true,
+          useNativeDriver,
         }),
         Animated.spring(sheetTranslateY, {
           toValue: 0,
-          useNativeDriver: true,
+          useNativeDriver,
           damping: 22,
           stiffness: 230,
           mass: 0.9,
@@ -63,16 +64,17 @@ export const StockAddModal = ({ visible, onClose, onAddItem }) => {
   }, [visible, backdropOpacity, sheetTranslateY]);
 
   const handleClose = (afterClose) => {
+    const useNativeDriver = Platform.OS !== 'web';
     Animated.parallel([
       Animated.timing(backdropOpacity, {
         toValue: 0,
         duration: 150,
-        useNativeDriver: true,
+        useNativeDriver,
       }),
       Animated.timing(sheetTranslateY, {
         toValue: 460,
         duration: 170,
-        useNativeDriver: true,
+        useNativeDriver,
       }),
     ]).start(() => {
       onClose && onClose();

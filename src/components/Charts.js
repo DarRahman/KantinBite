@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Svg, { Circle, G } from 'react-native-svg';
 import { COLORS, FONT, RADIUS, SHADOWS, SPACING } from '../theme/tokens';
@@ -46,6 +46,9 @@ export const PeriodBarChart = ({
   }, [safeData]);
 
   const [selectedIndex, setSelectedIndex] = useState(peakIndex);
+  useEffect(() => {
+    setSelectedIndex(peakIndex);
+  }, [peakIndex]);
   const activeIdx = selectedIndex < safeData.length ? selectedIndex : peakIndex;
   const activeItem = safeData[activeIdx] || { day: '-', amount: 0 };
 
@@ -272,8 +275,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.bgPure,
     borderRadius: RADIUS.xl,
     padding: SPACING.lg,
-    borderWidth: 1,
-    borderColor: COLORS.borderSubtle,
+    ...SHADOWS.card,
   },
   headerRow: {
     flexDirection: 'row',
